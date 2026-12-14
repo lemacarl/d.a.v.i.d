@@ -51,7 +51,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	backdrop.color = Color(0.55, 0.72, 0.85)
 	_village = Node2D.new()
 	world.add_child(_village)
-	StageUtil.make_rect(_village, Rect2(0, 330, StageUtil.SCREEN.x, 750), Color(0.62, 0.55, 0.38))
+	StageUtil.make_rect(_village, Rect2(0, 330, StageUtil.SCREEN.x, 750), Color(0.62, 0.55, 0.38), &"ground")
 	house = ActorVillagerHouse.new()
 	house.position = field_point(HOUSE_SPOT)
 	_village.add_child(house)
@@ -106,12 +106,12 @@ func _build_table() -> void:
 	_table = Node2D.new()
 	_table.visible = false
 	world.add_child(_table)
-	StageUtil.make_rect(_table, Rect2(0, 0, StageUtil.SCREEN.x, StageUtil.SCREEN.y), Color(0.45, 0.32, 0.3))
-	StageUtil.make_rect(_table, Rect2(260, 420, 1400, 240), Color(0.55, 0.36, 0.2))
+	StageUtil.make_rect(_table, Rect2(0, 0, StageUtil.SCREEN.x, StageUtil.SCREEN.y), Color(0.45, 0.32, 0.3), &"ground")
+	StageUtil.make_rect(_table, Rect2(260, 420, 1400, 240), Color(0.55, 0.36, 0.2), &"table")
 	for i in CHAIR_COUNT:
 		var cx: float = 360.0 + float(i / 2) * 400.0
 		var cy: float = 350.0 if i % 2 == 0 else 690.0
-		StageUtil.make_rect(_table, Rect2(cx, cy, 90, 60), Color(0.35, 0.22, 0.15))
+		StageUtil.make_rect(_table, Rect2(cx, cy, 90, 60), Color(0.35, 0.22, 0.15), &"seat")
 		StageUtil.make_disc(_table, Vector2(cx + 45.0, 540.0 + (0.0 if i % 2 == 0 else 20.0)), 28.0, Color(0.9, 0.85, 0.7))
 
 

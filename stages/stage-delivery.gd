@@ -59,13 +59,14 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 func _build_scenery() -> void:
 	backdrop.color = Color(0.32, 0.5, 0.28)
 	var cy: float = FIELD.get_center().y
-	StageUtil.make_rect(world, Rect2(FIELD.position.x, cy - ROAD_HALF_HEIGHT - 20.0, FIELD.size.x, ROAD_HALF_HEIGHT * 2.0 + 40.0), Color(0.62, 0.5, 0.33))
+	StageUtil.make_rect(world, Rect2(FIELD.position.x, cy - ROAD_HALF_HEIGHT - 20.0, FIELD.size.x, ROAD_HALF_HEIGHT * 2.0 + 40.0), Color(0.62, 0.5, 0.33), &"road")
 	# The camp: a row of tents at the end of the road.
 	for i in 3:
 		var base: Vector2 = Vector2(_goal_x + 60.0, cy - 200.0 + float(i) * 200.0)
 		var tent: Polygon2D = Polygon2D.new()
 		tent.polygon = PackedVector2Array([base + Vector2(-80, 70), base + Vector2(0, -70), base + Vector2(80, 70)])
 		tent.color = Color(0.9, 0.85, 0.7)
+		tent.set_meta(&"role", &"tent")
 		world.add_child(tent)
 	# The basket David carries.
 	var basket: ColorRect = ColorRect.new()

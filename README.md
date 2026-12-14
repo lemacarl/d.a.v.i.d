@@ -59,7 +59,8 @@ The game is fully offline: the exported app requests no permissions (no INTERNET
 
 | Folder | What is in it |
 |---|---|
-| `actors/` | Drawn characters, hazards and props (code-drawn placeholder art) |
+| `actors/` | Characters, hazards and props on the play plane (their 2D drawing is the fallback art) |
+| `view3d/` | The 3D view of every stage (see [docs/3d-view.md](docs/3d-view.md)) |
 | `stages/` | Stage logic per type (play, boss, stealth, rhythm, maze, camp, cutscene) |
 | `screens/`, `ui/`, `theme/` | Title, chapter select, stage host, menus, HUD, shared theme |
 | `autoload/` | RunState, SaveData, Settings, Audio singletons |

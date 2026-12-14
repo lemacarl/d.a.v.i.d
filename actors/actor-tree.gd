@@ -27,6 +27,8 @@ func _draw() -> void:
 	draw_rect(Rect2(-h * 0.05, -h * 0.55, h * 0.1, h * 0.55), TRUNK)
 	if lit:
 		draw_circle(Vector2(0.0, -h * 0.75), h * 0.4, GLOW)
+	if View3D.active:
+		return
 	draw_circle(Vector2(0.0, -h * 0.72), h * 0.3, LEAVES)
 	draw_circle(Vector2(-h * 0.16, -h * 0.62), h * 0.2, LEAVES)
 	draw_circle(Vector2(h * 0.16, -h * 0.62), h * 0.2, LEAVES)

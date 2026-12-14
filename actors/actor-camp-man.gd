@@ -29,10 +29,13 @@ func set_state(s: State) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-radius * 0.7, -radius * 0.2, radius * 1.4, radius * 1.2), CLOAK)
-	draw_circle(Vector2(0, -radius * 0.55), radius * 0.5, SKIN)
+	if not View3D.active:
+		draw_rect(Rect2(-radius * 0.7, -radius * 0.2, radius * 1.4, radius * 1.2), CLOAK)
+		draw_circle(Vector2(0, -radius * 0.55), radius * 0.5, SKIN)
 	if state == State.SELECTED:
 		draw_arc(Vector2.ZERO, radius * 1.5, 0.0, TAU, 24, RING, 5.0)
+	elif View3D.active:
+		return
 	elif state == State.WORK or state == State.BACK:
 		var c: Color = Color(0.4, 0.75, 0.35) if kind == &"food" else Color(0.35, 0.6, 0.9)
 		draw_circle(Vector2(radius * 0.9, 0), radius * 0.35, c)

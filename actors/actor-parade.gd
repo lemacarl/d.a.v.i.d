@@ -97,6 +97,13 @@ func spot(i: int) -> Vector2:
 
 
 func _draw() -> void:
+	if View3D.active:
+		# The 3D view builds the ground, bunting, ark, dancers, musicians and David; the markers stay here.
+		_draw_highway()
+		_draw_dpad()
+		_draw_progress()
+		_draw_sparks()
+		return
 	draw_rect(Rect2(0.0, GROUND_Y, SCREEN.x, SCREEN.y - GROUND_Y), Color(0.4, 0.3, 0.2).lerp(Color(0.62, 0.45, 0.28), shown))
 	_draw_bunting()
 	_draw_highway()

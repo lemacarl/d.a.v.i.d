@@ -31,6 +31,8 @@ func is_hostile() -> bool:
 func _draw() -> void:
 	if glow:
 		draw_circle(Vector2.ZERO, radius * 1.6, Color(1.0, 0.8, 0.2, 0.25))
+	if View3D.active:
+		return
 	draw_rect(Rect2(-radius * 0.7, -radius * 0.2, radius * 1.4, radius * 1.3), BODY)
 	draw_circle(Vector2(0, -radius * 0.55), radius * 0.45, SKIN)
 	draw_rect(Rect2(-radius * 0.55, -radius * 1.0, radius * 1.1, radius * 0.35), WRAP)

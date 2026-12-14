@@ -14,8 +14,9 @@ var open: bool = false:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-130.0, -170.0, 260.0, 170.0), WALL)
-	draw_colored_polygon(PackedVector2Array([Vector2(-160.0, -170.0), Vector2(160.0, -170.0), Vector2(0.0, -280.0)]), ROOF)
-	draw_rect(Rect2(-35.0, -110.0, 70.0, 110.0), Color(1.0, 0.88, 0.45) if open else Color(0.25, 0.17, 0.12))
+	if not View3D.active:
+		draw_rect(Rect2(-130.0, -170.0, 260.0, 170.0), WALL)
+		draw_colored_polygon(PackedVector2Array([Vector2(-160.0, -170.0), Vector2(160.0, -170.0), Vector2(0.0, -280.0)]), ROOF)
+		draw_rect(Rect2(-35.0, -110.0, 70.0, 110.0), Color(1.0, 0.88, 0.45) if open else Color(0.25, 0.17, 0.12))
 	if open:
 		draw_arc(Vector2(0.0, -55.0), 80.0, 0.0, TAU, 24, Color(1.0, 0.9, 0.5, 0.5), 6.0)

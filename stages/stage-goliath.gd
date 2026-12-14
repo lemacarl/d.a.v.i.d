@@ -88,7 +88,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 
 func _build_scene() -> void:
 	backdrop.color = Color(0.36, 0.3, 0.22)
-	StageUtil.make_rect(world, Rect2(FIELD.position.x, GOLIATH_POS.y + 190.0, FIELD.size.x, FIELD.end.y - GOLIATH_POS.y - 190.0), Color(0.42, 0.36, 0.26))
+	StageUtil.make_rect(world, Rect2(FIELD.position.x, GOLIATH_POS.y + 190.0, FIELD.size.x, FIELD.end.y - GOLIATH_POS.y - 190.0), Color(0.42, 0.36, 0.26), &"ground")
 	_band = StageUtil.make_rect(world, Rect2(FIELD.position.x, 0.0, FIELD.size.x, BAND_HEIGHT), Color(0.9, 0.2, 0.1, 0.25))
 	_band.visible = false
 	goliath = ActorGoliath.new()
@@ -96,9 +96,12 @@ func _build_scene() -> void:
 	world.add_child(goliath)
 	_forehead = Node2D.new()
 	_forehead.position = GOLIATH_POS + ActorGoliath.FOREHEAD
+	# The 3D view: this aim point is this many px above Goliath's feet (the stone flies up to it).
+	_forehead.set_meta(&"height_px", 190.0 - ActorGoliath.FOREHEAD.y)
 	world.add_child(_forehead)
 	_miss_marker = Node2D.new()
 	_miss_marker.position = GOLIATH_POS + MISS_OFFSET
+	_miss_marker.set_meta(&"height_px", 190.0 - MISS_OFFSET.y)
 	world.add_child(_miss_marker)
 	shield = ActorShield.new()
 	shield.position = GOLIATH_POS + SHIELD_OFFSET

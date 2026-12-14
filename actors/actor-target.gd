@@ -30,12 +30,13 @@ func advance(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-12.0, BOARD_RADIUS - 6.0, 24.0, 150.0), Color(0.5, 0.33, 0.15))
-	draw_circle(Vector2.ZERO, BOARD_RADIUS + 6.0, Color(0.35, 0.22, 0.1))
-	draw_circle(Vector2.ZERO, BOARD_RADIUS, Color(0.85, 0.2, 0.2))
-	draw_circle(Vector2.ZERO, BOARD_RADIUS * 0.7, Color(0.97, 0.95, 0.9))
-	draw_circle(Vector2.ZERO, BOARD_RADIUS * 0.42, Color(0.85, 0.2, 0.2))
-	draw_circle(Vector2.ZERO, BOARD_RADIUS * 0.16, Color(0.97, 0.95, 0.9))
+	if not View3D.active:
+		draw_rect(Rect2(-12.0, BOARD_RADIUS - 6.0, 24.0, 150.0), Color(0.5, 0.33, 0.15))
+		draw_circle(Vector2.ZERO, BOARD_RADIUS + 6.0, Color(0.35, 0.22, 0.1))
+		draw_circle(Vector2.ZERO, BOARD_RADIUS, Color(0.85, 0.2, 0.2))
+		draw_circle(Vector2.ZERO, BOARD_RADIUS * 0.7, Color(0.97, 0.95, 0.9))
+		draw_circle(Vector2.ZERO, BOARD_RADIUS * 0.42, Color(0.85, 0.2, 0.2))
+		draw_circle(Vector2.ZERO, BOARD_RADIUS * 0.16, Color(0.97, 0.95, 0.9))
 	if _pop_left > 0.0:
 		var k: float = 1.0 - _pop_left / POP_SEC
 		var c: Color = Color(_pop_color.r, _pop_color.g, _pop_color.b, 1.0 - k)

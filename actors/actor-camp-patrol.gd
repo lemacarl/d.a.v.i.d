@@ -33,6 +33,8 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 90.0, 0.0, TAU, 28, Color(1.0, 0.8, 0.2, 0.7), 5.0)
 	elif sight_px > 0.0:
 		draw_circle(Vector2.ZERO, sight_px, SIGHT)
+	if View3D.active:
+		return
 	for i in 2:
 		var o: Vector2 = Vector2(float(i) * 44.0, float(i) * 16.0)
 		draw_rect(Rect2(o.x - 18.0, o.y - 6.0, 36.0, 44.0), ARMOR)

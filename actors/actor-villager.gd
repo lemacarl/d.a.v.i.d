@@ -25,9 +25,10 @@ func _draw() -> void:
 	var robe: Color = ROBES[robe_index % ROBES.size()]
 	if talked:
 		draw_arc(Vector2(0.0, 6.0), h * 0.3, 0.0, TAU, 24, Color(1.0, 0.88, 0.45, 0.8), 5.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-0.17 * h, 0.0), Vector2(0.17 * h, 0.0), Vector2(0.12 * h, -0.62 * h), Vector2(-0.12 * h, -0.62 * h)]), robe)
-	draw_circle(Vector2(0.0, -0.74 * h), 0.12 * h, SKIN)
-	draw_rect(Rect2(-0.13 * h, -0.88 * h, 0.26 * h, 0.07 * h), robe.darkened(0.3))
+	if not View3D.active:
+		draw_colored_polygon(PackedVector2Array([Vector2(-0.17 * h, 0.0), Vector2(0.17 * h, 0.0), Vector2(0.12 * h, -0.62 * h), Vector2(-0.12 * h, -0.62 * h)]), robe)
+		draw_circle(Vector2(0.0, -0.74 * h), 0.12 * h, SKIN)
+		draw_rect(Rect2(-0.13 * h, -0.88 * h, 0.26 * h, 0.07 * h), robe.darkened(0.3))
 	if bubble:
 		var c: Vector2 = Vector2(0.0, -1.15 * h)
 		draw_circle(c, 0.2 * h, Color(1, 1, 1, 0.92))

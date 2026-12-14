@@ -70,6 +70,12 @@ func lit_lamps() -> int:
 
 func _draw() -> void:
 	var b: float = shown
+	if View3D.active:
+		# The 3D view builds the room, the lamps, David and Saul; the play markers stay here.
+		_draw_highway()
+		_draw_progress()
+		_draw_sparks()
+		return
 	draw_rect(Rect2(0.0, FLOOR_Y, SCREEN.x, SCREEN.y - FLOOR_Y), Color(0.06, 0.045, 0.07).lerp(Color(0.34, 0.21, 0.13), b))
 	draw_rect(Rect2(70.0, 0.0, 60.0, FLOOR_Y), Color(0.1, 0.08, 0.13).lerp(Color(0.45, 0.3, 0.2), b))
 	draw_rect(Rect2(1790.0, 0.0, 60.0, FLOOR_Y), Color(0.1, 0.08, 0.13).lerp(Color(0.45, 0.3, 0.2), b))

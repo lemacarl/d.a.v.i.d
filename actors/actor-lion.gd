@@ -40,6 +40,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if View3D.active:
+		if _flash_left > 0.0:
+			draw_circle(Vector2(0, -radius), radius * 1.06, Color(1.0, 1.0, 1.0, 0.85 * _flash_left / FLASH_SEC))
+		return
 	draw_circle(Vector2.ZERO, radius * 1.06, OUTLINE)
 	draw_circle(Vector2.ZERO, radius, MANE)
 	draw_circle(Vector2.ZERO, radius * 0.86, MANE_LIGHT)

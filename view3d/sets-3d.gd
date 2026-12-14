@@ -1,0 +1,528 @@
+class_name Sets3D
+extends RefCounted
+## Camera, light and scenery for each stage of the 3D view, plus the small dioramas shown behind
+## cutscene lines (the valley of Elah, Saul's tent, Jonathan's field...). Scenery never stands on the
+## play field itself: it frames the field or sits behind the line where play happens. Nothing here
+## reads or changes a rule.
+
+## The standard field camera (top-down three-quarter view of the 1920 x 1080 play plane).
+const FIELD_FOV: float = 34.0
+const FIELD_PITCH: float = 40.0
+const FIELD_DIST: float = 19.0
+
+
+static func build(view: View3D, stage: Node) -> void:
+	var def: StageDef = stage.get("def") as StageDef
+	var key: String = StageHost._scene_key(def) if def != null else "cutscene"
+	var id: String = str(def.id) if def != null else ""
+	view.look_key = StringName(key)
+	match key:
+		"cutscene":
+			view.set_camera_horizon(45.0, 430.0, 1.7)
+			look(view, &"day")
+			sky(view, view.scenery, Color(0.5, 0.66, 0.88), Color(0.95, 0.86, 0.68))
+			ground_plane(view.scenery, Color(0.4, 0.58, 0.3))
+		"protect-flock", "boss":
+			field_camera(view)
+			look(view, &"night")
+			pasture(view, Color(0.2, 0.3, 0.2), id.contains("bear"))
+		"goliath":
+			view.set_camera(40.0, 26.0, 18.0)
+			look(view, &"day")
+			ground_plane(view.scenery, Color(0.5, 0.45, 0.3))
+			elah(view, view.scenery)
+		"ziklag":
+			field_camera(view)
+			look(view, &"smoke")
+			ground_plane(view.scenery, Color(0.4, 0.34, 0.28))
+			ziklag(view)
+		"rhythm":
+			if def != null and def.param_string("inputs") == "arrows":
+				view.set_camera_horizon(45.0, 600.0, 2.0)
+				look(view, &"day")
+			else:
+				view.set_camera_horizon(45.0, 380.0, 1.7)
+				look(view, &"interior")
+		"stealth":
+			field_camera(view)
+			if id.contains("en-gedi"):
+				look(view, &"cave")
+				ground_plane(view.scenery, Color(0.16, 0.13, 0.13))
+				cave_walls(view)
+			elif id.contains("camp"):
+				look(view, &"night")
+				ground_plane(view.scenery, Color(0.17, 0.2, 0.17))
+				border(view, &"night-camp")
+			else:
+				look(view, &"day")
+				ground_plane(view.scenery, Color(0.3, 0.46, 0.27))
+				border(view, &"brook")
+		"survival-camp":
+			field_camera(view)
+			look(view, &"dusk" if def != null and def.param_int("day", 1) == 3 else &"day")
+			ground_plane(view.scenery, Color(0.5, 0.45, 0.33))
+			border(view, &"wilderness")
+		"maze":
+			view.set_camera(40.0, 74.0, 14.5)
+			look(view, &"underground")
+			ground_plane(view.scenery, Color(0.16, 0.14, 0.16))
+		"patience":
+			view.set_camera_horizon(45.0, 470.0, 2.2)
+			look(view, &"dawn")
+			sky(view, view.scenery, Color(0.5, 0.62, 0.82), Color(0.98, 0.85, 0.62))
+			far_hills(view, view.scenery, Color(0.55, 0.6, 0.5), Color(0.42, 0.52, 0.36))
+			ground_plane(view.scenery, Color(0.36, 0.5, 0.28))
+		"search":
+			view.set_camera(42.0, 42.0, 16.0)
+			look(view, &"day")
+			ground_plane(view.scenery, Color(0.6, 0.53, 0.38))
+			village(view)
+		"delivery":
+			field_camera(view)
+			look(view, &"day")
+			ground_plane(view.scenery, Color(0.32, 0.5, 0.28))
+			border(view, &"road")
+		_:
+			field_camera(view)
+			look(view, &"day")
+			ground_plane(view.scenery, Color(0.35, 0.5, 0.3))
+
+
+static func field_camera(view: View3D) -> void:
+	view.set_camera(FIELD_FOV, FIELD_PITCH, FIELD_DIST)
+
+
+## A visual cue of the stage (from its backdrop). Cutscene cues pick a diorama and a light.
+static func on_cue(view: View3D, cue: String) -> void:
+	if view.look_key != &"cutscene":
+		return
+	var scene_cue: bool = not StageUtil.scene_kind(cue).is_empty() or cue == "bethlehem-night-star"
+	var kind: StringName = _diorama_kind(cue)
+	if scene_cue:
+		kind = &"none"
+	if kind == &"" :
+		return
+	var old: Node = view.scenery.get_node_or_null("Diorama")
+	if old != null and StringName(old.get_meta(&"kind", &"")) == kind:
+		return
+	if old != null:
+		old.free()
+	var d: Node3D = Node3D.new()
+	d.name = "Diorama"
+	d.set_meta(&"kind", kind)
+	view.scenery.add_child(d)
+	match kind:
+		&"valley", &"valley-cheer":
+			look(view, &"day")
+			far_hills(view, d, Color(0.62, 0.62, 0.45), Color(0.5, 0.55, 0.36))
+			army(view, d, Vector2(380, 600), Color(0.3, 0.4, 0.7), 14, kind == &"valley-cheer")
+			army(view, d, Vector2(1540, 600), Color(0.6, 0.25, 0.2), 14, false)
+		&"tent":
+			look(view, &"interior")
+			var t: Node3D = Kit3D.tent(9.0, Color(0.55, 0.42, 0.3))
+			t.position = view.ground(Vector2(960, 560))
+			t.rotation.y = PI * 0.5
+			d.add_child(t)
+			var stand: Node3D = Kit3D.person({"height": 1.4, "robe": Color(0.55, 0.55, 0.6), "armor": Color(0.72, 0.62, 0.35), "hat": &"helmet", "shield": true})
+			stand.position = view.ground(Vector2(1300, 760))
+			d.add_child(stand)
+		&"field":
+			look(view, &"day")
+			far_hills(view, d, Color(0.55, 0.68, 0.55), Color(0.42, 0.6, 0.38))
+			var stone: Node3D = Kit3D.boulder(2.4, Color(0.6, 0.58, 0.55))
+			stone.position = view.ground(Vector2(560, 600))
+			d.add_child(stone)
+			for x in [150.0, 1780.0]:
+				var tr: Node3D = Kit3D.tree(4.5)
+				tr.position = view.ground(Vector2(x, 560))
+				d.add_child(tr)
+		&"march":
+			look(view, &"day")
+			far_hills(view, d, Color(0.65, 0.6, 0.48), Color(0.55, 0.5, 0.38))
+			army(view, d, Vector2(760, 640), Color(0.5, 0.45, 0.3), 16, false)
+			var donkey: Node3D = Kit3D.canine(Color(0.5, 0.45, 0.42), 2.2)
+			donkey.position = view.ground(Vector2(1350, 660))
+			donkey.rotation.y = -PI * 0.5
+			d.add_child(donkey)
+			var abigail: Node3D = Kit3D.person({"height": 1.0, "robe": Color(0.55, 0.3, 0.5), "hat": &"veil", "hat_color": Color(0.9, 0.85, 0.75)})
+			abigail.position = view.ground(Vector2(1350, 660)) + Vector3(0, 0.7, 0)
+			d.add_child(abigail)
+		&"town":
+			look(view, &"day")
+			city(view, d, 560.0)
+			army(view, d, Vector2(960, 700), Color(0.75, 0.45, 0.55), 10, true)
+		&"grey":
+			look(view, &"overcast")
+			far_hills(view, d, Color(0.45, 0.47, 0.5), Color(0.38, 0.4, 0.42))
+			var runner: Node3D = Kit3D.person({"height": 1.1, "robe": Color(0.45, 0.38, 0.32)})
+			runner.position = view.ground(Vector2(1300, 640))
+			runner.rotation.y = -1.2
+			d.add_child(runner)
+		&"palace-night":
+			look(view, &"night")
+			city(view, d, 600.0)
+			for x in [500.0, 1420.0]:
+				var lamp: Node3D = Node3D.new()
+				lamp.position = view.ground(Vector2(x, 720))
+				d.add_child(lamp)
+				Kit3D.part(lamp, Kit3D.cyl_mesh(), Color(0.35, 0.28, 0.22), Vector3(0, 0.7, 0), Vector3(0.12, 1.4, 0.12))
+				var fl: MeshInstance3D = Kit3D.orb(0.15, Color(1.0, 0.8, 0.4))
+				fl.position = Vector3(0, 1.5, 0)
+				lamp.add_child(fl)
+				var ol: OmniLight3D = OmniLight3D.new()
+				ol.light_color = Color(1.0, 0.75, 0.4)
+				ol.light_energy = 1.5
+				ol.omni_range = 6.0
+				ol.position = Vector3(0, 1.6, 0.4)
+				lamp.add_child(ol)
+		&"end":
+			look(view, &"night")
+		_:
+			look(view, &"day")
+
+
+static func _diorama_kind(cue: String) -> StringName:
+	match cue:
+		"elah-valley-armies", "two-armies-two-hills", "soldiers-step-back-afraid":
+			return &"valley"
+		"philistines-run-israel-cheers":
+			return &"valley-cheer"
+		"saul-armor-david-falls":
+			return &"tent"
+		"field-big-stone-jonathan", "arrow-lands-past-boy", "david-comes-out-hug":
+			return &"field"
+		"men-march-abigail-donkey":
+			return &"march"
+		"women-dance-tambourines":
+			return &"town"
+		"grey-sky-messenger":
+			return &"grey"
+		"night-palace-nathan":
+			return &"palace-night"
+		"end-card":
+			return &"end"
+	return &""
+
+
+## Cheap per-frame life in the dioramas (cheering arms, running Philistines).
+static func tick(view: View3D, _delta: float) -> void:
+	var d: Node = view.scenery.get_node_or_null("Diorama")
+	if d == null:
+		return
+	for c in d.get_children():
+		if c.has_meta(&"cheer"):
+			var i: int = int(c.get_meta(&"cheer"))
+			Kit3D.arms_up(c as Node3D, 0.6 + 0.4 * sin(view.clock * 6.0 + float(i)))
+			(c as Node3D).get_node("Body").position.y = absf(sin(view.clock * 6.0 + float(i))) * 0.1
+
+
+# ---------------------------------------------------------------- light
+
+## Sky colour, sun and ambient light for a mood.
+static func look(view: View3D, mood: StringName) -> void:
+	var e: Environment = view.env
+	var sun: DirectionalLight3D = view.sun
+	e.fog_enabled = false
+	sun.rotation = Vector3(deg_to_rad(-50.0), deg_to_rad(-35.0), 0)
+	match mood:
+		&"night":
+			e.background_color = Color(0.04, 0.05, 0.12)
+			e.ambient_light_color = Color(0.45, 0.5, 0.75)
+			e.ambient_light_energy = 0.7
+			sun.light_color = Color(0.75, 0.82, 1.0)
+			sun.light_energy = 0.95
+		&"dusk":
+			e.background_color = Color(0.45, 0.3, 0.35)
+			e.ambient_light_color = Color(0.7, 0.55, 0.6)
+			e.ambient_light_energy = 0.55
+			sun.light_color = Color(1.0, 0.7, 0.45)
+			sun.light_energy = 0.9
+			sun.rotation = Vector3(deg_to_rad(-25.0), deg_to_rad(-60.0), 0)
+		&"dawn":
+			e.background_color = Color(0.85, 0.7, 0.6)
+			e.ambient_light_color = Color(0.85, 0.75, 0.75)
+			e.ambient_light_energy = 0.6
+			sun.light_color = Color(1.0, 0.85, 0.65)
+			sun.light_energy = 1.0
+			sun.rotation = Vector3(deg_to_rad(-30.0), deg_to_rad(40.0), 0)
+		&"cave":
+			e.background_color = Color(0.06, 0.05, 0.06)
+			e.ambient_light_color = Color(0.55, 0.45, 0.4)
+			e.ambient_light_energy = 0.45
+			sun.light_color = Color(1.0, 0.75, 0.5)
+			sun.light_energy = 0.6
+		&"underground":
+			e.background_color = Color(0.05, 0.04, 0.05)
+			e.ambient_light_color = Color(0.75, 0.6, 0.45)
+			e.ambient_light_energy = 0.6
+			sun.light_color = Color(1.0, 0.8, 0.55)
+			sun.light_energy = 0.8
+		&"interior":
+			e.background_color = Color(0.1, 0.07, 0.08)
+			e.ambient_light_color = Color(0.8, 0.65, 0.55)
+			e.ambient_light_energy = 0.55
+			sun.light_color = Color(1.0, 0.85, 0.65)
+			sun.light_energy = 0.6
+		&"smoke":
+			e.background_color = Color(0.45, 0.35, 0.3)
+			e.ambient_light_color = Color(0.85, 0.65, 0.55)
+			e.ambient_light_energy = 0.6
+			sun.light_color = Color(1.0, 0.65, 0.4)
+			sun.light_energy = 0.9
+		&"overcast":
+			e.background_color = Color(0.55, 0.57, 0.6)
+			e.ambient_light_color = Color(0.75, 0.77, 0.8)
+			e.ambient_light_energy = 0.7
+			sun.light_color = Color(0.85, 0.87, 0.9)
+			sun.light_energy = 0.55
+		_:
+			e.background_color = Color(0.55, 0.72, 0.92)
+			e.ambient_light_color = Color(0.75, 0.8, 0.9)
+			e.ambient_light_energy = 0.55
+			sun.light_color = Color(1.0, 0.95, 0.85)
+			sun.light_energy = 1.05
+
+
+# ---------------------------------------------------------------- scenery helpers
+
+## A wide flat ground under everything.
+static func ground_plane(parent: Node3D, c: Color) -> MeshInstance3D:
+	var m: MeshInstance3D = MeshInstance3D.new()
+	m.name = "Ground"
+	m.mesh = Kit3D.quad_mesh()
+	m.material_override = Kit3D.mat(c)
+	m.scale = Vector3(500, 1, 500)
+	m.position = Vector3(0, -0.01, -150)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(m)
+	return m
+
+
+## A sky gradient behind a side-on scene: `top` at the screen top, `low` at the horizon.
+static func sky(view: View3D, parent: Node3D, top: Color, low: Color) -> void:
+	var d: float = 180.0
+	var a: Vector3 = view.on_ray(Vector2(-200, -60), d)
+	var b: Vector3 = view.on_ray(Vector2(2120, -60), d)
+	var c: Vector3 = view.on_ray(Vector2(2120, 1200), d)
+	var e: Vector3 = view.on_ray(Vector2(-200, 1200), d)
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v in [[a, top], [b, top], [c, low], [a, top], [c, low], [e, low]]:
+		st.set_color(v[1])
+		st.add_vertex(v[0])
+	var m: MeshInstance3D = MeshInstance3D.new()
+	m.name = "Sky"
+	m.mesh = st.commit()
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.disable_fog = true
+	m.material_override = mat
+	parent.add_child(m)
+
+
+## Two rows of soft hills on the horizon.
+static func far_hills(view: View3D, parent: Node3D, back: Color, front: Color) -> void:
+	var o: Vector3 = view.ray_origin()
+	for i in 9:
+		var h: Node3D = Kit3D.part(parent, Kit3D.sphere_mesh(), back, Vector3(o.x - 160.0 + float(i) * 40.0, -2.0, o.z - 110.0), Vector3(60.0, 22.0 + 8.0 * sin(float(i) * 1.7), 30.0))
+		h.name = "HillBack%d" % i
+	for i in 8:
+		var h2: Node3D = Kit3D.part(parent, Kit3D.sphere_mesh(), front, Vector3(o.x - 130.0 + float(i) * 38.0, -3.0, o.z - 80.0), Vector3(46.0, 14.0 + 6.0 * cos(float(i) * 2.3), 24.0))
+		h2.name = "HillFront%d" % i
+
+
+## A vertical back wall whose front face stands at `z`.
+static func wall(view: View3D, parent: Node3D, z: float, c: Color) -> Node3D:
+	var w: Node3D = Node3D.new()
+	w.name = "Wall"
+	parent.add_child(w)
+	Kit3D.part(w, Kit3D.box_mesh(), c, Vector3(view.ray_origin().x, 10.0, z - 0.5), Vector3(120.0, 20.0, 1.0))
+	return w
+
+
+## Where the camera ray through `p` meets the wall plane at `z`.
+static func wall_point(view: View3D, p: Vector2, z: float) -> Vector3:
+	var o: Vector3 = view.ray_origin()
+	var d: Vector3 = view.ray_dir(p)
+	var t: float = (z - o.z) / d.z if absf(d.z) > 0.0001 else 0.0
+	return o + d * t
+
+
+## A panel on the wall covering the canvas rectangle `r` (beams, windows, doorways).
+static func on_wall(view: View3D, parent: Node3D, z: float, r: Rect2, c: Color, depth: float, bright: bool = false) -> MeshInstance3D:
+	var a: Vector3 = wall_point(view, r.position, z)
+	var b: Vector3 = wall_point(view, r.end, z)
+	var m: MeshInstance3D = Kit3D.part(parent, Kit3D.box_mesh(), c, (a + b) * 0.5 + Vector3(0, 0, depth * 0.5), Vector3(absf(b.x - a.x), absf(b.y - a.y), depth))
+	if bright:
+		m.material_override = Kit3D.mat(c, true)
+	return m
+
+
+## Low grass tufts scattered over a canvas rectangle (cosmetic, a few centimetres high).
+static func scatter_grass(view: View3D, parent: Node3D, r: Rect2, count: int, c: Color) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in count:
+		var p: Vector2 = Vector2(rng.randf_range(r.position.x, r.end.x), rng.randf_range(r.position.y, r.end.y))
+		var g: Node3D = Node3D.new()
+		g.position = view.ground(p)
+		parent.add_child(g)
+		for k in 3:
+			Kit3D.part(g, Kit3D.cone_mesh(), c.lightened(0.06 * float(k)), Vector3((float(k) - 1.0) * 0.07, 0.09, 0), Vector3(0.05, 0.2, 0.05), Vector3(0, 0, (float(k) - 1.0) * 0.4))
+		if i % 4 == 0:
+			Kit3D.part(g, Kit3D.sphere_mesh(), Color(1.0, 0.9, 0.4) if i % 8 == 0 else Color(0.95, 0.95, 1.0), Vector3(0.05, 0.17, 0), Vector3.ONE * 0.06)
+
+
+## Pasture for the night stages: a frame of trees, rocks and bushes outside the field.
+static func pasture(view: View3D, ground_color: Color, forest: bool) -> void:
+	ground_plane(view.scenery, ground_color)
+	scatter_grass(view, view.scenery, StagePlayBase.FIELD.grow(-30.0), 70, Color(0.2, 0.34, 0.2))
+	border(view, &"forest" if forest else &"pasture")
+	var moon: MeshInstance3D = Kit3D.orb(0.0, Color(0.9, 0.92, 1.0))
+	moon.visible = false
+	view.scenery.add_child(moon)
+
+
+## Scenery around the edge of a field stage. Items stand just outside the play field.
+static func border(view: View3D, kind: StringName) -> void:
+	var f: Rect2 = StagePlayBase.FIELD
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 3
+	var spots: Array[Vector2] = []
+	var x: float = -40.0
+	while x < 1980.0:
+		spots.append(Vector2(x + rng.randf_range(-30, 30), f.position.y - rng.randf_range(10, 60)))
+		x += rng.randf_range(110.0, 190.0)
+	var y: float = 140.0
+	while y < 1000.0:
+		spots.append(Vector2(f.position.x - rng.randf_range(30, 80), y))
+		spots.append(Vector2(f.end.x + rng.randf_range(30, 80), y + 50.0))
+		y += rng.randf_range(150.0, 240.0)
+	for i in spots.size():
+		var p: Vector2 = spots[i]
+		var item: Node3D = null
+		var roll: float = rng.randf()
+		match kind:
+			&"forest":
+				item = Kit3D.cypress(rng.randf_range(3.5, 5.5)) if roll < 0.5 else Kit3D.tree(rng.randf_range(3.0, 4.5), Color(0.16, 0.32, 0.18))
+			&"pasture", &"brook":
+				if roll < 0.35:
+					item = Kit3D.tree(rng.randf_range(2.6, 3.6), Color(0.2, 0.42, 0.2) if kind == &"brook" else Color(0.16, 0.3, 0.18))
+				elif roll < 0.7:
+					item = Kit3D.boulder(rng.randf_range(0.6, 1.2))
+				else:
+					item = Kit3D.bush(rng.randf_range(0.6, 1.0))
+			&"night-camp":
+				item = Kit3D.tent(rng.randf_range(1.5, 2.2), Color(0.25, 0.22, 0.2)) if roll < 0.4 else Kit3D.bush(rng.randf_range(0.5, 0.9), Color(0.12, 0.2, 0.14))
+			&"wilderness":
+				item = Kit3D.boulder(rng.randf_range(0.8, 1.6), Color(0.62, 0.56, 0.46)) if roll < 0.6 else Kit3D.bush(rng.randf_range(0.5, 0.9), Color(0.35, 0.42, 0.25))
+			&"road":
+				item = Kit3D.tree(rng.randf_range(2.2, 3.2), Color(0.3, 0.45, 0.22)) if roll < 0.5 else Kit3D.bush(rng.randf_range(0.5, 0.9), Color(0.35, 0.5, 0.25))
+		if item == null:
+			continue
+		item.position = view.ground(p)
+		item.rotation.y = rng.randf() * TAU
+		view.scenery.add_child(item)
+
+
+## Rocky walls round the En-gedi cave field.
+static func cave_walls(view: View3D) -> void:
+	var f: Rect2 = StagePlayBase.FIELD
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 9
+	var x: float = -60.0
+	while x < 1990.0:
+		var b: Node3D = Kit3D.boulder(rng.randf_range(2.0, 3.2), Color(0.3, 0.26, 0.25))
+		b.position = view.ground(Vector2(x, f.position.y - 40.0))
+		view.scenery.add_child(b)
+		x += rng.randf_range(120.0, 200.0)
+	for side in [f.position.x - 70.0, f.end.x + 70.0]:
+		var y: float = 60.0
+		while y < 1080.0:
+			var b2: Node3D = Kit3D.boulder(rng.randf_range(1.4, 2.2), Color(0.28, 0.24, 0.23))
+			b2.position = view.ground(Vector2(side, y))
+			view.scenery.add_child(b2)
+			y += rng.randf_range(140.0, 220.0)
+	var torch: OmniLight3D = OmniLight3D.new()
+	torch.light_color = Color(1.0, 0.7, 0.4)
+	torch.light_energy = 1.2
+	torch.omni_range = 12.0
+	torch.position = view.ground(Vector2(300, 540)) + Vector3(0, 3.0, 0)
+	view.scenery.add_child(torch)
+
+
+## The valley of Elah around the Goliath fight: hills with the two armies' tents.
+static func elah(view: View3D, parent: Node3D) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 21
+	var x: float = -80.0
+	while x < 2000.0:
+		var t: Node3D = Kit3D.tent(rng.randf_range(1.6, 2.4), Color(0.6, 0.3, 0.22) if x > 960.0 else Color(0.32, 0.38, 0.55))
+		t.position = view.ground(Vector2(x, StagePlayBase.FIELD.position.y - rng.randf_range(10, 60)))
+		t.rotation.y = rng.randf() * 0.6
+		parent.add_child(t)
+		x += rng.randf_range(160.0, 260.0)
+	army(view, parent, Vector2(260, 40), Color(0.3, 0.4, 0.7), 8, false)
+	army(view, parent, Vector2(1700, 40), Color(0.6, 0.25, 0.2), 8, false)
+
+
+## Burned houses and smoke round Ziklag.
+static func ziklag(view: View3D) -> void:
+	border(view, &"wilderness")
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 33
+	for i in 7:
+		var p: Vector2 = Vector2(80.0 + float(i) * 300.0, StagePlayBase.FIELD.position.y - 30.0)
+		var h: Node3D = Kit3D.house(rng.randf_range(1.8, 2.6), rng.randf_range(1.2, 1.8), 1.8, Color(0.42, 0.36, 0.32))
+		h.position = view.ground(p)
+		view.scenery.add_child(h)
+		for k in 3:
+			var s: MeshInstance3D = Kit3D.orb(0.6 + 0.3 * float(k), Color(0.3, 0.28, 0.28, 0.5))
+			s.material_override = Kit3D.mat(Color(0.35, 0.32, 0.32, 0.55), true)
+			s.position = h.position + Vector3(rng.randf_range(-0.3, 0.3), 2.2 + float(k) * 1.1, 0)
+			s.name = "Smoke%d" % k
+			view.scenery.add_child(s)
+
+
+## Lo-debar: houses behind the village street.
+static func village(view: View3D) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 41
+	var x: float = -100.0
+	while x < 2020.0:
+		var h: Node3D = Kit3D.house(rng.randf_range(2.0, 3.0), rng.randf_range(1.6, 2.4), 2.0)
+		h.position = view.ground(Vector2(x, 300.0))
+		view.scenery.add_child(h)
+		x += rng.randf_range(260.0, 360.0)
+	sky(view, view.scenery, Color(0.55, 0.72, 0.92), Color(0.95, 0.88, 0.72))
+	for p in [Vector2(60, 700), Vector2(1860, 760)]:
+		var t: Node3D = Kit3D.tree(3.0, Color(0.32, 0.48, 0.25))
+		t.position = view.ground(p)
+		view.scenery.add_child(t)
+
+
+## Flat-roofed houses and a wall along the canvas row `y` (a far city).
+static func city(view: View3D, parent: Node3D, y: float) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 17
+	var x: float = -200.0
+	while x < 2120.0:
+		var h: Node3D = Kit3D.house(rng.randf_range(2.5, 4.0), rng.randf_range(2.0, 4.0), 3.0, Color(0.85, 0.76, 0.58))
+		h.position = view.ground(Vector2(x, y))
+		parent.add_child(h)
+		x += rng.randf_range(160.0, 260.0)
+
+
+## A group of people standing on a hill (an army, a crowd). `cheer` makes them cheer (tick animates it).
+static func army(view: View3D, parent: Node3D, at: Vector2, robe: Color, count: int, cheer: bool) -> void:
+	for i in count:
+		var row: int = i % 3
+		var col: int = i / 3
+		var p: Vector2 = at + Vector2((float(col) - float(count / 3) * 0.5) * 60.0 + float(row) * 20.0, -float(row) * 25.0)
+		var s: Node3D = Kit3D.person({"height": 1.0, "robe": robe.lightened(0.05 * float(i % 4)), "hat": &"helmet", "hat_color": Color(0.7, 0.62, 0.35), "spear": i % 2 == 0})
+		s.position = view.ground(p)
+		if cheer:
+			s.set_meta(&"cheer", i)
+		parent.add_child(s)

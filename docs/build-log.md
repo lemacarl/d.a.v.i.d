@@ -72,3 +72,8 @@ Reviewer R3-1..R3-4 and tester D-1..D-5 addressed on `feature/milestone-3-chapte
 
 ## 2026-10-24 — Milestone 4 (Chapter 4, ending, polish)
 Started under Andrew's standing authorization after M3 was approved by review and test. Units: E data (ch4), G maze/patience/search, H arrow rhythm + quiet moment + game-complete flow, P polish (perf audit, export excludes 105 unreferenced Kenney files, README, playtest template, CREDITS). Real TV (EcoTV1 Plus, 32-bit): title 60.0 fps, Chapter 1 night 60.0 fps, opening cutscene brief dip to 53.6 fps; PSS 125 MB. Reviewer R4-1 (Major): `c4-3-narr` was missing its script reference `2 Sam 5:7`: fixed, and the fidelity checker now fails any script line with a trailing (reference) whose data line lacks it. Open Minors: `wind`/`marching`/`slow-harp-song` cues have no audio files (silent); three Chapter-4 Blessing cards have no effect in Ch4 (Hidden-in-the-Rock style cards are filtered by pool only); large `_draw` redraws every frame (deferred); APK 151 MB (146 MB is two engine libs; TV is armeabi-v7a only: an armeabi-v7a-only build would be ~78 MB).
+
+## 2026-12-14: 3D view (0.5.0 candidate)
+- Andrew asked for a full 3D rewrite. Every stage now renders as a lit 3D world through `view3d/` (see docs/3d-view.md); rules, data and tests unchanged.
+- Tests: 6,698 passed, 0 failed (123 new in tests/test-view3d.gd). Rendered checks of 16 stages under Xvfb/llvmpipe in docs/evidence/3d/.
+- Still to do: 3D title/menus, on-device frame-time check on the TV box.

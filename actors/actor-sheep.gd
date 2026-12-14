@@ -73,8 +73,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, radius, WOOL)
-	draw_circle(Vector2(radius * 0.9, -radius * 0.2), radius * 0.4, HEAD)
+	if not View3D.active:
+		draw_circle(Vector2.ZERO, radius, WOOL)
+		draw_circle(Vector2(radius * 0.9, -radius * 0.2), radius * 0.4, HEAD)
 	if _sparkle_left > 0.0:
 		var k: float = 1.0 - _sparkle_left / SPARKLE_SEC
 		var r: float = radius * (1.3 + 2.2 * k)

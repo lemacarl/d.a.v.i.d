@@ -40,6 +40,11 @@ func advance(delta: float) -> void:
 
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, sight_px, Color(1.0, 0.3, 0.2, 0.07 if not alert else 0.16))
+	if View3D.active:
+		if alert:
+			draw_rect(Rect2(-5, -radius * 4.4, 10, radius * 0.9), Color(1.0, 0.85, 0.2))
+			draw_circle(Vector2(0, -radius * 3.2), 6.0, Color(1.0, 0.85, 0.2))
+		return
 	draw_rect(Rect2(-radius * 0.7, -radius * 0.2, radius * 1.4, radius * 1.3), BODY)
 	draw_circle(Vector2(0, -radius * 0.55), radius * 0.45, Color(0.87, 0.68, 0.5))
 	draw_rect(Rect2(-radius * 0.5, -radius * 1.05, radius, radius * 0.4), HELMET)

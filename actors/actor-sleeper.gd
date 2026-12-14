@@ -27,6 +27,10 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, wake_px, 0.0, TAU, 28, Color(1.0, 0.4, 0.3, 0.22 if stir else 0.08), 3.0)
 	if glow:
 		draw_circle(Vector2(radius * 0.3, 0), radius * 1.5, Color(1.0, 0.8, 0.2, 0.3))
+	if View3D.active:
+		if stir:
+			draw_circle(Vector2(0, -radius * 1.6), 8.0, Color(1.0, 0.85, 0.2))
+		return
 	draw_rect(Rect2(-radius, -radius * 0.3, radius * 1.7, radius * 0.7), BODY)
 	draw_circle(Vector2(-radius, 0), radius * 0.4, SKIN)
 	draw_rect(Rect2(-radius * 1.35, -radius * 0.42, radius * 0.7, radius * 0.2), HELMET)
