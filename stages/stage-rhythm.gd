@@ -4,6 +4,13 @@ extends StageBase
 ## OK while one is in the hit zone is a hit and brightens the room. Misses never end the stage.
 ## OK registers on PRESS here (the host's release-tap and any hold are ignored after a press).
 ##
+## Harp challenge (all optional params): `pattern` is a list of gaps, in beats, cycled for the note spacing
+## (so the song has a rhythm, not a metronome); `shadowEvery` makes every Nth note a dark shadow note that
+## must be let through: OK on it is a sour note (the room dims by `shadowDim` steps, the streak breaks);
+## letting it pass is right and never a miss. `minBrightness`: when the song ends with the room darker than
+## that, the stage fails with `too-dark` (the mode decides; Shepherd and Lamb never fail). Events: `streak`
+## plays once when `streakGoal` notes in a row were hit.
+##
 ## 3.2 spear dodge (`params.spearDodge`): while the harp plays, Saul throws spears. David stands in one
 ## of the lanes (D-pad left / right steps between them). A spear is aimed at David's lane: the lane
 ## glows for `glowSec`, then the spear flies for `spearFlightSec` (feel, or `spearDodge.flightSec`)
@@ -102,6 +109,19 @@ var _note_dir: PackedByteArray = PackedByteArray()
 var _dir_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _dir_prev: int = -1
 var _dir_run: int = 0
+var _pattern: Array = []
+var _pattern_i: int = 0
+var _shadow_every: int = 0
+var _shadow_dim: float = 1.0
+var _spawned: int = 0
+var _note_shadow: PackedByteArray = PackedByteArray()
+var _streak_goal: int = 0
+var _streak_told: bool = false
+var sour_notes: int = 0
+var shadows_passed: int = 0
+var streak: int = 0
+var best_streak: int = 0
+var min_brightness: float = 0.0
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -118,10 +138,37 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_window_px = _note_speed * def.param_float("hitWindowSec", 0.0)
 	_approach_px = maxf(1.0, _note_speed * def.param_float("approachSec", 1.2))
 	var full_fraction: float = clampf(def.param_float("fullBrightHitFraction", 0.7), 0.05, 1.0)
-	_step_gain = 1.0 / maxf(1.0, duration * npm / 60.0 * full_fraction)
+	# Shadow notes are not for playing: only the light ones count toward a fully bright room.
+	var light_share: float = 1.0
+	var every: int = maxi(0, def.param_int("shadowEvery", 0))
+	if every > 1:
+		light_share = float(every - 1) / float(every)
+	var mean_gap: float = 1.0
+	var pat: Array = def.param_array("pattern")
+	if not pat.is_empty():
+		var sum: float = 0.0
+		for g in pat:
+			sum += maxf(0.05, float(g))
+		mean_gap = sum / float(pat.size())
+	_step_gain = 1.0 / maxf(1.0, duration * npm / 60.0 / mean_gap * light_share * full_fraction)
 	_dim_amount = _step_gain * maxf(0.0, def.param_float("missDimFraction", 0.0))
 	_dim_after = maxi(1, def.param_int("missDimAfter", 3))
 	_press_pending = false
+	_pattern = []
+	for g in def.param_array("pattern"):
+		if (g is int or g is float) and float(g) > 0.0:
+			_pattern.append(float(g))
+	_pattern_i = 0
+	_shadow_every = maxi(0, def.param_int("shadowEvery", 0))
+	_shadow_dim = maxf(0.0, def.param_float("shadowDim", 1.0))
+	_spawned = 0
+	_streak_goal = maxi(0, def.param_int("streakGoal", 0))
+	_streak_told = false
+	sour_notes = 0
+	shadows_passed = 0
+	streak = 0
+	best_streak = 0
+	min_brightness = clampf(def.param_float("minBrightness", 0.0), 0.0, 1.0)
 	_arrows = def.param_string("inputs", "ok") == "arrows"
 	_gated = false
 	dancers = 0
@@ -166,6 +213,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_note_on.resize(NOTE_POOL)
 	_note_fade.resize(NOTE_POOL)
 	_note_dir.resize(NOTE_POOL)
+	_note_shadow.resize(NOTE_POOL)
+	_note_shadow.fill(0)
 	for i in NOTE_POOL:
 		var n: ActorNote = ActorArrowNote.new() if _arrows else ActorNote.new()
 		n.visible = false
@@ -207,7 +256,7 @@ func tick(delta: float) -> void:
 	elapsed += delta
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
-		_spawn_timer += _spawn_gap
+		_spawn_timer += _spawn_gap * _next_gap()
 		_spawn_note()
 	var nearest: float = INF
 	for i in NOTE_POOL:
@@ -229,7 +278,10 @@ func tick(delta: float) -> void:
 		if d < -_window_px:
 			_note_on[i] = 2
 			_note_fade[i] = 1.0
-			_register_miss()
+			if _note_shadow[i] != 0:
+				shadows_passed += 1
+			else:
+				_register_miss()
 	_spear_step(delta)
 	if _finished:
 		return
@@ -284,9 +336,13 @@ func _try_hit() -> void:
 	if best < 0:
 		room.flash = maxf(room.flash, 0.3)
 		return
+	if _note_shadow[best] != 0:
+		_sour(best)
+		return
 	_retire(best)
 	hits += 1
 	miss_streak = 0
+	_count_streak()
 	brightness = minf(1.0, brightness + _step_gain)
 	room.flash = 1.0
 	room.pluck = 1.0
@@ -378,6 +434,9 @@ func _next_dir() -> int:
 
 
 func _win_stage() -> void:
+	if min_brightness > 0.0 and brightness < min_brightness and not _arrows:
+		if fail(&"too-dark"):
+			return
 	_handle_rest(play_event(&"win"))
 	_apply_backdrop()
 	win()
@@ -498,7 +557,36 @@ func _land_spear() -> void:
 		_win_stage()
 
 
+## Gap to the next note, in beats: the `pattern` in turn, or 1.
+func _next_gap() -> float:
+	if _pattern.is_empty():
+		return 1.0
+	var g: float = float(_pattern[_pattern_i % _pattern.size()])
+	_pattern_i += 1
+	return g
+
+
+## OK on a shadow note: a sour note. The room dims and the streak breaks; the note fades away.
+func _sour(i: int) -> void:
+	_note_on[i] = 2
+	_note_fade[i] = 1.0
+	sour_notes += 1
+	streak = 0
+	brightness = maxf(0.0, brightness - _step_gain * _shadow_dim)
+	room.flash = 0.0
+	request_sfx(&"bump")
+
+
+func _count_streak() -> void:
+	streak += 1
+	best_streak = maxi(best_streak, streak)
+	if _streak_goal > 0 and streak >= _streak_goal and not _streak_told:
+		_streak_told = true
+		_handle_rest(play_event(&"streak"))
+
+
 func _register_miss() -> void:
+	streak = 0
 	misses += 1
 	miss_streak += 1
 	if _dim_amount > 0.0 and miss_streak >= _dim_after:
@@ -521,6 +609,10 @@ func _spawn_note() -> void:
 			_notes[i].position = Vector2(SPAWN_X, LINE_Y)
 			_notes[i].modulate.a = 1.0
 			_notes[i].visible = true
+			_spawned += 1
+			var shadow: bool = not _arrows and _shadow_every > 1 and _spawned % _shadow_every == 0
+			_note_shadow[i] = 1 if shadow else 0
+			_notes[i].shadow = shadow
 			if _arrows:
 				var d: int = _next_dir()
 				_note_dir[i] = d
@@ -548,6 +640,20 @@ func note_in_window() -> bool:
 		if _note_on[i] == 1 and absf(_note_x[i] - LINE_X) <= _window_px:
 			return true
 	return false
+
+
+## True when the note nearest the line inside the window is a shadow note (tests: let it pass).
+func shadow_in_window() -> bool:
+	var best: int = -1
+	var best_d: float = _window_px
+	for i in NOTE_POOL:
+		if _note_on[i] != 1:
+			continue
+		var d: float = absf(_note_x[i] - LINE_X)
+		if d <= best_d:
+			best_d = d
+			best = i
+	return best >= 0 and _note_shadow[best] != 0
 
 
 func _handle_rest(rest: Array) -> void:

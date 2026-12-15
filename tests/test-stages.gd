@@ -262,12 +262,30 @@ func _rhythm(t: TestRunner) -> void:
 	s.begin()
 	var secs: float = _run_until_done(s, 120.0)
 	t.truthy(absf(secs - 60.0) <= 0.2, "AC-1.6 rhythm lasts 60 s (got %s)" % secs)
-	t.eq(rec["won"], 1, "AC-1.6 all misses still wins")
-	t.eq(rec["failed"], 0, "AC-1.6 misses never fail")
+	# Misses never end the song early; at the end a room still dark (below minBrightness) is played again.
+	t.eq(rec["won"], 0, "AC-1.6 a song with no notes played leaves the room dark")
+	t.eq(rec["failed"], 1, "AC-1.6 a dark room means the song is played again")
+	t.eq(rec["reason"], &"too-dark", "the reason is the dark room")
 	t.eq(s.hits, 0, "no hits when never pressing")
 	t.truthy(s.misses > 0, "notes were missed")
-	t.truthy(int(rec["lines"]) >= 4, "enter and win lines plus the end card were requested")
 	s.free()
+
+	# Playing the bright notes and letting the dark ones pass wins, with every line and the end card.
+	var sg: StageRhythm = StageRhythm.new()
+	var recg: Dictionary = _build(sg, _def("1-6-harp", RunModel.Mode.NORMAL), RunModel.Mode.NORMAL)
+	sg.begin()
+	var gt: float = 0.0
+	while gt < 120.0 and not sg.is_finished():
+		sg.tick(STEP)
+		gt += STEP
+		if sg.note_in_window() and not sg.shadow_in_window():
+			sg.on_action_press()
+			sg.on_action_tap()
+	t.eq(recg["won"], 1, "AC-1.6 a well played song wins")
+	t.eq(sg.sour_notes, 0, "no dark note was played")
+	t.truthy(sg.shadows_passed > 0, "dark notes came and were let through")
+	t.truthy(int(recg["lines"]) >= 4, "enter and win lines plus the end card were requested")
+	sg.free()
 
 	var s2: StageRhythm = StageRhythm.new()
 	var rec2: Dictionary = _build(s2, _def("1-6-harp", RunModel.Mode.NORMAL), RunModel.Mode.NORMAL)

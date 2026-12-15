@@ -593,13 +593,27 @@
         "durationSec": 60,
         "inputs": "ok",
         "missEndsStage": false,
-        "notesPerMinute": 30,
+        "notesPerMinute": 44,
         "noteSpeed": 300,
         "hitWindowSec": 0.4,
         "approachSec": 1.2,
         "fullBrightHitFraction": 0.7,
         "missDimAfter": 3,
-        "missDimFraction": 0.4
+        "missDimFraction": 0.4,
+        "pattern": [
+          1,
+          1,
+          0.5,
+          0.5,
+          1,
+          1.5,
+          0.5,
+          1
+        ],
+        "shadowEvery": 5,
+        "shadowDim": 1.5,
+        "minBrightness": 0.45,
+        "streakGoal": 8
       },
       "events": {
         "enter": [
@@ -615,6 +629,10 @@
           {
             "type": "dialogue",
             "line": "c1-6-servant-harp"
+          },
+          {
+            "type": "dialogue",
+            "line": "c1-6-tut-shadow"
           }
         ],
         "win": [
@@ -630,12 +648,22 @@
             "type": "end-card",
             "line": "c1-6-card-complete"
           }
+        ],
+        "streak": [
+          {
+            "type": "narration",
+            "line": "c1-6-streak"
+          }
         ]
       },
       "win": {
         "kind": "duration-elapsed"
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "too-dark"
+        }
+      ],
       "modes": {
         "shepherd": {},
         "lamb": {
@@ -643,12 +671,19 @@
             "notesPerMinute": 24,
             "noteSpeed": 210,
             "hitWindowSec": 0.7,
-            "missDimFraction": 0
+            "missDimFraction": 0,
+            "shadowEvery": 0,
+            "minBrightness": 0,
+            "pattern": []
           }
         }
       },
       "blessingAfter": false,
-      "next": null
+      "next": null,
+      "onLose": {
+        "target": "restart-stage",
+        "message": "line:c1-6-again"
+      }
     }
   ]
 }

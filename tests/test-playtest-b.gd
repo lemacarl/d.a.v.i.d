@@ -81,8 +81,11 @@ func _never_fails(t: TestRunner) -> void:
 		while not s.is_finished() and guard < 4000:
 			s.tick(STEP)
 			guard += 1
-		t.eq(failed[0], 0, "all misses never fail (mode %d)" % mode)
-		t.eq(won[0], 1, "all misses still wins (mode %d)" % mode)
+		# Misses alone never end the song early; but in Normal a song that leaves the room dark is
+		# played again (minBrightness). Shepherd and Lamb never fail.
+		var dark_fails: bool = mode == RunModel.Mode.NORMAL
+		t.eq(failed[0], 1 if dark_fails else 0, "all misses fail only by a dark room, in Normal only (mode %d)" % mode)
+		t.eq(won[0], 0 if dark_fails else 1, "all misses still wins outside Normal (mode %d)" % mode)
 		t.truthy(s.misses > 0 and s.hits == 0, "misses are only counted (mode %d)" % mode)
 		t.near(s.brightness, 0.0, "long misses never push brightness below dark")
 		s.free()

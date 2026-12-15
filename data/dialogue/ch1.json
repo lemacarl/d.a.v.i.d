@@ -208,6 +208,21 @@
       "id": "c1-5-not-him",
       "speaker": "samuel",
       "text": "No. Not him either."
+    },
+    {
+      "id": "c1-6-tut-shadow",
+      "speaker": "ui",
+      "text": "Play the bright notes. Let the dark notes pass by!"
+    },
+    {
+      "id": "c1-6-streak",
+      "speaker": "narrator",
+      "text": "Saul lifts his head. The music is helping!"
+    },
+    {
+      "id": "c1-6-again",
+      "speaker": "ui",
+      "text": "Saul is still troubled. Play the song again."
     }
   ]
 }
