@@ -6,6 +6,8 @@ extends Control
 const STAGE_PATH: String = "res://stage-scenes/stage-%s.tscn"
 
 var _stage: StageBase = null
+## The 3D view of the current stage (camera, light, scenery and a 3D stand-in for each actor).
+var _view: View3D = null
 var _slot: Node2D
 var _hud: Hud
 var _subtitle: SubtitleBox
@@ -24,6 +26,7 @@ var _hold_limit: float = 2.0
 
 func _ready() -> void:
 	_hold_limit = BalanceData.harp_hold_sec()
+	View3D.active = true
 	_slot = Node2D.new()
 	add_child(_slot)
 	var layer: CanvasLayer = CanvasLayer.new()
@@ -110,6 +113,9 @@ func load_stage(def: StageDef) -> void:
 	s.gold_light_requested.connect(_lines.request_gold)
 	_slot.add_child(s)
 	s.setup(def, RunState.model, RunState.mods)
+	_view = View3D.new()
+	add_child(_view)
+	_view.attach(s)
 	s.wait_for_lines = true
 	s.begin()
 	if _stage == s and _lines.is_idle():
@@ -141,6 +147,11 @@ func clear_stage() -> void:
 	Audio.stop_narration()
 	_end_rest_state()
 	cancel_hold()
+	if _view != null:
+		_view.detach()
+		remove_child(_view)
+		_view.queue_free()
+		_view = null
 	if _stage != null:
 		if _stage.get_parent() != null:
 			_stage.get_parent().remove_child(_stage)
@@ -182,6 +193,10 @@ func _input(event: InputEvent) -> void:
 		# A long hold still counts as a tap on release, so a held press is never lost.
 		cancel_hold()
 		_stage.on_action_tap()
+
+
+func _exit_tree() -> void:
+	View3D.active = false
 
 
 func _on_lines_drained() -> void:

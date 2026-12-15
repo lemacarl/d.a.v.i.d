@@ -55,6 +55,8 @@ func dismiss() -> void:
 func _draw() -> void:
 	if _arrived:
 		draw_arc(Vector2.ZERO, radius * 2.2, 0.0, TAU, 24, GLOW, 6.0)
+	if View3D.active:
+		return
 	for i in 3:
 		var o: Vector2 = Vector2((float(i) - 1.0) * radius * 1.3, absf(float(i) - 1.0) * 10.0)
 		draw_rect(Rect2(o.x - radius * 0.6, o.y - radius * 0.2, radius * 1.2, radius * 1.0), CLOAK)

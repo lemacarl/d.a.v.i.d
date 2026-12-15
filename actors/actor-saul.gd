@@ -56,6 +56,11 @@ func _draw() -> void:
 			var a: float = base - cone_half + 2.0 * cone_half * float(i) / float(CONE_STEPS)
 			pts.append(Vector2.from_angle(a) * cone_range)
 		draw_colored_polygon(pts, Color(1.0, 0.85, 0.3, 0.2 if alert else 0.09))
+	if View3D.active:
+		if alert:
+			draw_rect(Rect2(-5, -radius * 3.6, 10, radius * 0.9), Color(1.0, 0.85, 0.2))
+			draw_circle(Vector2(0, -radius * 2.4), 6.0, Color(1.0, 0.85, 0.2))
+		return
 	if asleep:
 		draw_rect(Rect2(-radius * 1.1, -radius * 0.35, radius * 2.2, radius * 0.9), ROBE)
 		draw_circle(Vector2(-radius * 1.0, -radius * 0.1), radius * 0.4, SKIN)

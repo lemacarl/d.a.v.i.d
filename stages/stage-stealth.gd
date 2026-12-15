@@ -178,8 +178,8 @@ func _pickup_names() -> Array:
 
 func _build_scenery() -> void:
 	backdrop.color = Color(0.3, 0.46, 0.27)
-	StageUtil.make_rect(world, FAR_BANK, Color(0.45, 0.4, 0.26))
-	StageUtil.make_rect(world, STREAM, Color(0.22, 0.42, 0.62))
+	StageUtil.make_rect(world, FAR_BANK, Color(0.45, 0.4, 0.26), &"ground")
+	StageUtil.make_rect(world, STREAM, Color(0.22, 0.42, 0.62), &"water")
 	StageUtil.make_rect(world, exit_rect, Color(0.8, 0.7, 0.4, 0.55))
 	# The scouts, rocks and stones are added after the terrain so they draw on top of it.
 
@@ -205,7 +205,7 @@ func _build_rocks() -> void:
 	for i in n:
 		var x: float = lerpf(STREAM.position.x + 300.0, STREAM.end.x - 300.0, (float(i) + 0.5) / float(maxi(n, 1)))
 		var y: float = STREAM.position.y + (110.0 if i % 2 == 0 else 250.0)
-		var r: ColorRect = StageUtil.make_rect(world, Rect2(Vector2(x, y) - ROCK_SIZE * 0.5, ROCK_SIZE), Color(0.42, 0.42, 0.46))
+		var r: ColorRect = StageUtil.make_rect(world, Rect2(Vector2(x, y) - ROCK_SIZE * 0.5, ROCK_SIZE), Color(0.42, 0.42, 0.46), &"rock")
 		rocks.append(r)
 
 
@@ -429,7 +429,7 @@ func hint_visible() -> bool:
 func _setup_robe() -> void:
 	backdrop.color = Color(0.1, 0.09, 0.12)
 	var c: Vector2 = FIELD.get_center()
-	StageUtil.make_rect(world, FIELD.grow(-24.0), Color(0.19, 0.16, 0.17))
+	StageUtil.make_rect(world, FIELD.grow(-24.0), Color(0.19, 0.16, 0.17), &"ground")
 	_start = Vector2(FIELD.position.x + 120.0, c.y)
 	david.position = _start
 	_sight_on = def.param_bool("sightEnabled", true)
@@ -440,12 +440,12 @@ func _setup_robe() -> void:
 	var spos: Vector2 = Vector2(FIELD.end.x - ROBE_SAUL_FROM_RIGHT, c.y)
 	# David's men hide deep inside the cave, behind Saul.
 	for i in 3:
-		StageUtil.make_rect(world, Rect2(Vector2(FIELD.end.x - 150.0 + float(i) * 40.0, FIELD.position.y + 70.0 + float(i % 2) * 40.0), Vector2(30, 56)), Color(0.12, 0.12, 0.2))
+		StageUtil.make_rect(world, Rect2(Vector2(FIELD.end.x - 150.0 + float(i) * 40.0, FIELD.position.y + 70.0 + float(i % 2) * 40.0), Vector2(30, 56)), Color(0.12, 0.12, 0.2), &"men")
 	var n: int = mini(def.param_int("hidingSpots.count", 0), PILLAR_MAX)
 	for i in n:
 		var x: float = lerpf(_start.x + 380.0, spos.x - 220.0, (float(i) + 0.5) / float(maxi(n, 1)))
 		var y: float = c.y + (-140.0 if i % 2 == 0 else 140.0)
-		rocks.append(StageUtil.make_rect(world, Rect2(Vector2(x, y) - ROBE_PILLAR_SIZE * 0.5, ROBE_PILLAR_SIZE), Color(0.3, 0.28, 0.3)))
+		rocks.append(StageUtil.make_rect(world, Rect2(Vector2(x, y) - ROBE_PILLAR_SIZE * 0.5, ROBE_PILLAR_SIZE), Color(0.3, 0.28, 0.3), &"pillar"))
 	saul = ActorSaul.new()
 	saul.position = spos
 	saul.reach_px = _reach
@@ -557,6 +557,7 @@ func _setup_camp() -> void:
 	line.joint_mode = Line2D.LINE_JOINT_ROUND
 	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	line.set_meta(&"role", &"path")
 	world.add_child(line)
 	goal_rect = Rect2(path_points[path_points.size() - 1] - HILL_SIZE * 0.5, HILL_SIZE)
 	StageUtil.make_rect(world, goal_rect, Color(0.5, 0.45, 0.3, 0.55))

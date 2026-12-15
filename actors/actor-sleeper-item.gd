@@ -9,6 +9,8 @@ var taken: bool = false
 
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, 40.0, Color(1.0, 0.95, 0.5, 0.2))
+	if View3D.active:
+		return
 	if kind == &"water-jug":
 		draw_circle(Vector2(0, 6), 18.0, Color(0.6, 0.4, 0.25))
 		draw_rect(Rect2(-8, -22, 16, 16), Color(0.6, 0.4, 0.25))

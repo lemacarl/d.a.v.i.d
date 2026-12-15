@@ -77,6 +77,8 @@ func _init() -> void:
 
 
 func _draw() -> void:
+	if View3D.active:
+		return
 	var w: float = SCREEN.x
 	# Wall, ceiling beam, floor.
 	draw_rect(Rect2(0, 0, w, 730), Color(0.8, 0.62, 0.42))

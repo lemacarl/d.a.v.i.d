@@ -22,6 +22,8 @@ static func make_backdrop(parent: Node) -> ColorRect:
 	lab.add_theme_font_size_override(&"font_size", 32)
 	lab.modulate = Color(1, 1, 1, 0.35)
 	bd.add_child(lab)
+	# The 3D view shows a backdrop as sky and light, chosen from its cue.
+	bd.set_meta(&"role", &"backdrop")
 	parent.add_child(bd)
 	return bd
 
@@ -31,6 +33,7 @@ static func set_backdrop(bd: ColorRect, cue: String) -> void:
 	if bd == null:
 		return
 	bd.color = cue_color(cue)
+	bd.set_meta(&"cue", cue)
 	var lab: Label = bd.get_node_or_null("CueLabel") as Label
 	if lab != null:
 		lab.visible = false
@@ -45,9 +48,12 @@ static func dist_sq(a: Vector2, b: Vector2) -> float:
 	return a.distance_squared_to(b)
 
 
-## A plain coloured rectangle under `parent` (placeholder terrain: road, water, bank, rock).
-static func make_rect(parent: Node, rect: Rect2, color: Color) -> ColorRect:
+## A plain coloured rectangle under `parent` (terrain: road, water, bank, rock). `role` tells the 3D view
+## what it stands for (see MirrorShapes.Patch); a rectangle with no role is a marker and stays 2D.
+static func make_rect(parent: Node, rect: Rect2, color: Color, role: StringName = &"") -> ColorRect:
 	var r: ColorRect = ColorRect.new()
+	if role != &"":
+		r.set_meta(&"role", role)
 	r.position = rect.position
 	r.size = rect.size
 	r.color = color

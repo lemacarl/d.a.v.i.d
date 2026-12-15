@@ -181,8 +181,8 @@ func _read_params() -> void:
 
 func _build_scenery() -> void:
 	backdrop.color = Color(0.34, 0.4, 0.26)
-	StageUtil.make_rect(world, CAVE_RECT, Color(0.14, 0.11, 0.1))
-	StageUtil.make_rect(world, Rect2(CAVE_RECT.position - Vector2(24, 24), Vector2(CAVE_RECT.size.x + 24, 24)), Color(0.35, 0.3, 0.27))
+	StageUtil.make_rect(world, CAVE_RECT, Color(0.14, 0.11, 0.1), &"cave")
+	StageUtil.make_rect(world, Rect2(CAVE_RECT.position - Vector2(24, 24), Vector2(CAVE_RECT.size.x + 24, 24)), Color(0.35, 0.3, 0.27), &"ledge")
 
 
 func _spot_line(count: int, y: float) -> PackedVector2Array:
@@ -202,14 +202,14 @@ func _build_spots() -> void:
 	_water_used.resize(_water_spots.size())
 	_water_used.fill(0)
 	for p in _food_spots:
-		StageUtil.make_rect(world, Rect2(p - Vector2(40, 30), Vector2(80, 60)), Color(0.35, 0.65, 0.3))
+		StageUtil.make_rect(world, Rect2(p - Vector2(40, 30), Vector2(80, 60)), Color(0.35, 0.65, 0.3), &"food")
 	for p in _water_spots:
-		StageUtil.make_rect(world, Rect2(p - Vector2(40, 30), Vector2(80, 60)), Color(0.3, 0.55, 0.85))
+		StageUtil.make_rect(world, Rect2(p - Vector2(40, 30), Vector2(80, 60)), Color(0.3, 0.55, 0.85), &"water-pool")
 	_brush.clear()
 	var n: int = clampi(int(def.param("hidingSpots.count", 0)), 0, BRUSH_MAX)
 	for i in n:
 		_brush.append(BRUSHES[i])
-		StageUtil.make_rect(world, Rect2(BRUSHES[i] - Vector2(70, 45), Vector2(140, 90)), Color(0.2, 0.42, 0.2))
+		StageUtil.make_rect(world, Rect2(BRUSHES[i] - Vector2(70, 45), Vector2(140, 90)), Color(0.2, 0.42, 0.2), &"brush")
 
 
 func _build_men() -> void:

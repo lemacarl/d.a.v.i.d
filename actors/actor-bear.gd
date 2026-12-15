@@ -81,6 +81,10 @@ func _draw() -> void:
 		var pulse: float = 0.5 + 0.5 * sin(_t * 9.0)
 		draw_circle(Vector2.ZERO, radius * (1.45 + 0.1 * pulse), Color(GLOW.r, GLOW.g, GLOW.b, 0.22 + 0.2 * pulse))
 		draw_arc(Vector2.ZERO, radius * 1.5, 0.0, TAU, 40, Color(GLOW.r, GLOW.g, GLOW.b, 0.7 + 0.3 * pulse), 10.0)
+	if View3D.active:
+		if _flash_left > 0.0:
+			draw_circle(Vector2(0, -radius * 0.9), radius * 1.1, Color(1.0, 1.0, 1.0, 0.85 * _flash_left / FLASH_SEC))
+		return
 	draw_set_transform(shake + Vector2(0, radius * 0.5), lean, Vector2.ONE)
 	var tint: float = windup * 0.55
 	var fur: Color = FUR.lerp(ANGRY, tint)

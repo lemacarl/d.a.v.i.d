@@ -87,8 +87,10 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, radius * 1.9, Color(1.0, 0.85, 0.3, 0.35))
 		draw_arc(Vector2.ZERO, radius * 1.9, 0.0, TAU, 32, Color(1.0, 0.95, 0.6, 0.9), 6.0)
 		return
-	draw_circle(Vector2.ZERO, radius, _color)
-	draw_colored_polygon(PackedVector2Array([Vector2(radius * 0.4, -radius * 0.6), Vector2(radius * 0.7, -radius * 1.3), Vector2(radius * 0.9, -radius * 0.5)]), _color)
-	draw_circle(Vector2(radius * 0.45, -radius * 0.1), radius * 0.12, Color(0.9, 0.2, 0.1))
+	if not View3D.active:
+		draw_circle(Vector2.ZERO, radius, _color)
+		draw_colored_polygon(PackedVector2Array([Vector2(radius * 0.4, -radius * 0.6), Vector2(radius * 0.7, -radius * 1.3), Vector2(radius * 0.9, -radius * 0.5)]), _color)
+		draw_circle(Vector2(radius * 0.45, -radius * 0.1), radius * 0.12, Color(0.9, 0.2, 0.1))
 	if _flash_left > 0.0:
-		draw_circle(Vector2.ZERO, radius * 1.15, Color(1.0, 1.0, 1.0, 0.85 * _flash_left / FLASH_SEC))
+		# In 3D the flash is drawn at the body's height (about 0.4 m up).
+		draw_circle(Vector2(0, -radius * 0.6) if View3D.active else Vector2.ZERO, radius * 1.15, Color(1.0, 1.0, 1.0, 0.85 * _flash_left / FLASH_SEC))

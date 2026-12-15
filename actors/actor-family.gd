@@ -19,6 +19,10 @@ var throw_left: float = 0.0
 
 
 func _draw() -> void:
+	if View3D.active:
+		if freed:
+			draw_arc(Vector2.ZERO, radius * 1.2, 0.0, TAU, 20, Color(1.0, 0.9, 0.4, 0.5), 3.0)
+		return
 	for i in COATS.size():
 		var x: float = (float(i) - 1.0) * radius * 0.7
 		var h: float = radius * (0.9 if i == 1 else 0.65)

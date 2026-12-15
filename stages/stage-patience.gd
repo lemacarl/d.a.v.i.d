@@ -75,7 +75,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	men.clear()
 	foes.clear()
 	backdrop.color = Color(0.45, 0.62, 0.78)
-	StageUtil.make_rect(world, Rect2(0, 620, StageUtil.SCREEN.x, 460), Color(0.36, 0.5, 0.28))
+	StageUtil.make_rect(world, Rect2(0, 620, StageUtil.SCREEN.x, 460), Color(0.36, 0.5, 0.28), &"ground")
 	_build_trees()
 	_build_foes()
 	_build_men()

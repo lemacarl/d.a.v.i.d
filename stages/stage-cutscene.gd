@@ -153,7 +153,7 @@ func _build_quiet() -> void:
 
 
 func _build_arrow() -> void:
-	_boy = StageUtil.make_rect(world, Rect2(BOY_POS - Vector2(22, 70), Vector2(44, 90)), Color(0.8, 0.65, 0.5))
+	_boy = StageUtil.make_rect(world, Rect2(BOY_POS - Vector2(22, 70), Vector2(44, 90)), Color(0.8, 0.65, 0.5), &"boy")
 	_boy.visible = false
 	_trail = Line2D.new()
 	_trail.width = 10.0
