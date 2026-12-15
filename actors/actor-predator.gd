@@ -15,6 +15,10 @@ var afraid: float = 0.0
 var telegraph_left: float = 0.0
 var pending_kind: StringName = &"jackal"
 var pending_speed: float = 0.0
+## Stones still needed to send it running (a wolf takes two: the first only staggers it).
+var hits_left: int = 1
+## Seconds left of a stagger after a stone that did not send it running: it stands still.
+var stagger: float = 0.0
 var _color: Color = Color(0.7, 0.55, 0.3)
 var _flash_left: float = 0.0
 
@@ -33,6 +37,8 @@ func activate(predator_kind: StringName, at: Vector2, move_speed: float) -> void
 	speed = move_speed
 	carry = null
 	afraid = 0.0
+	stagger = 0.0
+	hits_left = 1
 	state = State.CHASE
 	visible = true
 	modulate = Color.WHITE
@@ -59,6 +65,7 @@ func deactivate() -> void:
 	state = State.INACTIVE
 	carry = null
 	afraid = 0.0
+	stagger = 0.0
 	telegraph_left = 0.0
 	_flash_left = 0.0
 	visible = false

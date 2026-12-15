@@ -28,7 +28,11 @@ func _run_all() -> void:
 			if f.begins_with("test-") and f.ends_with(".gd"):
 				names.append(f)
 	names.sort()
+	# TEST_ONLY=<text> runs only the test files whose name contains it (handy while iterating).
+	var only: String = OS.get_environment("TEST_ONLY")
 	for n in names:
+		if not only.is_empty() and not n.contains(only):
+			continue
 		var script: GDScript = load("res://tests/" + n) as GDScript
 		if script == null:
 			failed += 1

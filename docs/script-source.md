@@ -126,6 +126,16 @@ Sheep saved — David: Got you! Back to the flock.
 
 Sunrise — Narrator: Morning comes. The sheep are safe.
 
+Each night adds something new. The sling only reaches as far as a ring around David, so he has to walk toward the danger; a wolf needs two stones (the first only staggers it).
+
+Night 1 prompt — UI: The ring shows how far your sling reaches. Wolves need two stones.
+
+Night 2 and 3: now and then a sheep wanders off toward the dark on its own — David: Hey, little one! Come back! Don't wander off.
+
+Night 3: wolf packs come in together after a howl — Narrator: A howl! A whole pack is coming together. Stand firm!
+
+Sunrise with all ten sheep — David: Not one lost! Thank you, LORD.
+
 ### 1.3 Night 4 — the Lion (boss)
 A roar. The other animals scatter. A lion grabs a lamb and runs.
 David: Hey! That lamb belongs to my father!
@@ -133,15 +143,27 @@ The lion runs in circles holding the lamb. Three stone hits make it drop the lam
 Narrator: David chased the lion and saved the lamb from its mouth.
 Caption: 1 Samuel 17:35
 
+The lion does not only circle: now and then it crouches and leaps at David. A red ring marks the spot.
+UI: The lion crouches! Step out of the red ring!
+When the lion drops the lamb — David: Run, little lamb! Back to the flock!
+
 ### 1.4 Night 5 — the Bear (boss)
 Heavy footsteps. A bear lumbers out of the trees.
 David: LORD, help me again!
 The bear charges in straight lines; David sidesteps and slings. When it slips on rocks it can be hit twice. Defeat: the bear runs away into the forest.
 Narrator: The lion and the bear could not beat the LORD's shepherd.
 
+After three hits the bear gets angry and charges with less warning.
+Narrator: The bear is angry now. It charges faster. Watch closely!
+
 ### 1.5 Cutscene — Samuel comes to Bethlehem
 Inside Jesse's house. Seven brothers stand in a row. Samuel walks past each one.
-Samuel: Is this one the king? No. Not this one either.
+Narrator: God sent Samuel to Bethlehem to anoint a new king. (1 Sam 16:1)
+Interactive: the player walks Samuel along the row and asks about each son.
+UI: Walk Samuel along the row. Press OK to ask about each son.
+Asking about Eliab, the tallest — Samuel: So tall and strong! Surely he is the one?
+Asking about the others, in turn — Samuel: Is this one the king? No. Not this one either. / Samuel: The LORD has not chosen this one. / Samuel: No. Not him either.
+Each son steps back once asked; when all seven have been asked the scene goes on.
 Narrator: Samuel looked at tall Eliab, but God had not chosen him.
 Gold light. Caption: "The LORD looketh on the heart." — 1 Samuel 16:7
 Samuel: Are these all your sons, Jesse?
@@ -237,7 +259,10 @@ David (escaping): LORD, be my hiding place!
 ### 3.3 Cutscene — Jonathan's arrows
 A field with a big stone. Jonathan arrives with a boy and a bow.
 Jonathan: If I shoot past the boy, you must run away.
-Interactive: the player watches where the arrow lands. Arrow lands far past the boy:
+Interactive: Jonathan shoots three practice arrows and the boy runs to fetch each one. The boy must not see David ("the lad knew not any thing", 1 Samuel 20:39): David moves to the other side of the big stone so it is always between them. If the boy comes close on David's side, that arrow is shot again.
+UI: Hide! Keep the big stone between you and the boy.
+When the boy almost sees David — Jonathan: Shh! The boy must not see you. Again!
+Then the player watches where the last arrow lands. Arrow lands far past the boy:
 Jonathan: Is not the arrow beyond you? Hurry! (1 Sam 20:37–38)
 David comes out. The two friends hug.
 Jonathan: Go in peace. The LORD is between you and me forever. (1 Sam 20:42)

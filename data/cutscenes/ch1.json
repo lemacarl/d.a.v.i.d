@@ -57,8 +57,24 @@
           "note": "Inside Jesse's house. Seven brothers stand in a row. Samuel walks past each one."
         },
         {
+          "type": "narration",
+          "line": "c1-5-narr-samuel-comes"
+        },
+        {
           "type": "dialogue",
-          "line": "c1-5-samuel-not-this-one"
+          "line": "c1-5-tut-choose"
+        },
+        {
+          "type": "interactive",
+          "kind": "choose-brother",
+          "lines": [
+            "c1-5-samuel-not-this-one",
+            "c1-5-not-chosen",
+            "c1-5-not-him"
+          ],
+          "eliabLine": "c1-5-eliab-tall",
+          "idleSec": 10,
+          "endHoldSec": 1.5
         },
         {
           "type": "narration",

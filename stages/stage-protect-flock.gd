@@ -2,6 +2,16 @@ class_name StageProtectFlock
 extends StagePlayBase
 ## Protect the flock until the night ends. Predators come from the field edges; David slings
 ## stones at them. A predator that reaches a sheep drags it off; walking near a lost sheep returns it.
+##
+## Each night adds one thing (all data, all optional):
+##  - `slingRangePx` (StagePlayBase): the sling only reaches that far, so David must go to the threat.
+##  - `hits` on a predator entry: stones needed to send it running (wolves take two). A stone that does
+##    not send it running staggers it for `staggerSec` (it stands still and lets go of a sheep).
+##  - `strays {everySec, speed}`: now and then a sheep wanders off toward the nearest edge on its own;
+##    if it walks off the field it is gone. Walking near it brings it back (event `stray`, first time).
+##  - `packs [{atSec, kind, count, speed?}]`: a pack is announced at one edge (glowing eyes for
+##    `packWarnSec`, event `pack`) and then comes in together.
+##  - Sunrise with every sheep alive plays the `all-safe` event before `win`.
 
 const SHEEP_SCENE: PackedScene = preload("res://actors/actor-sheep.tscn")
 const PREDATOR_SCENE: PackedScene = preload("res://actors/actor-predator.tscn")
@@ -27,6 +37,17 @@ var _margin: float = 0.0
 var _follow_pull: float = 0.0
 var _pulse_hz: float = 0.0
 var _return_speed: float = 0.0
+var _kind_hits: Dictionary = {}
+var _stagger_sec: float = 0.8
+var _stray_every: float = 0.0
+var _stray_speed: float = 0.0
+var _stray_timer: float = 0.0
+var _stray_told: bool = false
+var _packs: Array = []
+var _pack_warn: float = 2.0
+var strays_started: int = 0
+var packs_started: int = 0
+var total_sheep: int = 0
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -48,10 +69,31 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_pulse_hz = BalanceData.feel("telegraphPulseHz")
 	_return_speed = BalanceData.feel("sheepReturnSpeed")
 	_spawns = def.param_array("predators") if enemies_enabled() else []
+	_kind_hits.clear()
+	for e in _spawns:
+		if e is Dictionary:
+			_kind_hits[StringName(str((e as Dictionary).get("kind", "jackal")))] = maxi(1, int((e as Dictionary).get("hits", 1)))
+	_stagger_sec = def.param_float("staggerSec", 0.8)
+	_stray_every = def.param_float("strays.everySec", 0.0)
+	_stray_speed = def.param_float("strays.speed", 55.0)
+	_stray_timer = _stray_every
+	_stray_told = false
+	strays_started = 0
+	_packs = []
+	packs_started = 0
+	if enemies_enabled():
+		for e in def.param_array("packs"):
+			if e is Dictionary:
+				var pk: Dictionary = (e as Dictionary).duplicate()
+				pk["done"] = false
+				_packs.append(pk)
+				_kind_hits[StringName(str(pk.get("kind", "wolf")))] = maxi(int(_kind_hits.get(StringName(str(pk.get("kind", "wolf"))), 1)), int(pk.get("hits", 1)))
+	_pack_warn = def.param_float("packWarnSec", 2.0)
 	_spawn_timers.resize(_spawns.size())
 	for i in _spawns.size():
 		_spawn_timers[i] = float((_spawns[i] as Dictionary).get("spawnIntervalSec", 10.0))
 	var total: int = def.param_int("sheepTotal", 0)
+	total_sheep = total
 	var center: Vector2 = FIELD.get_center()
 	for i in total:
 		var s: ActorSheep = SHEEP_SCENE.instantiate() as ActorSheep
@@ -112,6 +154,8 @@ func remove_sheep(count: int) -> void:
 
 func _step(delta: float) -> void:
 	_spawn_predators(delta)
+	_spawn_packs()
+	_stray_step(delta)
 	_update_predators(delta)
 	_update_sheep(delta)
 	_check_rescues()
@@ -132,8 +176,79 @@ func _finish_night() -> void:
 	if alive_sheep() < min_alive:
 		if fail(&"sheep-below-min"):
 			return
+	if total_sheep > 0 and alive_sheep() >= total_sheep:
+		_apply_visuals(play_event(&"all-safe"))
 	_apply_visuals(play_event(&"win"))
 	win()
+
+
+## Packs: at `atSec` a pack's eyes glow together at one edge for `packWarnSec`, then they come in.
+func _spawn_packs() -> void:
+	for pk in _packs:
+		var d: Dictionary = pk as Dictionary
+		if bool(d["done"]) or elapsed < float(d.get("atSec", 0.0)):
+			continue
+		d["done"] = true
+		packs_started += 1
+		var kind: StringName = StringName(str(d.get("kind", "wolf")))
+		var spd: float = get_modifier(&"enemy-speed", float(d.get("speed", 100.0)))
+		var at: Vector2 = _random_edge_point()
+		var along: Vector2 = Vector2(0, 1) if at.x <= FIELD.position.x + 1.0 or at.x >= FIELD.end.x - 1.0 else Vector2(1, 0)
+		var n: int = int(d.get("count", 3))
+		var warn: float = _pack_warn + maxf(0.0, float(get_feature(&"enemyTelegraphSec", 0.0)))
+		for i in n:
+			var slot: ActorPredator = _free_predator()
+			if slot == null:
+				break
+			var p: Vector2 = (at + along * (float(i) - float(n - 1) * 0.5) * 110.0).clamp(FIELD.position, FIELD.end)
+			slot.telegraph(kind, p, spd, warn)
+		request_sfx(&"bounce")
+		_apply_visuals(play_event(&"pack"))
+
+
+## Strays: every `everySec` the flock sheep nearest an edge (and far from David) walks off on its own.
+func _stray_step(delta: float) -> void:
+	for s in _sheep:
+		if s.state != ActorSheep.State.LOST or s.stray_dir == Vector2.ZERO or _carried(s):
+			continue
+		s.position += s.stray_dir * _stray_speed * delta
+		if not FIELD.grow(_margin * 0.25).has_point(s.position):
+			s.stray_dir = Vector2.ZERO
+			s.set_state(ActorSheep.State.GONE)
+			_check_sheep()
+	if _stray_every <= 0.0:
+		return
+	_stray_timer -= delta
+	if _stray_timer > 0.0:
+		return
+	_stray_timer = _stray_every
+	var best: ActorSheep = null
+	var best_d: float = -1.0
+	for s in _sheep:
+		if s.state != ActorSheep.State.FLOCK or s.returning:
+			continue
+		var d: float = s.position.distance_to(david.position)
+		if d > best_d:
+			best_d = d
+			best = s
+	if best == null:
+		return
+	var c: Vector2 = FIELD.get_center()
+	var dir: Vector2 = (best.position - c).normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2.RIGHT
+	best.set_state(ActorSheep.State.LOST)
+	best.stray_dir = dir
+	strays_started += 1
+	request_sfx(&"sheep-baa")
+	if not _stray_told:
+		_stray_told = true
+		_apply_visuals(play_event(&"stray"))
+
+
+func _activate_predator(p: ActorPredator, kind: StringName, at: Vector2, spd: float) -> void:
+	p.activate(kind, at, spd)
+	p.hits_left = int(_kind_hits.get(kind, 1))
 
 
 func _spawn_predators(delta: float) -> void:
@@ -155,7 +270,7 @@ func _spawn_predators(delta: float) -> void:
 		if warn > 0.0:
 			slot.telegraph(kind, at, spd, warn)
 		else:
-			slot.activate(kind, at, spd)
+			_activate_predator(slot, kind, at, spd)
 
 
 func _free_predator() -> ActorPredator:
@@ -172,8 +287,11 @@ func _update_predators(delta: float) -> void:
 				p.telegraph_left -= delta
 				p.modulate.a = 0.55 + 0.45 * sin(p.telegraph_left * TAU * _pulse_hz)
 				if p.telegraph_left <= 0.0:
-					p.activate(p.pending_kind, p.position, p.pending_speed)
+					_activate_predator(p, p.pending_kind, p.position, p.pending_speed)
 			ActorPredator.State.CHASE:
+				if p.stagger > 0.0:
+					p.stagger -= delta
+					continue
 				if p.afraid > 0.0:
 					p.afraid -= delta
 					_flee_step(p, delta)
@@ -257,7 +375,7 @@ func _update_sheep(delta: float) -> void:
 	for s in _sheep:
 		if s.state == ActorSheep.State.GONE:
 			continue
-		if s.state == ActorSheep.State.LOST and _carried(s):
+		if s.state == ActorSheep.State.LOST and (_carried(s) or s.stray_dir != Vector2.ZERO):
 			continue
 		if s.state == ActorSheep.State.FLOCK and pull > 0.0:
 			# Shepherd's Staff: the flock's resting spot slides toward David.
@@ -290,6 +408,7 @@ func _check_rescues() -> void:
 		if s.state != ActorSheep.State.LOST or _carried(s):
 			continue
 		if s.position.distance_to(david.position) <= _rescue_radius:
+			s.stray_dir = Vector2.ZERO
 			s.rescue(_flock_spot(s), _return_speed)
 			report_sheep_saved()
 			_apply_visuals(play_event(&"sheep-saved"))
@@ -321,7 +440,7 @@ func _pick_target() -> Node2D:
 	var best: ActorPredator = null
 	var best_d: float = INF
 	for p in _predators:
-		if not p.is_live():
+		if not p.is_live() or not in_sling_reach(p.position):
 			continue
 		var d: float = david.position.distance_squared_to(p.position)
 		if d < best_d:
@@ -335,7 +454,24 @@ func _on_stone_hit(target: Node2D) -> void:
 	if p != null and p.is_live():
 		_hit_feedback(p.position)
 		p.flash_hit()
+		p.hits_left -= 1
+		if p.hits_left > 0:
+			_stagger(p)
+			return
 		_start_flee(p)
+
+
+## A stone that does not send the predator running: it lets go of its sheep, is knocked back a little
+## and stands still for `staggerSec`.
+func _stagger(p: ActorPredator) -> void:
+	if p.carry != null:
+		p.carry.set_state(ActorSheep.State.LOST)
+		p.carry.home = p.carry.position
+		p.carry = null
+	p.state = ActorPredator.State.CHASE
+	var away: Vector2 = (p.position - david.position).normalized()
+	p.position = (p.position + away * 70.0).clamp(FIELD.grow(_margin).position, FIELD.grow(_margin).end)
+	p.stagger = get_modifier(&"stun-time", _stagger_sec)
 
 
 ## Song of Courage: live predators near David back away for `sec` seconds; one dragging a sheep

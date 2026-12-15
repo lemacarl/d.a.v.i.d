@@ -298,6 +298,8 @@ func _cutscenes(t: TestRunner) -> void:
 					expect_lines += 1  # the verse caption is emitted as its own line
 			elif bt == "gold-light":
 				expect_gold += 1
+			elif bt == "interactive" and str((b as Dictionary).get("kind", "")) == "choose-brother":
+				expect_lines += ActorHouse.BROTHER_COUNT  # one answer per brother asked
 		var s: StageCutscene = StageCutscene.new()
 		var rec: Dictionary = _build(s, d, RunModel.Mode.NORMAL)
 		s.begin()

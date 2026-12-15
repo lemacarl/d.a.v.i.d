@@ -20,6 +20,8 @@ var wander_phase: float = 0.0
 var ring: Vector2 = Vector2.ZERO
 ## True while walking straight back to the flock after a rescue.
 var returning: bool = false
+## A stray walks off this way on its own (zero = not straying).
+var stray_dir: Vector2 = Vector2.ZERO
 
 var _return_target: Vector2 = Vector2.ZERO
 var _return_speed: float = 0.0
@@ -32,6 +34,8 @@ func set_state(s: State) -> void:
 	modulate = Color(1.0, 0.85, 0.6) if s == State.LOST else Color.WHITE
 	if s != State.FLOCK:
 		returning = false
+	if s != State.LOST:
+		stray_dir = Vector2.ZERO
 
 
 func is_alive() -> bool:
