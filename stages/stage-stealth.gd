@@ -155,6 +155,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_hint_gate = false
 	_hint_index = 1
 	_spared_done = false
+	_pickups_told = false
 	_near_saul_done = false
 	_food = 0
 	_warn_seen = 0.0

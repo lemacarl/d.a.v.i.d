@@ -82,6 +82,19 @@ func _hide_holds_david(t: TestRunner) -> void:
 	s.input_dir = Vector2.ZERO
 	t.eq(s.hide_side, -1, "left moves him to the other side of the stone")
 	t.eq(s.david.position.x, StageCutscene.HIDE_STONE_X - StageCutscene.HIDE_SIDE_DX, "...and he stays there")
+	var g2: float = 0.0
+	while g2 < 120.0 and s.waiting != StageCutscene.Wait.OK:
+		var want: int = -1 if s.runner_x() > StageCutscene.HIDE_STONE_X else 1
+		if want != s.hide_side:
+			s.hide_move(want)
+		s.tick(P.STEP)
+		g2 += P.STEP
+	t.eq(s.waiting, StageCutscene.Wait.OK, "after the last arrow: OK to come out")
+	var held: Vector2 = s.david.position
+	s.input_dir = Vector2.RIGHT
+	P.run_for(s, 1.0)
+	s.input_dir = Vector2.ZERO
+	t.eq(s.david.position, held, "David waits behind the stone until OK")
 
 
 func _well_line_once(t: TestRunner) -> void:
@@ -112,6 +125,14 @@ func _camp_clock_waits(t: TestRunner) -> void:
 	s.on_lines_drained()
 	P.run_for(s, 1.0)
 	t.truthy(s.time_left < start, "then it runs")
+	# Talking without the queue ever going quiet still starts the clock (fallback hold).
+	var s2: StageSearch = StageSearch.new()
+	_made.append(s2)
+	P.build(s2, 2, "2-2-camp")
+	s2.wait_for_lines = true
+	s2.begin()
+	P.run_for(s2, StageSearch.CLOCK_HOLD_MAX_SEC + 2.0)
+	t.truthy(s2.time_left < start, "the clock never waits more than its hold")
 
 
 func _harp_first_shadow(t: TestRunner) -> void:

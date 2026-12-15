@@ -365,7 +365,7 @@ func _step(delta: float) -> void:
 
 ## David stays put while the cutscene drives him (choosing, hiding, the arrow flight).
 func _move_david(delta: float) -> void:
-	if waiting == Wait.CHOOSE or waiting == Wait.HIDE or waiting == Wait.WATCH:
+	if waiting == Wait.CHOOSE or waiting == Wait.HIDE or waiting == Wait.WATCH or waiting == Wait.OK:
 		return
 	super._move_david(delta)
 

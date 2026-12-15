@@ -62,6 +62,8 @@ var marchers: Array[ActorVillager] = []
 var time_left: float = -1.0
 ## The clock waits until the host has shown the entry lines (the player first reads who to find).
 var _clock_gated: bool = false
+var _gate_held: float = 0.0
+const CLOCK_HOLD_MAX_SEC: float = 10.0
 var _clue_ids: Array = []
 var _wrong_ids: Array = []
 var _wrong_next: int = 0
@@ -379,6 +381,8 @@ func _clue_tap() -> void:
 
 ## Talks to villager `i`: the clue (or the brother's greeting) and a speech bubble.
 func _talk(i: int) -> void:
+	# Talking means the prompt has been read: the clock starts.
+	_clock_gated = false
 	request_sfx(&"pickup")
 	villagers[i].talked = true
 	if _point_owner >= 0:
@@ -454,6 +458,10 @@ func _clue_step(delta: float) -> void:
 	_guide.rotation = dir.angle()
 	_guide.modulate.a = 0.55 + 0.35 * sin(elapsed * 5.0)
 	_march(delta)
+	if _clock_gated:
+		_gate_held += delta
+		if _gate_held >= CLOCK_HOLD_MAX_SEC:
+			_clock_gated = false
 	if time_left >= 0.0 and not _clock_gated:
 		time_left = maxf(0.0, time_left - delta)
 		var sec: int = int(ceilf(time_left))
