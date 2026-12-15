@@ -2,6 +2,8 @@ extends Control
 ## Four chapter cards (locked ones visible, not focusable) and the Lamb / Shepherd / Normal row.
 
 signal chapter_chosen(chapter: int)
+## Debug builds only (DevTools): the "Jump to a stage" button.
+signal stage_select_requested
 
 const CHAPTER_COUNT: int = 4
 const CHAPTER_PATH: String = "res://data/chapters/ch%d.json"
@@ -46,6 +48,14 @@ func _ready() -> void:
 		m.pressed.connect(SaveData.set_mode.bind(key))
 		modes.add_child(m)
 		_mode_buttons.append(m)
+	if DevTools.enabled:
+		var jump: Button = Button.new()
+		jump.text = "Jump to a stage (debug)"
+		jump.custom_minimum_size = Vector2(560, 96)
+		jump.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		UiFocus.bind(jump)
+		jump.pressed.connect(stage_select_requested.emit)
+		box.add_child(jump)
 	var open_cards: Array[Button] = []
 	for c in _cards:
 		if not c.disabled:
@@ -82,7 +92,7 @@ func _make_card(n: int) -> Button:
 	b.custom_minimum_size = CARD_SIZE
 	UiFocus.bind(b)
 	# A chapter without data (not built yet) stays locked even when the save has it unlocked.
-	if SaveData.is_unlocked(n) and not data.is_empty():
+	if (SaveData.is_unlocked(n) or DevTools.enabled) and not data.is_empty():
 		b.pressed.connect(chapter_chosen.emit.bind(n))
 	else:
 		b.disabled = true

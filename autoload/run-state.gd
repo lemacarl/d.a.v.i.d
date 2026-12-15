@@ -58,7 +58,8 @@ func _reseed() -> void:
 	_rng.seed = model.rng_seed
 
 
-func start_chapter(n: int, mode: RunModel.Mode = RunModel.Mode.NORMAL) -> void:
+## start_id (debug stage picker): enter that stage instead of the first; unknown ids start at the first.
+func start_chapter(n: int, mode: RunModel.Mode = RunModel.Mode.NORMAL, start_id: StringName = &"") -> void:
 	model.mode = mode
 	BalanceData.active_mode_key = RunModel.mode_key(mode)
 	model.start_chapter(n, BalanceData.hearts_max(RunModel.mode_key(mode)))
@@ -72,7 +73,7 @@ func start_chapter(n: int, mode: RunModel.Mode = RunModel.Mode.NORMAL) -> void:
 	if stage_defs.is_empty():
 		current_stage = null
 		return
-	_enter_stage(0)
+	_enter_stage(maxi(_index_of(start_id), 0) if start_id != &"" else 0)
 
 
 ## Called by the host when the current stage emits stage_won.

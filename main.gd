@@ -1,13 +1,14 @@
 extends Node
 ## Owns screen swapping, the pause overlay, the failure fade and ALL back handling.
 
-enum Screen { NONE, TITLE, CHAPTER_SELECT, STAGE_HOST, BLESSING_PICK, RUN_SUMMARY }
+enum Screen { NONE, TITLE, CHAPTER_SELECT, STAGE_HOST, BLESSING_PICK, RUN_SUMMARY, STAGE_SELECT }
 
 const TITLE_SCENE: PackedScene = preload("res://screens/title/title.tscn")
 const CHAPTER_SELECT_SCENE: PackedScene = preload("res://screens/chapter-select/chapter-select.tscn")
 const STAGE_HOST_SCENE: PackedScene = preload("res://screens/stage-host/stage-host.tscn")
 const BLESSING_PICK_SCENE: PackedScene = preload("res://screens/blessing-pick/blessing-pick.tscn")
 const RUN_SUMMARY_SCENE: PackedScene = preload("res://screens/run-summary/run-summary.tscn")
+const STAGE_SELECT_SCENE: PackedScene = preload("res://screens/stage-select/stage-select.tscn")
 const PAUSE_MENU_SCENE: PackedScene = preload("res://screens/pause-menu/pause-menu.tscn")
 const BACK_DEDUPE_MSEC: int = 250
 const FADE_SEC: float = 0.4
@@ -66,6 +67,8 @@ func _handle_back() -> void:
 			get_tree().quit()
 		Screen.CHAPTER_SELECT:
 			_show_title()
+		Screen.STAGE_SELECT:
+			_show_chapter_select()
 		Screen.STAGE_HOST, Screen.BLESSING_PICK:
 			if _failing:
 				return
@@ -97,7 +100,19 @@ func _show_title() -> void:
 func _show_chapter_select() -> void:
 	var c: Control = CHAPTER_SELECT_SCENE.instantiate() as Control
 	c.connect("chapter_chosen", _on_chapter_chosen)
+	c.connect("stage_select_requested", _show_stage_select)
 	_swap(Screen.CHAPTER_SELECT, c)
+
+
+## Debug builds only (DevTools): the stage picker.
+func _show_stage_select() -> void:
+	var s: Control = STAGE_SELECT_SCENE.instantiate() as Control
+	s.connect("stage_chosen", _on_stage_chosen)
+	_swap(Screen.STAGE_SELECT, s)
+
+
+func _on_stage_chosen(chapter: int, stage_id: StringName) -> void:
+	RunState.start_chapter(chapter, RunModel.mode_from_key(SaveData.model.mode), stage_id)
 
 
 func _on_chapter_chosen(chapter: int) -> void:
