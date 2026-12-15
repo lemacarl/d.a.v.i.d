@@ -7,6 +7,8 @@ extends StagePlayBase
 ## it to RunModel.stones). The exit is always reachable, so a careless player can leave with fewer
 ## than the full count. Lamb removes the scouts. The `onSeen` values `reset-position` and
 ## `return-to-path-start` are handled the same way for stages 3.6 and 3.8 later.
+## `current {pxPerSec}` (collect kind): the stream flows to the right; while David stands in it he drifts
+## downstream, so staying hidden below a rock or wading back for a stone takes holding the D-pad.
 
 const SCOUT_MAX: int = 6
 const ROCK_MAX: int = 8
@@ -102,6 +104,7 @@ var _warn_seen: float = 0.0
 ## En-gedi action prompt (text from the `in-reach` beat's data line) and the "not yet" ring flash.
 var _prompt: Label = null
 var _prompt_text: String = ""
+var _current: float = 0.0
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -140,6 +143,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_telegraph_sec = maxf(float(get_feature(&"enemyTelegraphSec", 0.0)), 0.0)
 	notice_sec = def.param_float("noticeSec", sight_sec)
 	kind = _detect_kind()
+	_current = maxf(0.0, def.param_float("current.pxPerSec", 0.0))
 	if kind != Kind.COLLECT:
 		_hint_budget = maxi(0, int(get_feature(&"arrowHintPerStage", 0)))
 		_hint_sec = def.param_float("hintSec", DEFAULT_HINT_SEC)
@@ -234,6 +238,8 @@ func _step(delta: float) -> void:
 		return
 	for s in scouts:
 		s.advance(delta)
+	if _current > 0.0 and STREAM.has_point(david.position):
+		david.position.x = minf(david.position.x + _current * delta, FIELD.end.x)
 	_collect()
 	_sight(delta)
 	# Grown a little: David is clamped to the field edge, and Rect2.has_point excludes the far edge.
@@ -309,6 +315,7 @@ func _pushed_back() -> void:
 
 func _on_begin() -> void:
 	if kind == Kind.COLLECT:
+		_apply_visuals(play_event(&"enter"))
 		return
 	_hint_gate = not wait_for_lines
 	if kind == Kind.CAMP:

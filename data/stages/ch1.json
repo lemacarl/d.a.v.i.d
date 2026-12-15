@@ -266,13 +266,15 @@
             "atSec": 28,
             "kind": "wolf",
             "count": 3,
-            "speed": 100
+            "speed": 100,
+            "hits": 2
           },
           {
             "atSec": 62,
             "kind": "wolf",
             "count": 3,
-            "speed": 110
+            "speed": 110,
+            "hits": 2
           }
         ],
         "packWarnSec": 2.0

@@ -336,6 +336,8 @@ class ValleyTree extends Mirror3D:
 ## 4.7: Mephibosheth's house; the door glows once the way is open.
 class VillagerHouse extends Mirror3D:
 	var _door: MeshInstance3D = null
+	var _plain: MeshInstance3D = null
+	var _dark: MeshInstance3D = null
 
 	func _init(s: CanvasItem, v: View3D) -> void:
 		super(s, v)
@@ -347,8 +349,10 @@ class VillagerHouse extends Mirror3D:
 	func build() -> Node3D:
 		var m: float = view.m_per_px(feet())
 		var n: Node3D = Kit3D.house(260.0 * m, 170.0 * m * 1.1, 200.0 * m)
+		var hv: ActorVillagerHouse = src as ActorVillagerHouse
+		_plain = Kit3D.part(n, Kit3D.box_mesh(), hv.door, Vector3(0, 55.0 * m, 100.0 * m + 0.02), Vector3(70.0 * m, 110.0 * m, 0.03))
+		_dark = Kit3D.part(n, Kit3D.box_mesh(), hv.door.darkened(0.6), Vector3(0, 55.0 * m, 100.0 * m + 0.025), Vector3(70.0 * m, 110.0 * m, 0.035))
 		_door = Kit3D.part(n, Kit3D.box_mesh(), Color(1.0, 0.88, 0.45), Vector3(0, 55.0 * m, 100.0 * m + 0.03), Vector3(70.0 * m, 110.0 * m, 0.04))
-		(_door.material_override as StandardMaterial3D)
 		_door.material_override = Kit3D.mat(Color(1.0, 0.88, 0.45), true)
 		n.position.z = -100.0 * m
 		var root: Node3D = Node3D.new()
@@ -356,7 +360,10 @@ class VillagerHouse extends Mirror3D:
 		return root
 
 	func update(_d: float) -> void:
-		_door.visible = (src as ActorVillagerHouse).open
+		var hv: ActorVillagerHouse = src as ActorVillagerHouse
+		_door.visible = hv.open
+		_dark.visible = hv.knocked and not hv.open
+		_plain.visible = not hv.knocked and not hv.open
 
 
 ## The bear's warning lane (1.4): a red band on the ground with chevrons running the way it will charge.

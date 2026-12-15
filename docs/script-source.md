@@ -200,7 +200,20 @@ Goal: carry the food basket to the camp in 2 minutes. Dropping the basket (bumpi
 
 Halfway — David: I can see the tents!
 
-Arrival — Narrator: David heard a giant shouting across the valley.
+At the camp — Narrator: David left the food with the keeper and ran to the army. (1 Sam 17:22)
+
+### 2.2b Stage — find your brothers
+Israel's camp is busy: the army was lining up for battle (1 Sam 17:20–22). David must find his three brothers among the soldiers before the battle line forms (80 seconds; Shepherd and Lamb have no clock). Ranks of soldiers march across the camp and push David aside if he walks into them; a soldier who is talked to gives a clue. His brothers wear robes from home: Eliab red, Abinadab green, Shammah gold. Talking to all three ends the stage.
+Narrator: The army was lining up for battle, shouting loudly. (1 Sam 17:20)
+UI: Find your three brothers before the battle line forms!
+Soldier: Jesse's sons? Look for robes from home: red, green and gold.
+Soldier: The battle line is forming. Hurry, boy!
+Soldier: Mind the marching ranks! They won't stop for you.
+Eliab: David? You came all this way? Stay out of trouble.
+Abinadab: David! Is Father well? Is everyone at home safe?
+Shammah: Bread from home! Thank you, little brother.
+Time runs out — UI: The ranks have formed. Try again!
+All three found — Narrator: David heard a giant shouting across the valley.
 
 ### 2.3 Cutscene — the giant's challenge
 Two armies on two hills. A giant in bronze armor walks into the valley.
@@ -223,6 +236,9 @@ Goal: pick up 5 smooth stones from the stream (glowing stones in the water). Phi
 Each stone — David: Smooth and round. Just right.
 
 Five stones — Narrator: He chose five smooth stones from the brook. (1 Sam 17:40)
+
+The brook flows: standing in the water, David drifts downstream, so hiding below a rock or wading back for a stone means holding the arrows against the current.
+UI: The brook flows fast! Hold the arrows to stay behind a rock.
 
 ### 2.6 Boss — Goliath
 David walks into the valley with his staff, his sling and his bag.
@@ -363,6 +379,14 @@ Gentle search stage: walk through the village of Lo-debar, talk to villagers (OK
 Mephibosheth: Why would the king be kind to someone like me?
 David: Don't be afraid. You will always eat at my table. (2 Sam 9:7)
 A long table in the palace. David, his men, Mephibosheth, everyone together.
+
+The search is a small puzzle. Four houses stand in Lo-debar, each with a coloured door; a fig tree and a well stand among them. The people of the town each give one clue, and David knocks on the door he thinks is right. A wrong door is only a polite "not here" (never a failure); after two wrong doors a soft arrow shows the way (in Lamb mode it shows from the start).
+UI: Talk to the people of Lo-debar. Then knock on the right door.
+Villager: Mephibosheth? He lives behind a blue door.
+Villager: His house is right beside the well.
+Villager: He hurt his feet when he was little. Be gentle with him. (2 Sam 4:4)
+Villager: Careful! There are two blue doors in our town.
+A wrong door — Villager: No one by that name lives here. / Villager: Not here, my lord. Try another door.
 
 ### 4.8 Ending
 Narrator: The shepherd boy became the shepherd of all Israel.

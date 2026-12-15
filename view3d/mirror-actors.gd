@@ -654,6 +654,11 @@ class Villager extends Mirror3D:
 	func build() -> Node3D:
 		var robes: Array[Color] = [Color(0.7, 0.4, 0.3), Color(0.35, 0.55, 0.5), Color(0.6, 0.5, 0.25), Color(0.5, 0.4, 0.65), Color(0.4, 0.5, 0.7), Color(0.65, 0.35, 0.5)]
 		var vi: ActorVillager = src as ActorVillager
+		if vi.soldier:
+			var sr: Color = ActorVillager.SOLDIER_COLOR if vi.robe_index == ActorVillager.SOLDIER_ROBE else vi.robe_color()
+			var sn: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": sr, "armor": Color(0.62, 0.55, 0.38) if vi.robe_index == ActorVillager.SOLDIER_ROBE else sr.lightened(0.15), "hat": &"helmet", "spear": vi.robe_index == ActorVillager.SOLDIER_ROBE})
+			Kit3D.blob_shadow(sn, 0.3 * k())
+			return sn
 		var robe: Color = robes[vi.robe_index % robes.size()]
 		var n: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": robe, "hat": &"wrap" if vi.robe_index % 2 == 0 else &"veil", "hat_color": robe.lightened(0.35)})
 		if vi.robe_index % 3 == 0:

@@ -212,13 +212,93 @@
           "villager-4"
         ],
         "goal": "mephibosheth-house",
-        "enemies": 0
+        "enemies": 0,
+        "clueLines": [
+          "c4-7-clue-blue",
+          "c4-7-clue-well",
+          "c4-7-clue-feet",
+          "c4-7-clue-two"
+        ],
+        "villagerSpots": [
+          [
+            0.22,
+            0.66
+          ],
+          [
+            0.36,
+            0.3
+          ],
+          [
+            0.5,
+            0.78
+          ],
+          [
+            0.68,
+            0.68
+          ]
+        ],
+        "houses": [
+          {
+            "spot": [
+              0.92,
+              0.42
+            ],
+            "door": "blue"
+          },
+          {
+            "spot": [
+              0.9,
+              0.92
+            ],
+            "door": "blue"
+          },
+          {
+            "spot": [
+              0.62,
+              0.42
+            ],
+            "door": "red"
+          },
+          {
+            "spot": [
+              0.34,
+              0.95
+            ],
+            "door": "green"
+          }
+        ],
+        "targetHouse": 1,
+        "landmarks": [
+          {
+            "kind": "tree",
+            "spot": [
+              0.79,
+              0.36
+            ]
+          },
+          {
+            "kind": "well",
+            "spot": [
+              0.74,
+              0.93
+            ]
+          }
+        ],
+        "wrongLines": [
+          "c4-7-wrong-1",
+          "c4-7-wrong-2"
+        ],
+        "guideAfterWrong": 2
       },
       "events": {
         "enter": [
           {
             "type": "dialogue",
             "line": "c4-7-david-ask"
+          },
+          {
+            "type": "dialogue",
+            "line": "c4-7-tut"
           }
         ],
         "win": [
@@ -243,7 +323,14 @@
       },
       "lose": [],
       "blessingAfter": false,
-      "next": "4-8-ending"
+      "next": "4-8-ending",
+      "modes": {
+        "lamb": {
+          "params": {
+            "guideAfterWrong": 0
+          }
+        }
+      }
     },
     {
       "id": "4-8-ending",

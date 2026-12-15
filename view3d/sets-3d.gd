@@ -79,8 +79,14 @@ static func build(view: View3D, stage: Node) -> void:
 		"search":
 			view.set_camera(42.0, 42.0, 16.0)
 			look(view, &"day")
-			ground_plane(view.scenery, Color(0.6, 0.53, 0.38))
-			village(view)
+			if def != null and def.param_bool("soldiers", false):
+				# Israel's camp in the valley of Elah (2.2 camp): tents and armies on the hills.
+				ground_plane(view.scenery, Color(0.55, 0.5, 0.36))
+				sky(view, view.scenery, Color(0.55, 0.7, 0.9), Color(0.96, 0.88, 0.7))
+				elah(view, view.scenery)
+			else:
+				ground_plane(view.scenery, Color(0.6, 0.53, 0.38))
+				village(view)
 		"delivery":
 			field_camera(view)
 			look(view, &"day")

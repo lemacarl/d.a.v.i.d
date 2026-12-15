@@ -56,7 +56,7 @@
         "win": [
           {
             "type": "narration",
-            "line": "c2-2-arrival"
+            "line": "c2-2-keeper"
           }
         ]
       },
@@ -86,6 +86,143 @@
         "lamb": {}
       },
       "blessingAfter": true,
+      "next": "2-2-camp"
+    },
+    {
+      "id": "2-2-camp",
+      "scriptRef": "2.2b",
+      "chapter": 2,
+      "type": "search",
+      "title": "Find your brothers",
+      "params": {
+        "walkSpeed": 300,
+        "villagers": 6,
+        "soldiers": true,
+        "findPeople": {
+          "targets": [
+            1,
+            3,
+            5
+          ]
+        },
+        "targetRobes": [
+          0,
+          1,
+          2
+        ],
+        "clueLines": [
+          "c2-2c-soldier-robes",
+          "c2-2c-eliab",
+          "c2-2c-soldier-hurry",
+          "c2-2c-abinadab",
+          "c2-2c-soldier-ranks",
+          "c2-2c-shammah"
+        ],
+        "villagerSpots": [
+          [
+            0.12,
+            0.52
+          ],
+          [
+            0.86,
+            0.24
+          ],
+          [
+            0.46,
+            0.22
+          ],
+          [
+            0.6,
+            0.54
+          ],
+          [
+            0.3,
+            0.9
+          ],
+          [
+            0.9,
+            0.92
+          ]
+        ],
+        "landmarks": [
+          {
+            "kind": "tent",
+            "spot": [
+              0.26,
+              0.24
+            ]
+          },
+          {
+            "kind": "tent",
+            "spot": [
+              0.7,
+              0.22
+            ]
+          },
+          {
+            "kind": "tent",
+            "spot": [
+              0.62,
+              0.95
+            ]
+          }
+        ],
+        "marchers": {
+          "rows": [
+            0.37,
+            0.74
+          ],
+          "count": 4,
+          "speed": 170,
+          "gapPx": 420,
+          "pushPx": 150
+        },
+        "timeLimitSec": 80,
+        "guideAfterWrong": -1
+      },
+      "events": {
+        "enter": [
+          {
+            "type": "narration",
+            "line": "c2-2c-narr"
+          },
+          {
+            "type": "dialogue",
+            "line": "c2-2c-tut"
+          }
+        ],
+        "win": [
+          {
+            "type": "narration",
+            "line": "c2-2-arrival"
+          }
+        ]
+      },
+      "win": {
+        "kind": "all-found",
+        "key": "brothers"
+      },
+      "lose": [
+        {
+          "cond": "timeout"
+        }
+      ],
+      "onLose": {
+        "target": "restart-stage",
+        "message": "line:c2-2c-again"
+      },
+      "modes": {
+        "shepherd": {},
+        "lamb": {
+          "params": {
+            "marchers": {
+              "speed": 90
+            },
+            "guideAfterWrong": 0
+          }
+        }
+      },
+      "blessingAfter": false,
       "next": "2-3-challenge"
     },
     {
@@ -141,6 +278,9 @@
         "hidingSpots": {
           "kind": "rocks",
           "count": 4
+        },
+        "current": {
+          "pxPerSec": 90
         }
       },
       "events": {
@@ -154,6 +294,12 @@
           {
             "type": "narration",
             "line": "c2-5-five"
+          }
+        ],
+        "enter": [
+          {
+            "type": "dialogue",
+            "line": "c2-5-tut-current"
           }
         ]
       },
@@ -171,6 +317,9 @@
             "sightSec": 3.0,
             "scouts": {
               "speed": 42
+            },
+            "current": {
+              "pxPerSec": 50
             }
           }
         },
@@ -178,6 +327,9 @@
           "params": {
             "scouts": {
               "count": 0
+            },
+            "current": {
+              "pxPerSec": 40
             }
           }
         }
