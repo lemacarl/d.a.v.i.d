@@ -9,8 +9,15 @@ extends StagePlayBase
 ## shortest delay of the range, for ever, so the stage can never stall. Watchful Eyes, Smooth Stones, Song of
 ## Courage and the other Blessings change nothing here. Params: rustleDelaySecRange, rustleWindowSec,
 ## earlyLine, earlyCooldownSec, windSfx. Events: `enter`, `win`.
+##
+## Wind gusts (`gusts {everySecRange [a, b], sec}`): while David waits, gusts bend every tree hard the same
+## way, but the treetops do not glow and there is no marching: it is only the wind. OK too soon (in a gust
+## or in the calm) is a false start: the men lurch forward and stop, and the early line plays (at most once
+## per `earlyCooldownSec`, which is also how often a false start can count). `falseStartLimit` false
+## starts end the stage with `too-early` where the mode allows failing (Normal, Hard); Shepherd and Lamb
+## only hear "Not yet!". Event `gust` plays at the first gust.
 
-enum Phase { WAIT, RUSTLE, CHARGE, DONE }
+enum Phase { WAIT, RUSTLE, CHARGE, DONE, GUST }
 
 const TREE_COUNT: int = 7
 const MEN_COUNT: int = 4
@@ -45,6 +52,16 @@ var _wind_cue: StringName = &"wind"
 var _press_seen: bool = false
 var _lines_ready: bool = true
 var _hold_clock: float = 0.0
+var false_starts: int = 0
+var gusts: int = 0
+var _false_limit: int = 0
+var _gust_range: Vector2 = Vector2.ZERO
+var _gust_sec: float = 1.2
+var _gust_left: float = 0.0
+var _gust_next: float = 0.0
+var _gust_told: bool = false
+var _lurch: float = 0.0
+var _men_home: Array[Vector2] = []
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -69,6 +86,15 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_charge_left = 0.0
 	_wind_left = 0.0
 	_hold_clock = 0.0
+	false_starts = 0
+	gusts = 0
+	_lurch = 0.0
+	_gust_told = false
+	_false_limit = maxi(0, def.param_int("falseStartLimit", 0))
+	var gr: Array = def.param_array("gusts.everySecRange")
+	_gust_range = Vector2(float(gr[0]), float(gr[1])) if gr.size() >= 2 else Vector2.ZERO
+	_gust_sec = def.param_float("gusts.sec", 1.2)
+	_gust_next = _rng.randf_range(_gust_range.x, _gust_range.y) if _gust_range.y > 0.0 else -1.0
 	_lines_ready = not wait_for_lines
 	_wait_left = _rng.randf_range(delay_range.x, delay_range.y)
 	trees.clear()
@@ -79,6 +105,9 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_build_trees()
 	_build_foes()
 	_build_men()
+	_men_home.clear()
+	for m in men:
+		_men_home.append(m.position)
 	david.position = Vector2(300.0, 880.0)
 	world.move_child(david, -1)
 
@@ -142,13 +171,19 @@ func _ok() -> void:
 		_start_charge()
 		return
 	early_presses += 1
-	if _cooldown_left > 0.0 or _early_line == &"":
+	if _cooldown_left > 0.0:
 		return
 	_cooldown_left = _cooldown_sec
-	var l: Dictionary = LineBook.line(_early_line)
+	if _false_limit > 0:
+		false_starts += 1
+		_lurch = 1.0
+		request_sfx(&"bump")
+	var l: Dictionary = LineBook.line(_early_line) if _early_line != &"" else {}
 	if not l.is_empty():
 		early_lines += 1
 		emit_story_line(l)
+	if _false_limit > 0 and false_starts >= _false_limit:
+		fail(&"too-early")
 
 
 func _start_charge() -> void:
@@ -164,7 +199,22 @@ func _step(delta: float) -> void:
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
 	var amount: float = 0.05
 	var speed: float = 1.6
+	if _lurch > 0.0:
+		_lurch = maxf(0.0, _lurch - delta * 1.6)
+		var k: float = sin(_lurch * PI) * 70.0
+		for i in men.size():
+			men[i].position = _men_home[i] + Vector2(k, 0.0)
 	match phase:
+		Phase.GUST:
+			amount = 0.16
+			speed = 0.0
+			_gust_left -= delta
+			_wait_left -= delta
+			for t in trees:
+				t.rotation = lerpf(t.rotation, 0.16 * sin(minf(1.0, (_gust_sec - _gust_left) / 0.3) * PI * 0.5), minf(1.0, delta * 8.0))
+			if _gust_left <= 0.0:
+				phase = Phase.WAIT
+			return
 		Phase.WAIT:
 			_tick_wait(delta)
 		Phase.RUSTLE:
@@ -192,6 +242,11 @@ func _tick_wait(delta: float) -> void:
 			_lines_ready = true
 		return
 	_wait_left -= delta
+	if _gust_next >= 0.0 and _wait_left > _gust_sec + 0.5:
+		_gust_next -= delta
+		if _gust_next <= 0.0:
+			_start_gust()
+			return
 	if _wait_left <= 0.0:
 		phase = Phase.RUSTLE
 		_window_left = window_sec
@@ -199,6 +254,23 @@ func _tick_wait(delta: float) -> void:
 		request_sfx(MARCH_CUE)
 		for t in trees:
 			t.lit = true
+
+
+## A gust of wind: every tree bends hard, no glow, no marching. Only the wind.
+func _start_gust() -> void:
+	phase = Phase.GUST
+	gusts += 1
+	_gust_left = _gust_sec
+	_gust_next = _rng.randf_range(_gust_range.x, _gust_range.y)
+	request_sfx(_wind_cue)
+	if not _gust_told:
+		_gust_told = true
+		_apply_visuals(play_event(&"gust"))
+
+
+## True while a wind gust bends the trees (tests).
+func gusting() -> bool:
+	return phase == Phase.GUST
 
 
 ## The window passed without OK: the treetops go quiet and the rustle comes again soon.

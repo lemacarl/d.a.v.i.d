@@ -168,6 +168,54 @@
       "id": "c4-7-wrong-2",
       "speaker": "villager",
       "text": "Not here, my lord. Try another door."
+    },
+    {
+      "id": "c4-4w-narr",
+      "speaker": "narrator",
+      "text": "The Philistines held Bethlehem, and David was in his stronghold.",
+      "reference": "2 Sam 23:14"
+    },
+    {
+      "id": "c4-4w-david-thirst",
+      "speaker": "david",
+      "text": "Oh, for a drink from the well of Bethlehem by the gate!",
+      "reference": "2 Sam 23:15"
+    },
+    {
+      "id": "c4-4w-tut",
+      "speaker": "ui",
+      "text": "Three mighty men go! Fetch the water and carry it back."
+    },
+    {
+      "id": "c4-4w-got-it",
+      "speaker": "mighty-man",
+      "text": "Got it! Now back to David, quietly."
+    },
+    {
+      "id": "c4-4w-narr-pour",
+      "speaker": "narrator",
+      "text": "David would not drink it. He poured it out to the LORD.",
+      "reference": "2 Sam 23:16"
+    },
+    {
+      "id": "c4-4w-david-pour",
+      "speaker": "david",
+      "text": "These men risked their lives for this water."
+    },
+    {
+      "id": "c4-4-tut",
+      "speaker": "ui",
+      "text": "Wait for marching in the glowing treetops. Not the wind!"
+    },
+    {
+      "id": "c4-4-gust",
+      "speaker": "narrator",
+      "text": "Only the wind. The treetops do not glow. Wait..."
+    },
+    {
+      "id": "c4-4-again",
+      "speaker": "ui",
+      "text": "Too soon! Wait for the LORD's sign."
     }
   ]
 }

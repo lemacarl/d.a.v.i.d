@@ -192,6 +192,35 @@
       "id": "c3-3-seen",
       "speaker": "jonathan",
       "text": "Shh! The boy must not see you. Again!"
+    },
+    {
+      "id": "c3-2w-narr-watch",
+      "speaker": "narrator",
+      "text": "Saul sent men to watch David's house all night.",
+      "reference": "1 Sam 19:11"
+    },
+    {
+      "id": "c3-2w-michal",
+      "speaker": "michal",
+      "text": "Run tonight, David, or tomorrow they will kill you!"
+    },
+    {
+      "id": "c3-2w-narr-window",
+      "speaker": "narrator",
+      "text": "Michal let David down through a window, and he escaped.",
+      "reference": "1 Sam 19:12"
+    },
+    {
+      "id": "c3-2w-tut",
+      "speaker": "ui",
+      "text": "Stay out of the lantern light. Hide in the dark gardens."
+    },
+    {
+      "id": "c3-2w-david",
+      "speaker": "david",
+      "text": "God is my refuge. He kept me safe tonight.",
+      "caption": "Thou hast been my defence and refuge in the day of my trouble.",
+      "reference": "Psalm 59:16"
     }
   ]
 }

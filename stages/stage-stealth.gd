@@ -9,6 +9,17 @@ extends StagePlayBase
 ## `return-to-path-start` are handled the same way for stages 3.6 and 3.8 later.
 ## `current {pxPerSec}` (collect kind): the stream flows to the right; while David stands in it he drifts
 ## downstream, so staying hidden below a rock or wading back for a stone takes holding the D-pad.
+##
+## `layout` "streets" (3.2b, out through Michal's window): a town at night. Guards with lanterns walk the
+## streets (`guards` [{y, left, right, speed, sightPx}], fractions of the field); a guard sees David inside
+## his lantern light unless David stands in a dark patch (`shadows` [{rect [fx, fy, fw, fh]}]). Seen for
+## `noticeSec` sends David back to the window (never a fail). Reaching the town gate (`gate` rect) wins.
+##
+## Camp extras (4.4b, the well of Bethlehem): `pathFractions` replaces the dark path; `saul` false leaves
+## Saul out; `itemsAt` [0..1 along the path] places the items; `returnToStart` puts the goal back at the
+## start of the path (fetch and carry home): if David is noticed while carrying, the items drop back where
+## they lay. `well` true draws the well at the far end. `costume` "mighty" dresses the player as one of
+## David's mighty men.
 
 const SCOUT_MAX: int = 6
 const ROCK_MAX: int = 8
@@ -22,7 +33,7 @@ const EXIT_SIZE: Vector2 = Vector2(180, 240)
 ## Fractions of the sight range at which stones lie, so some stones are inside a scout's view.
 const STONE_DEPTH: Array[float] = [0.5, 0.85, 1.15, 0.65, 1.0, 0.75, 1.3, 0.55]
 
-enum Kind { COLLECT, ROBE, CAMP }
+enum Kind { COLLECT, ROBE, CAMP, STREETS }
 
 const SLEEPER_MAX: int = 10
 const THORN_MAX: int = 4
@@ -105,11 +116,19 @@ var _warn_seen: float = 0.0
 var _prompt: Label = null
 var _prompt_text: String = ""
 var _current: float = 0.0
+## STREETS: lantern guards, dark patches and the gate.
+var guards: Array[ActorScout] = []
+var shadows: Array[Rect2] = []
+var gate_rect: Rect2 = Rect2()
+var _return_home: bool = false
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
 	super(stage_def, run_model, stack)
 	collected = 0
+	guards.clear()
+	shadows.clear()
+	_return_home = false
 	seen_time = 0.0
 	pushbacks = 0
 	sight_sec = def.param_float("sightSec", 1.0)
@@ -149,6 +168,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		_hint_sec = def.param_float("hintSec", DEFAULT_HINT_SEC)
 		if kind == Kind.ROBE:
 			_setup_robe()
+		elif kind == Kind.STREETS:
+			_setup_streets()
 		else:
 			_setup_camp()
 		_build_hint_arrow()
@@ -163,6 +184,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 
 
 func _detect_kind() -> Kind:
+	if def.param_string("layout", "") == "streets":
+		return Kind.STREETS
 	if def.param_dict("actions").get("ok", "") == "cut-corner-of-robe":
 		return Kind.ROBE
 	if not _pickup_names().is_empty():
@@ -233,6 +256,8 @@ func _step(delta: float) -> void:
 		_hint_step(delta)
 		if kind == Kind.ROBE:
 			_robe_step(delta)
+		elif kind == Kind.STREETS:
+			_streets_step(delta)
 		else:
 			_camp_step(delta)
 		return
@@ -307,6 +332,12 @@ func _pushed_back() -> void:
 		david.position = Vector2(david.position.x, _start.y)
 	else:
 		david.position = _start
+	if _return_home and items_taken > 0:
+		# Carrying home and noticed: the water jug is dropped back where it lay.
+		for it in items:
+			it.taken = false
+			it.visible = true
+		items_taken = 0
 	for s in scouts:
 		s.alert = false
 
@@ -552,8 +583,15 @@ func _setup_camp() -> void:
 	_wakes = def.param_bool("sleepers.wakes", true)
 	_clear_reach = def.param_float("clearReachPx", DEFAULT_CLEAR_REACH)
 	path_points = PackedVector2Array()
-	for f in PATH_FRACTIONS:
-		path_points.append(FIELD.position + FIELD.size * f)
+	var custom: Array = def.param_array("pathFractions")
+	if custom.size() >= 2:
+		for f in custom:
+			path_points.append(FIELD.position + FIELD.size * Vector2(float((f as Array)[0]), float((f as Array)[1])))
+	else:
+		for f in PATH_FRACTIONS:
+			path_points.append(FIELD.position + FIELD.size * f)
+	_return_home = def.param_bool("returnToStart", false)
+	david.costume = StringName(def.param_string("costume", ""))
 	_start = path_points[0]
 	david.position = _start
 	_hint_points = path_points
@@ -566,14 +604,19 @@ func _setup_camp() -> void:
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND
 	line.set_meta(&"role", &"path")
 	world.add_child(line)
-	goal_rect = Rect2(path_points[path_points.size() - 1] - HILL_SIZE * 0.5, HILL_SIZE)
+	var goal_at: Vector2 = path_points[0] if _return_home else path_points[path_points.size() - 1]
+	goal_rect = Rect2(goal_at - HILL_SIZE * 0.5, HILL_SIZE)
 	StageUtil.make_rect(world, goal_rect, Color(0.5, 0.45, 0.3, 0.55))
 	var total: float = _path_length()
-	var saul_pos: Vector2 = _off_path_point(total * SAUL_AT, 1.0, _wake_px + 10.0)
-	saul = ActorSaul.new()
-	saul.asleep = true
-	saul.position = saul_pos
-	world.add_child(saul)
+	if def.param_bool("well", false):
+		var end: Vector2 = path_points[path_points.size() - 1]
+		StageUtil.make_rect(world, Rect2(end + Vector2(-70, -150), Vector2(140, 80)), Color(0.3, 0.5, 0.8), &"water-pool")
+	if def.param_bool("saul", true):
+		var saul_pos: Vector2 = _off_path_point(total * SAUL_AT, 1.0, _wake_px + 10.0)
+		saul = ActorSaul.new()
+		saul.asleep = true
+		saul.position = saul_pos
+		world.add_child(saul)
 	# The spear and the water jug lie on the path, one on each side of where Saul sleeps.
 	var names: Array = _pickup_names()
 	var need: Variant = def.win.get("requireItems", null)
@@ -582,10 +625,14 @@ func _setup_camp() -> void:
 		items_required = mini((need as Array).size(), names.size())
 	elif need != null:
 		items_required = mini(names.size(), 2)
+	var at: Array = def.param_array("itemsAt")
 	for i in mini(names.size(), 2):
 		var it: ActorSleeperItem = ActorSleeperItem.new()
 		it.kind = StringName(str(names[i]))
-		it.position = _path_point_at(total * SAUL_AT + (-70.0 if i == 0 else 70.0))
+		if i < at.size():
+			it.position = _path_point_at(total * float(at[i]))
+		else:
+			it.position = _path_point_at(total * SAUL_AT + (-70.0 if i == 0 else 70.0))
 		world.add_child(it)
 		items.append(it)
 	var sn: int = mini(_count_param("sleepers"), SLEEPER_MAX)
@@ -710,7 +757,7 @@ func _camp_step(delta: float) -> void:
 	else:
 		seen_time = maxf(seen_time - delta, 0.0)
 	_take_items()
-	if not _near_saul_done and saul.position.distance_to(david.position) <= _wake_px * 2.0:
+	if not _near_saul_done and saul != null and saul.position.distance_to(david.position) <= _wake_px * 2.0:
 		_near_saul_done = true
 		_apply_visuals(play_event(&"reach-saul"))
 	if goal_rect.grow(2.0).has_point(david.position) and items_taken >= items_required:
@@ -783,3 +830,72 @@ func _try_clear_thorn() -> void:
 	best.visible = false
 	thorns_cleared += 1
 	request_sfx(&"thud")
+
+
+# --- 3.2b: out through the window (streets at night) ---
+
+func _setup_streets() -> void:
+	backdrop.color = Color(0.1, 0.11, 0.17)
+	StageUtil.make_rect(world, FIELD, Color(0.24, 0.22, 0.24), &"ground")
+	for sd in def.param_array("shadows"):
+		var r: Array = BalanceData.as_dict(sd).get("rect", []) as Array
+		if r.size() < 4:
+			continue
+		var rect: Rect2 = Rect2(FIELD.position + FIELD.size * Vector2(float(r[0]), float(r[1])), FIELD.size * Vector2(float(r[2]), float(r[3])))
+		shadows.append(rect)
+		StageUtil.make_rect(world, rect, Color(0.08, 0.12, 0.09), &"brush")
+	var g: Array = def.param_array("gate")
+	if g.size() >= 4:
+		gate_rect = Rect2(FIELD.position + FIELD.size * Vector2(float(g[0]), float(g[1])), FIELD.size * Vector2(float(g[2]), float(g[3])))
+	else:
+		gate_rect = Rect2(FIELD.end.x - 180.0, FIELD.get_center().y - 120.0, 180.0, 240.0)
+	StageUtil.make_rect(world, gate_rect, Color(0.85, 0.72, 0.4, 0.45))
+	var st: Array = def.param_array("start")
+	_start = FIELD.position + FIELD.size * (Vector2(float(st[0]), float(st[1])) if st.size() >= 2 else Vector2(0.05, 0.9))
+	david.position = _start
+	_hint_points = PackedVector2Array([_start, gate_rect.get_center()])
+	if enemies_enabled():
+		for gd in def.param_array("guards"):
+			var c: Dictionary = BalanceData.as_dict(gd)
+			var gs: ActorScout = ActorScout.new()
+			gs.lantern = true
+			var y: float = FIELD.position.y + FIELD.size.y * float(c.get("y", 0.5))
+			var l: float = FIELD.position.x + FIELD.size.x * float(c.get("left", 0.1))
+			var r2: float = FIELD.position.x + FIELD.size.x * float(c.get("right", 0.9))
+			gs.configure(float(c.get("sightPx", 220.0)), l, r2, get_modifier(&"enemy-speed", float(c.get("speed", 90.0))), lerpf(l, r2, float(c.get("from", 0.5))), y)
+			gs.dir = 1.0 if guards.size() % 2 == 0 else -1.0
+			world.add_child(gs)
+			guards.append(gs)
+			scouts.append(gs)
+	world.move_child(david, -1)
+
+
+## True while David stands in a dark patch (no lantern finds him there).
+func in_shadow() -> bool:
+	for r in shadows:
+		if r.grow(4.0).has_point(david.position):
+			return true
+	return false
+
+
+func _streets_step(delta: float) -> void:
+	for gs in guards:
+		gs.advance(delta)
+	var seen: bool = false
+	if _hit_cd <= 0.0 and not in_shadow():
+		for gs in guards:
+			var sees: bool = gs.position.distance_to(david.position) <= gs.sight_px
+			gs.alert = sees
+			seen = seen or sees
+	else:
+		for gs in guards:
+			gs.alert = false
+	if seen:
+		seen_time += delta
+		if seen_time >= _notice_threshold():
+			_pushed_back()
+	else:
+		seen_time = maxf(seen_time - delta, 0.0)
+	if gate_rect.grow(2.0).has_point(david.position):
+		_apply_visuals(play_event(&"win"))
+		win()

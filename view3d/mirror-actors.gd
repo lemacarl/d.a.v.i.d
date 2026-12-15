@@ -22,6 +22,10 @@ static func dizzy(parent: Node3D, height: float) -> Node3D:
 
 class David extends Mirror3D:
 	func build() -> Node3D:
+		if (src as ActorDavid).costume == &"mighty":
+			var m: Node3D = Kit3D.person({"height": 1.05 * k(), "robe": Color(0.3, 0.5, 0.35), "armor": Color(0.62, 0.55, 0.38), "hat": &"helmet", "beard": Color(0.25, 0.16, 0.1), "spear": true})
+			Kit3D.blob_shadow(m, 0.3 * k())
+			return m
 		var n: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.25, 0.42, 0.78), "hair": Color(0.45, 0.22, 0.1), "staff": true, "sling": true, "sash": Color(0.85, 0.7, 0.35)})
 		Kit3D.blob_shadow(n, 0.3 * k())
 		return n
@@ -376,6 +380,14 @@ class Scout extends Mirror3D:
 		hide_2d = false
 
 	func build() -> Node3D:
+		if (src as ActorScout).lantern:
+			# Saul's night watch (3.2b): a guard holding up a lantern.
+			var g: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.35, 0.33, 0.45), "hat": &"helmet", "hat_color": Color(0.6, 0.55, 0.4), "spear": true})
+			var lamp: MeshInstance3D = Kit3D.orb(0.11 * k(), Color(1.0, 0.82, 0.4))
+			lamp.position = Vector3(0.3 * k(), 0.95 * k(), 0.15 * k())
+			g.add_child(lamp)
+			Kit3D.blob_shadow(g, 0.3 * k())
+			return g
 		var n: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.55, 0.22, 0.2), "hat": &"helmet", "hat_color": Color(0.75, 0.65, 0.32), "spear": true})
 		Kit3D.blob_shadow(n, 0.3 * k())
 		return n

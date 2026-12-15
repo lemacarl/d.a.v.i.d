@@ -277,6 +277,15 @@ Saul: I will pin David to the wall! (1 Sam 18:11)
 
 David (escaping): LORD, be my hiding place!
 
+### 3.2b Stage — out through the window
+Night in the town. Saul's men watch David's house (1 Sam 19:11–12). Stealth stage: David slips from the window to the town gate. Guards carry lanterns along the streets; inside a lantern's light David is seen unless he stands in a dark garden. Seen for a moment, he is back under the window (never a failure). In Lamb mode there are no guards.
+Narrator: Saul sent men to watch David's house all night. (1 Sam 19:11)
+Michal: Run tonight, David, or tomorrow they will kill you!
+Narrator: Michal let David down through a window, and he escaped. (1 Sam 19:12)
+UI: Stay out of the lantern light. Hide in the dark gardens.
+At the gate — David: God is my refuge. He kept me safe tonight.
+Caption: "Thou hast been my defence and refuge in the day of my trouble." — Psalm 59:16
+
 ### 3.3 Cutscene — Jonathan's arrows
 A field with a big stone. Jonathan arrives with a boy and a bow.
 Jonathan: If I shoot past the boy, you must run away.
@@ -360,6 +369,20 @@ The Philistines gather in the valley of Rephaim.
 David: LORD, shall I go up against them?
 Gold light: When you hear marching in the treetops, then go. (2 Sam 5:23–24)
 Patience stage: the trees sway on screen and the speaker plays wind. Pressing OK too early does nothing but make David's men say "Not yet!" When the treetops rustle with a marching sound, press OK and David's army charges; the Philistines flee. A good stage for the 4-year-old.
+
+Gusts of wind bend all the trees while David waits, but the treetops do not glow and there is no marching. Pressing OK too soon (in a gust or in the calm) is a false start: the men lurch forward and stop. Three false starts and the army has given itself away: the stage starts again (Normal and Hard only).
+UI: Wait for marching in the glowing treetops. Not the wind!
+First gust — Narrator: Only the wind. The treetops do not glow. Wait...
+Three false starts — UI: Too soon! Wait for the LORD's sign.
+
+### 4.4b Stage — water from Bethlehem
+Night. The Philistines hold Bethlehem (2 Sam 23:13–17). The player is one of David's three mighty men: follow the dark path past the sleeping Philistine camp to the well by the gate, take the water jug, and carry it all the way back. Waking a soldier sends the mighty man back to the start, and if he was carrying the jug it is dropped back at the well. Thorns block the path (Goliath's Sword cuts them).
+Narrator: The Philistines held Bethlehem, and David was in his stronghold. (2 Sam 23:14)
+David: Oh, for a drink from the well of Bethlehem by the gate! (2 Sam 23:15)
+UI: Three mighty men go! Fetch the water and carry it back.
+The jug is taken — Mighty man: Got it! Now back to David, quietly.
+Back at the stronghold — Narrator: David would not drink it. He poured it out to the LORD. (2 Sam 23:16)
+David: These men risked their lives for this water.
 
 ### 4.5 Stage 3 — the ark comes home
 A joyful parade. Priests carry the ark of the covenant. Trumpets and singing.

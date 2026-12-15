@@ -7,6 +7,8 @@ const TUNIC: Color = Color(0.25, 0.4, 0.75)
 const STAFF: Color = Color(0.5, 0.33, 0.15)
 
 var radius: float = 30.0
+## &"" for David; &"mighty" for one of his mighty men (4.4b): armour and a helmet in the 3D view.
+var costume: StringName = &""
 var facing: Vector2 = Vector2.RIGHT
 
 

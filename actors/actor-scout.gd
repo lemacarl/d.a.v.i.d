@@ -12,6 +12,8 @@ var left: float = 0.0
 var right: float = 0.0
 var speed: float = 0.0
 var dir: float = 1.0
+## A night guard (3.2b): his sight is the warm circle of his lantern.
+var lantern: bool = false
 var alert: bool = false:
 	set(v):
 		if alert != v:
@@ -39,7 +41,11 @@ func advance(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, sight_px, Color(1.0, 0.3, 0.2, 0.07 if not alert else 0.16))
+	if lantern:
+		draw_circle(Vector2.ZERO, sight_px, Color(1.0, 0.8, 0.4, 0.13 if not alert else 0.26))
+		draw_circle(Vector2.ZERO, sight_px * 0.6, Color(1.0, 0.85, 0.5, 0.08))
+	else:
+		draw_circle(Vector2.ZERO, sight_px, Color(1.0, 0.3, 0.2, 0.07 if not alert else 0.16))
 	if View3D.active:
 		if alert:
 			draw_rect(Rect2(-5, -radius * 4.4, 10, radius * 0.9), Color(1.0, 0.85, 0.2))
