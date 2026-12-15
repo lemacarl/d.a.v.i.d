@@ -158,6 +158,7 @@ func _on_begin() -> void:
 	spawn_companion_if_blessed()
 	_apply_visuals(play_event(&"enter"))
 	_clock_gated = wait_for_lines
+	_gate_held = 0.0
 	if time_left >= 0.0:
 		_shown_sec = int(ceilf(time_left))
 		report_counter(&"time", _shown_sec)
