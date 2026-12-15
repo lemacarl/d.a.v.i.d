@@ -9,11 +9,14 @@ extends RefCounted
 
 
 ## A scene node: the set sits at the world origin and is never moved with the node.
+## The 2D node stays on its canvas layer (its own _draw skips the scenery while View3D.active), so
+## its unmirrored 2D children (the anointing oil and glow, rescue sparkles) keep drawing.
 class SceneSet extends Mirror3D:
 	func _init(s: CanvasItem, v: View3D) -> void:
 		super(s, v)
 		face_motion = false
 		walk_anim = false
+		hide_2d = false
 
 	func sync(delta: float) -> void:
 		if node == null:
@@ -44,6 +47,10 @@ class Hills extends SceneSet:
 		_halo = Kit3D.orb(8.0, Color(1.0, 0.85, 0.5, 0.25))
 		_halo.material_override = Kit3D.glow_mat(Color(1.0, 0.8, 0.45, 0.35))
 		n.add_child(_halo)
+		# The 2D sun (Polygon2D children) is shown by the 3D sun; the rest of the 2D children draw.
+		for c in src.get_children():
+			if c is Polygon2D:
+				(c as Polygon2D).visibility_layer = 0
 		return n
 
 	func update(_d: float) -> void:

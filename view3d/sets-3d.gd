@@ -22,6 +22,10 @@ static func build(view: View3D, stage: Node) -> void:
 			look(view, &"day")
 			sky(view, view.scenery, Color(0.5, 0.66, 0.88), Color(0.95, 0.86, 0.68))
 			ground_plane(view.scenery, Color(0.4, 0.58, 0.3))
+			# Lines often come before the first visual cue: open on the cutscene's own diorama.
+			var first: StringName = opening_kind(def)
+			if first != &"":
+				show_diorama(view, first)
 		"protect-flock", "boss":
 			field_camera(view)
 			look(view, &"night")
@@ -100,8 +104,35 @@ static func on_cue(view: View3D, cue: String) -> void:
 	var kind: StringName = _diorama_kind(cue)
 	if scene_cue:
 		kind = &"none"
-	if kind == &"" :
+	if kind == &"":
 		return
+	show_diorama(view, kind)
+
+
+## The diorama a cutscene opens on: a fixed kind for cutscenes that never cue one (or cue it late),
+## else the kind of its first visual cue.
+static func opening_kind(def: StageDef) -> StringName:
+	if def == null:
+		return &""
+	match str(def.param_string("cutsceneId")):
+		"2-4-saul":
+			return &"tent"
+		"3-4-nob":
+			return &"nob"
+		"4-2-hebron":
+			return &"hebron"
+		"4-8-ending":
+			return &"palace-night"
+	for b in def.cutscene_beats():
+		if b is Dictionary and str((b as Dictionary).get("type", "")) == "visual":
+			var cue: String = str((b as Dictionary).get("cue", ""))
+			if not StageUtil.scene_kind(cue).is_empty() or cue == "bethlehem-night-star":
+				return &""
+			return _diorama_kind(cue)
+	return &""
+
+
+static func show_diorama(view: View3D, kind: StringName) -> void:
 	var old: Node = view.scenery.get_node_or_null("Diorama")
 	if old != null and StringName(old.get_meta(&"kind", &"")) == kind:
 		return
@@ -124,8 +155,36 @@ static func on_cue(view: View3D, cue: String) -> void:
 			t.rotation.y = PI * 0.5
 			d.add_child(t)
 			var stand: Node3D = Kit3D.person({"height": 1.4, "robe": Color(0.55, 0.55, 0.6), "armor": Color(0.72, 0.62, 0.35), "hat": &"helmet", "shield": true})
-			stand.position = view.ground(Vector2(1300, 760))
+			stand.position = view.ground(Vector2(1500, 720))
 			d.add_child(stand)
+			var saul: Node3D = Kit3D.person({"height": 1.45, "robe": Color(0.45, 0.2, 0.45), "trim": Color(0.85, 0.7, 0.3), "hat": &"crown", "beard": Color(0.82, 0.8, 0.76)})
+			saul.position = view.ground(Vector2(760, 780))
+			saul.rotation.y = 0.6
+			d.add_child(saul)
+			_add_david(view, d, Vector2(1140, 800), -0.6)
+		&"nob":
+			look(view, &"day")
+			far_hills(view, d, Color(0.62, 0.6, 0.48), Color(0.5, 0.52, 0.38))
+			var shrine: Node3D = Kit3D.house(6.0, 3.2, 4.0, Color(0.85, 0.8, 0.7))
+			shrine.position = view.ground(Vector2(960, 520))
+			d.add_child(shrine)
+			var priest: Node3D = Kit3D.person({"height": 1.15, "robe": Color(0.95, 0.94, 0.9), "trim": Color(0.35, 0.4, 0.75), "hat": &"cap", "beard": Color(0.82, 0.8, 0.76)})
+			priest.position = view.ground(Vector2(760, 780))
+			priest.rotation.y = 0.6
+			d.add_child(priest)
+			_add_david(view, d, Vector2(1160, 800), -0.6)
+		&"hebron":
+			look(view, &"day")
+			city(view, d, 560.0)
+			var king: Node3D = Kit3D.person({"height": 1.2, "robe": Color(0.25, 0.4, 0.75), "trim": Color(0.85, 0.7, 0.3), "hat": &"crown"})
+			king.position = view.ground(Vector2(960, 760))
+			d.add_child(king)
+			for i in 5:
+				var elder: Node3D = Kit3D.person({"height": 1.1, "robe": Color(0.55, 0.45, 0.35).lightened(0.08 * i), "beard": Color(0.82, 0.8, 0.76), "hat": &"wrap", "staff": i % 2 == 0})
+				var ex: float = 420.0 + 270.0 * i + (360.0 if i >= 2 else 0.0)
+				elder.position = view.ground(Vector2(ex, 860))
+				elder.rotation.y = PI + (0.5 if ex < 960.0 else -0.5)
+				d.add_child(elder)
 		&"field":
 			look(view, &"day")
 			far_hills(view, d, Color(0.55, 0.68, 0.55), Color(0.42, 0.6, 0.38))
@@ -179,6 +238,13 @@ static func on_cue(view: View3D, cue: String) -> void:
 			look(view, &"night")
 		_:
 			look(view, &"day")
+
+
+static func _add_david(view: View3D, d: Node3D, at: Vector2, turn: float) -> void:
+	var david: Node3D = Kit3D.person({"height": 1.0, "robe": Color(0.25, 0.4, 0.75), "staff": true, "sling": true})
+	david.position = view.ground(at)
+	david.rotation.y = turn
+	d.add_child(david)
 
 
 static func _diorama_kind(cue: String) -> StringName:

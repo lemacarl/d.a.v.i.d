@@ -28,6 +28,8 @@ func advance(delta: float) -> void:
 
 
 func _draw() -> void:
+	if View3D.active:
+		return
 	var w: float = SCREEN.x
 	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, HORIZON_Y + 60.0), Vector2(0, HORIZON_Y + 60.0)]),
 		PackedColorArray([Color(0.03, 0.04, 0.14), Color(0.03, 0.04, 0.14), Color(0.16, 0.18, 0.4), Color(0.16, 0.18, 0.4)]))

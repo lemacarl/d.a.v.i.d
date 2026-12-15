@@ -53,7 +53,33 @@ func _every_stage_builds(t: TestRunner) -> void:
 					t.eq((david as ActorDavid).position, pos, "%s: the view never moves David" % def.id)
 					t.truthy((david as ActorDavid).visible, "%s: the view leaves David visible to the rules" % def.id)
 					t.truthy(view.mirrors.has((david as ActorDavid).get_instance_id()), "%s: David has a 3D stand-in" % def.id)
+				# Play a few seconds so cues fire and actors spawn, then check nothing went invisible.
+				for i in 90:
+					host._process(1.0 / 30.0)
+					view._process(1.0 / 30.0)
+				t.eq(_hidden_unmirrored(view, stage), [], "%s: no 2D drawing is hidden without a 3D stand-in" % def.id)
+				if StringName(view.look_key) == &"cutscene" and Sets3D.opening_kind(def) != &"":
+					t.truthy(view.scenery.get_node_or_null("Diorama") != null, "%s: the cutscene opens on its diorama" % def.id)
 			host.clear_stage()
 			tree.root.remove_child(host)
 			host.free()
 	t.falsy(View3D.active, "View3D.active is off once no host is on screen")
+
+
+## CanvasItems that no longer draw (an ancestor's layer was cleared by the view) and have no mirror.
+func _hidden_unmirrored(view: View3D, stage: Node) -> Array:
+	var out: Array = []
+	_walk_hidden(view, stage, false, out)
+	return out
+
+
+func _walk_hidden(view: View3D, n: Node, parent_cleared: bool, out: Array) -> void:
+	var cleared: bool = parent_cleared
+	if n is CanvasItem:
+		var ci: CanvasItem = n as CanvasItem
+		var mirrored: bool = view.mirrors.has(ci.get_instance_id())
+		if parent_cleared and not mirrored and ci.visible and ci.visibility_layer != 0:
+			out.append(str(ci.get_path()).get_file())
+		cleared = cleared or (ci.visibility_layer == 0 and mirrored)
+	for c in n.get_children():
+		_walk_hidden(view, c, cleared, out)

@@ -200,7 +200,8 @@ class Spear extends Mirror3D:
 	func build() -> Node3D:
 		var n: Node3D = Node3D.new()
 		var sp: Node3D = Kit3D.spear((src as ActorSpear).length * view.m_ref)
-		sp.position.y = 0.9 * k()
+		# Low over its lane, where the hit test is (stage-goliath), with its shadow under it.
+		sp.position.y = 0.25 * k()
 		n.add_child(sp)
 		Kit3D.blob_shadow(n, 0.25)
 		return n

@@ -42,6 +42,10 @@ static func _pick(ci: CanvasItem, v: View3D) -> Mirror3D:
 	if ci is ActorStone:
 		return MirrorActors.Stone.new(ci, v)
 	if ci is ActorSpear:
+		# Saul's spear in the harp room (3.2) drops straight down the screen: it is not on the
+		# ground plane, so it stays a 2D sprite over the 3D room.
+		if v.look_key == &"rhythm":
+			return null
 		return MirrorActors.Spear.new(ci, v)
 	if ci is ActorRocks:
 		return MirrorActors.Rocks.new(ci, v)

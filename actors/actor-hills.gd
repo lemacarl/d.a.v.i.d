@@ -72,6 +72,8 @@ func _place_sun(k: float) -> void:
 
 
 func _draw() -> void:
+	if View3D.active:
+		return
 	var w: float = SCREEN.x
 	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, HORIZON_Y), Vector2(0, HORIZON_Y)]),
 		PackedColorArray([Color(0.45, 0.62, 0.85), Color(0.45, 0.62, 0.85), Color(1.0, 0.82, 0.55), Color(1.0, 0.82, 0.55)]))
