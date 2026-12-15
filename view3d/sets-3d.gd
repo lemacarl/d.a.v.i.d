@@ -142,6 +142,13 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 	d.name = "Diorama"
 	d.set_meta(&"kind", kind)
 	view.scenery.add_child(d)
+	# Night dioramas bring a night sky in place of the cutscene's day sky.
+	var night: bool = kind == &"palace-night" or kind == &"end"
+	var base: Node3D = view.scenery.get_node_or_null("Sky") as Node3D
+	if base != null:
+		base.visible = not night
+	if night:
+		sky(view, d, Color(0.03, 0.04, 0.14), Color(0.16, 0.18, 0.4))
 	match kind:
 		&"valley", &"valley-cheer":
 			look(view, &"day")

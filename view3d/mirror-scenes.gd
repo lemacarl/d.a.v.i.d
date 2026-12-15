@@ -12,6 +12,9 @@ extends RefCounted
 ## The 2D node stays on its canvas layer (its own _draw skips the scenery while View3D.active), so
 ## its unmirrored 2D children (the anointing oil and glow, rescue sparkles) keep drawing.
 class SceneSet extends Mirror3D:
+	## The set brings its own sky: the stage's base sky is hidden while the set shows.
+	var own_sky: bool = false
+
 	func _init(s: CanvasItem, v: View3D) -> void:
 		super(s, v)
 		face_motion = false
@@ -22,6 +25,10 @@ class SceneSet extends Mirror3D:
 		if node == null:
 			return
 		node.visible = src.is_visible_in_tree()
+		if own_sky:
+			var base: Node3D = view.scenery.get_node_or_null("Sky") as Node3D
+			if base != null:
+				base.visible = not node.visible
 		update(delta)
 
 
@@ -29,22 +36,28 @@ class Hills extends SceneSet:
 	var _sun: MeshInstance3D = null
 	var _halo: MeshInstance3D = null
 
+	func _init(s: CanvasItem, v: View3D) -> void:
+		super(s, v)
+		own_sky = true
+
 	func build() -> Node3D:
 		var n: Node3D = Node3D.new()
 		Sets3D.sky(view, n, Color(0.45, 0.62, 0.85), Color(1.0, 0.82, 0.55))
 		Sets3D.far_hills(view, n, Color(0.55, 0.68, 0.55), Color(0.4, 0.6, 0.38))
 		Sets3D.ground_plane(n, Color(0.36, 0.6, 0.27))
-		var rock: Node3D = Kit3D.boulder(1.3, Color(0.56, 0.54, 0.5))
-		rock.position = view.ground(Vector2(430, 712))
+		# The low rock the boy sits on: small, and just behind him so it never hides him.
+		var rock: Node3D = Kit3D.boulder(0.5, Color(0.56, 0.54, 0.5))
+		rock.position = view.ground(Vector2(430, 688))
 		n.add_child(rock)
 		Sets3D.scatter_grass(view, n, Rect2(80, 700, 1760, 360), 40, Color(0.25, 0.48, 0.2))
 		for x in [140.0, 1780.0, 1900.0]:
 			var t: Node3D = Kit3D.tree(4.0, Color(0.24, 0.5, 0.24))
 			t.position = view.ground(Vector2(x, 650))
 			n.add_child(t)
-		_sun = Kit3D.orb(4.0, Color(1.0, 0.93, 0.62))
+		# Sun and halo sit in front of the far hills (they are ~110 m out), as the 2D disc does.
+		_sun = Kit3D.orb(2.3, Color(1.0, 0.93, 0.62))
 		n.add_child(_sun)
-		_halo = Kit3D.orb(8.0, Color(1.0, 0.85, 0.5, 0.25))
+		_halo = Kit3D.orb(4.6, Color(1.0, 0.85, 0.5, 0.25))
 		_halo.material_override = Kit3D.glow_mat(Color(1.0, 0.8, 0.45, 0.35))
 		n.add_child(_halo)
 		# The 2D sun (Polygon2D children) is shown by the 3D sun; the rest of the 2D children draw.
@@ -59,7 +72,7 @@ class Hills extends SceneSet:
 			if c is Polygon2D:
 				sun2d = c
 		if sun2d != null:
-			var p: Vector3 = view.on_ray(view.plane_pos(sun2d), 120.0)
+			var p: Vector3 = view.on_ray(view.plane_pos(sun2d), 70.0)
 			_sun.position = p
 			_halo.position = p
 
@@ -67,6 +80,10 @@ class Hills extends SceneSet:
 class NightHills extends SceneSet:
 	var _star: MeshInstance3D = null
 	var _sheep: Array[Node3D] = []
+
+	func _init(s: CanvasItem, v: View3D) -> void:
+		super(s, v)
+		own_sky = true
 
 	func build() -> Node3D:
 		var n: Node3D = Node3D.new()
@@ -80,7 +97,8 @@ class NightHills extends SceneSet:
 			o.position = view.on_ray(Vector2(rng.randf_range(0, 1920), rng.randf_range(0, 520)), 150.0)
 			n.add_child(o)
 		_star = Kit3D.orb(3.0, Color(1.0, 0.97, 0.8))
-		_star.position = view.on_ray(ActorArkNightHills.STAR_POS, 140.0)
+		# Nearer than 140 m: at that depth something in the set covered it. Scale below keeps its size.
+		_star.position = view.on_ray(ActorArkNightHills.STAR_POS, 110.0)
 		n.add_child(_star)
 		var halo: MeshInstance3D = Kit3D.orb(9.0, Color(1.0, 0.92, 0.55))
 		halo.material_override = Kit3D.glow_mat(Color(1.0, 0.92, 0.55, 0.22))
@@ -104,7 +122,7 @@ class NightHills extends SceneSet:
 		return n
 
 	func update(_d: float) -> void:
-		_star.scale = Vector3.ONE * 6.0 * (1.0 + 0.06 * sin(view.clock * 2.0))
+		_star.scale = Vector3.ONE * 4.7 * (1.0 + 0.06 * sin(view.clock * 2.0))
 		for i in _sheep.size():
 			_sheep[i].scale = Vector3.ONE * 1.3 * Vector3(1.0, 1.0 + 0.03 * sin(view.clock * 1.4 + float(i)), 1.0)
 
