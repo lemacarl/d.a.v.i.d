@@ -60,6 +60,8 @@ var targets: Array[int] = []
 var found: Array[int] = []
 var marchers: Array[ActorVillager] = []
 var time_left: float = -1.0
+## The clock waits until the host has shown the entry lines (the player first reads who to find).
+var _clock_gated: bool = false
 var _clue_ids: Array = []
 var _wrong_ids: Array = []
 var _wrong_next: int = 0
@@ -153,9 +155,14 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 func _on_begin() -> void:
 	spawn_companion_if_blessed()
 	_apply_visuals(play_event(&"enter"))
+	_clock_gated = wait_for_lines
 	if time_left >= 0.0:
 		_shown_sec = int(ceilf(time_left))
 		report_counter(&"time", _shown_sec)
+
+
+func on_lines_drained() -> void:
+	_clock_gated = false
 
 
 static func _frac(v: Variant) -> Vector2:
@@ -447,7 +454,7 @@ func _clue_step(delta: float) -> void:
 	_guide.rotation = dir.angle()
 	_guide.modulate.a = 0.55 + 0.35 * sin(elapsed * 5.0)
 	_march(delta)
-	if time_left >= 0.0:
+	if time_left >= 0.0 and not _clock_gated:
 		time_left = maxf(0.0, time_left - delta)
 		var sec: int = int(ceilf(time_left))
 		if sec != _shown_sec:

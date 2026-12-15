@@ -74,7 +74,7 @@
           ],
           "eliabLine": "c1-5-eliab-tall",
           "idleSec": 10,
-          "endHoldSec": 1.5
+          "endHoldSec": 4.0
         },
         {
           "type": "narration",

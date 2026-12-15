@@ -471,6 +471,8 @@ func register_hits(n: int) -> void:
 			lambs[0].held = false
 	if hits_to_flee > 0 and hits >= hits_to_flee:
 		fled = true
+		if pounce_marker != null:
+			pounce_marker.visible = false
 		if variant == "charge-lanes" and boss != null:
 			# The beaten bear runs off the way it was facing.
 			var runner: ActorBear = boss as ActorBear

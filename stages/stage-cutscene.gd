@@ -363,6 +363,13 @@ func _step(delta: float) -> void:
 	_prev_x = input_dir.x
 
 
+## David stays put while the cutscene drives him (choosing, hiding, the arrow flight).
+func _move_david(delta: float) -> void:
+	if waiting == Wait.CHOOSE or waiting == Wait.HIDE or waiting == Wait.WATCH:
+		return
+	super._move_david(delta)
+
+
 func _check_tutorial(delta: float) -> void:
 	_moved += david.position.distance_to(_last_pos)
 	_last_pos = david.position
@@ -863,7 +870,13 @@ func _ask_brother() -> void:
 		return
 	_choose_idle = 0.0
 	if not house.ask_current():
-		return
+		# OK on a son already asked moves on to the next one not yet asked, so pressing OK always helps.
+		var n: int = house.next_unasked()
+		if n < 0:
+			return
+		house.choose_index = n
+		if not house.ask_current():
+			return
 	var id: String = ""
 	if house.choose_index == 0 and not str(_choose_beat.get("eliabLine", "")).is_empty():
 		id = str(_choose_beat["eliabLine"])

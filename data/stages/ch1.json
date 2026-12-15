@@ -615,7 +615,8 @@
         "shadowEvery": 5,
         "shadowDim": 1.5,
         "minBrightness": 0.45,
-        "streakGoal": 8
+        "streakGoal": 8,
+        "shadowFrom": 12
       },
       "events": {
         "enter": [

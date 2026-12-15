@@ -252,8 +252,6 @@ func _samuel_chooses(t: TestRunner) -> void:
 	t.eq(s.choose_index(), 0, "he starts at Eliab")
 	s.on_action_tap()
 	t.eq((rec["ids"] as Array).back(), &"c1-5-eliab-tall", "asking about Eliab: so tall and strong")
-	s.on_action_tap()
-	t.eq(house.asked_count(), 1, "asking twice about one son counts once")
 	s.choose_move(-1)
 	t.eq(s.choose_index(), 0, "the row ends at Eliab")
 	s.input_dir = Vector2.RIGHT
@@ -263,11 +261,15 @@ func _samuel_chooses(t: TestRunner) -> void:
 	t.eq(s.choose_index(), 1, "D-pad right walks to the next son (one step per press)")
 	s.on_action_tap()
 	t.eq((rec["ids"] as Array).back(), &"c1-5-samuel-not-this-one", "the others: not this one")
-	for i in range(2, 7):
+	t.eq(house.asked_count(), 2, "two sons asked")
+	s.on_action_tap()
+	t.eq(house.asked_count(), 3, "OK on a son already asked moves on to the next one not asked")
+	t.eq(s.choose_index(), 2, "...which is the third son")
+	for i in range(3, 7):
 		s.choose_move(1)
 		s.on_action_tap()
 	t.eq(house.asked_count(), 7, "all seven asked")
-	P.run_for(s, 2.0)
+	P.run_for(s, 5.0)
 	t.falsy(s.choosing(), "the scene goes on after the seventh")
 	var rest: float = 0.0
 	while rest < 120.0 and not s.is_finished():

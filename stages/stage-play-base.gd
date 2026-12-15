@@ -74,7 +74,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	david = DAVID_SCENE.instantiate() as ActorDavid
 	david.position = FIELD.get_center() + Vector2(0, FIELD.size.y * 0.25)
 	world.add_child(david)
-	if sling_range > 0.0:
+	# No ring in Lamb mode: there is nothing to throw at.
+	if sling_range > 0.0 and enemies_enabled():
 		reach_ring = ActorReachRing.new()
 		reach_ring.radius = sling_range
 		world.add_child(reach_ring)

@@ -238,7 +238,7 @@ Each stone — David: Smooth and round. Just right.
 Five stones — Narrator: He chose five smooth stones from the brook. (1 Sam 17:40)
 
 The brook flows: standing in the water, David drifts downstream, so hiding below a rock or wading back for a stone means holding the arrows against the current.
-UI: The brook flows fast! Hold the arrows to stay behind a rock.
+UI: The brook flows fast and pushes you along! Tap the arrows to stay behind a rock.
 
 ### 2.6 Boss — Goliath
 David walks into the valley with his staff, his sling and his bag.

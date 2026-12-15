@@ -112,6 +112,7 @@ var _dir_run: int = 0
 var _pattern: Array = []
 var _pattern_i: int = 0
 var _shadow_every: int = 0
+var _shadow_from: int = 0
 var _shadow_dim: float = 1.0
 var _spawned: int = 0
 var _note_shadow: PackedByteArray = PackedByteArray()
@@ -160,6 +161,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 			_pattern.append(float(g))
 	_pattern_i = 0
 	_shadow_every = maxi(0, def.param_int("shadowEvery", 0))
+	# The first shadow note waits until the intro lines (and the shadow tip) have been read.
+	_shadow_from = maxi(0, def.param_int("shadowFrom", 0))
 	_shadow_dim = maxf(0.0, def.param_float("shadowDim", 1.0))
 	_spawned = 0
 	_streak_goal = maxi(0, def.param_int("streakGoal", 0))
@@ -610,7 +613,7 @@ func _spawn_note() -> void:
 			_notes[i].modulate.a = 1.0
 			_notes[i].visible = true
 			_spawned += 1
-			var shadow: bool = not _arrows and _shadow_every > 1 and _spawned % _shadow_every == 0
+			var shadow: bool = not _arrows and _shadow_every > 1 and _spawned >= _shadow_from and _spawned % _shadow_every == 0
 			_note_shadow[i] = 1 if shadow else 0
 			_notes[i].shadow = shadow
 			if _arrows:

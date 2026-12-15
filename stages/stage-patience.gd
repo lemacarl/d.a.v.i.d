@@ -95,7 +95,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_gust_range = Vector2(float(gr[0]), float(gr[1])) if gr.size() >= 2 else Vector2.ZERO
 	_gust_sec = def.param_float("gusts.sec", 1.2)
 	_gust_next = _rng.randf_range(_gust_range.x, _gust_range.y) if _gust_range.y > 0.0 else -1.0
-	_lines_ready = not wait_for_lines
+	_lines_ready = true
 	_wait_left = _rng.randf_range(delay_range.x, delay_range.y)
 	trees.clear()
 	men.clear()
@@ -114,6 +114,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 
 func _on_begin() -> void:
 	spawn_companion_if_blessed()
+	# The host sets wait_for_lines after setup, just before begin.
+	_lines_ready = not wait_for_lines
 	request_sfx(_wind_cue)
 	_wind_left = WIND_PERIOD_SEC
 	_apply_visuals(play_event(&"enter"))
@@ -170,6 +172,9 @@ func _ok() -> void:
 	if phase == Phase.RUSTLE:
 		_start_charge()
 		return
+	# OK while the intro lines are still showing is the player hurrying the text, not a false start.
+	if not _lines_ready:
+		return
 	early_presses += 1
 	if _cooldown_left > 0.0:
 		return
@@ -189,6 +194,7 @@ func _ok() -> void:
 func _start_charge() -> void:
 	phase = Phase.CHARGE
 	_charge_left = CHARGE_SEC
+	_lurch = 0.0
 	for t in trees:
 		t.lit = false
 

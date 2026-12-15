@@ -106,6 +106,7 @@ var _hint_gate: bool = false
 var _hint_index: int = 1
 var _hint_points: PackedVector2Array = PackedVector2Array()
 var _spared_done: bool = false
+var _pickups_told: bool = false
 var _sight_on: bool = true
 var _wakes: bool = true
 var _near_saul_done: bool = false
@@ -774,9 +775,12 @@ func _take_items() -> void:
 		items_taken += 1
 		request_sfx(&"pickup")
 		if items_taken >= items.size():
-			_apply_visuals(play_event(&"pickups-complete"))
-			# Both items taken and nobody woke: Saul and his men were spared.
-			if sleepers_woken == 0 and not _spared_done:
+			# Retaking the jug after being noticed does not replay the line.
+			if not _pickups_told:
+				_pickups_told = true
+				_apply_visuals(play_event(&"pickups-complete"))
+			# Both items taken and nobody woke: Saul and his men were spared (only where Saul sleeps).
+			if saul != null and sleepers_woken == 0 and not _spared_done:
 				_spared_done = true
 				report_spared()
 				_apply_visuals(play_event(&"spare"))
