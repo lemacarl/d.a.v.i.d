@@ -595,6 +595,10 @@ func _outcome_harp(t: TestRunner, mode: RunModel.Mode, card: String, tag: String
 	while secs < 120.0 and not s.is_finished():
 		s.tick(0.05)
 		secs += 0.05
+		# Play the bright notes, let the dark ones pass (a good song wins in every mode).
+		if s.note_in_window() and not s.shadow_in_window():
+			s.on_action_press()
+			s.on_action_tap()
 	t.truthy(absf(secs - 60.0) <= 0.2, "%s harp lasts 60 s" % tag)
 	t.eq(rec["won"], 1, "%s harp is won" % tag)
 	t.eq(rec["failed"], 0, "%s harp never fails" % tag)

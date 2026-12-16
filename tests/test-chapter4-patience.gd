@@ -85,8 +85,10 @@ func _never_fails(t: TestRunner) -> void:
 		t.eq(rec["hits"], 0, "%s: nothing hurts David" % RunModel.mode_key(mode))
 		t.truthy(s.rustles >= 20, "%s: the rustle keeps coming (%d)" % [RunModel.mode_key(mode), s.rustles])
 		t.eq(s.misses, s.rustles - (1 if s.phase == StagePatience.Phase.RUSTLE else 0), "%s: each unanswered rustle is a miss" % RunModel.mode_key(mode))
+	# Waiting never fails; only false starts can (see test-polish-ch4).
 	var d: StageDef = U.stage_def(ID, RunModel.Mode.NORMAL)
-	t.eq(d.lose.size(), 0, "the data has no lose condition")
+	t.eq(d.lose.size(), 1, "the only lose condition is false starts")
+	t.eq(str((d.lose[0] as Dictionary).get("cond", "")), "too-early", "...too-early")
 
 
 func _window_per_mode(t: TestRunner) -> void:
@@ -202,7 +204,7 @@ func _sounds_and_visuals(t: TestRunner) -> void:
 	var p2: Array = _make(RunModel.Mode.NORMAL)
 	(p2[0] as StagePatience).gold_light_requested.connect(func(tx: String, _r: String, _sec: float) -> void: gold.append(tx))
 	(p2[0] as StagePatience).begin()
-	t.eq(p2[1]["ids"], [&"c4-4-david"], "David's line plays on entering")
+	t.eq(p2[1]["ids"], [&"c4-4-david", &"c4-4-tut"], "David's line plays on entering, then the prompt")
 	t.eq(gold.size(), 1, "the gold-light line plays on entering")
 
 

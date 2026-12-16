@@ -47,6 +47,14 @@ var _pause_left: float = 0.0
 var _clock: float = 0.0
 var _phase_clock: float = 0.0
 var _hurry: bool = false
+## Choosing (1.5 interactive beat): the player walks Samuel along the row and asks about each brother.
+## An asked brother steps back. `manual` hands Samuel to the player until `end_choosing()`.
+var manual: bool = false
+## Set when the scene has a choosing beat: Samuel walks to the first brother and waits there for it.
+var wait_for_choice: bool = false
+var choose_index: int = 0
+var asked: PackedByteArray = PackedByteArray()
+const STEP_BACK_PX: float = 46.0
 
 
 func _init() -> void:
@@ -117,6 +125,60 @@ func _person(pos: Vector2, height: float, robe_color: Color, hair_color: Color) 
 	return f
 
 
+func start_choosing() -> void:
+	manual = true
+	# Start at the brother Samuel is nearest to, so he does not walk back along the row.
+	choose_index = 0
+	var best: float = INF
+	for i in BROTHER_COUNT:
+		var d: float = absf(samuel.position.x - _stop_x(i))
+		if d < best:
+			best = d
+			choose_index = i
+	asked.resize(BROTHER_COUNT)
+	asked.fill(0)
+
+
+func move_choice(dir: int) -> void:
+	choose_index = clampi(choose_index + dir, 0, BROTHER_COUNT - 1)
+
+
+## Marks the brother Samuel stands at as asked. Returns false when he was asked already.
+func ask_current() -> bool:
+	if asked.size() != BROTHER_COUNT or asked[choose_index] != 0:
+		return false
+	asked[choose_index] = 1
+	return true
+
+
+func asked_count() -> int:
+	var n: int = 0
+	for a in asked:
+		n += int(a)
+	return n
+
+
+## The next brother nobody asked about yet (from the current one, wrapping), or -1.
+func next_unasked() -> int:
+	for k in BROTHER_COUNT:
+		var i: int = (choose_index + k) % BROTHER_COUNT
+		if asked.size() == BROTHER_COUNT and asked[i] == 0:
+			return i
+	return -1
+
+
+func end_choosing() -> void:
+	manual = false
+	wait_for_choice = false
+	_stop = BROTHER_COUNT
+	_pause_left = 0.0
+
+
+## Where Samuel stops to look at brother `i` (the choosing marker sits over that brother).
+func brother_top(i: int) -> Vector2:
+	return brothers[i].position + Vector2(0, -brothers[i].body_height - 40.0)
+
+
 func _stop_x(i: int) -> float:
 	return ROW_X0 + ROW_DX * float(i) - 80.0
 
@@ -160,6 +222,8 @@ func advance(delta: float) -> void:
 	# The brothers and Jesse breathe a little so the row is not frozen.
 	for i in BROTHER_COUNT:
 		brothers[i].scale.y = 1.0 + sin(_clock * 1.5 + float(i)) * 0.006
+		var back: float = STEP_BACK_PX if asked.size() == BROTHER_COUNT and asked[i] != 0 else 0.0
+		brothers[i].position.y = move_toward(brothers[i].position.y, ROW_Y - back, 120.0 * delta)
 
 
 func _enter(p: Phase) -> void:
@@ -174,6 +238,11 @@ func _move_samuel(delta: float) -> void:
 	if phase >= Phase.POURING:
 		goal = DAVID_STOP_X - 130.0
 		speed *= 3.0
+	elif manual:
+		goal = _stop_x(choose_index)
+		speed *= 2.0
+	elif wait_for_choice and _stop == 0:
+		goal = _stop_x(0)
 	elif _stop < BROTHER_COUNT:
 		if _pause_left > 0.0:
 			_pause_left = maxf(_pause_left - delta, 0.0)
@@ -190,7 +259,7 @@ func _move_samuel(delta: float) -> void:
 	samuel.position.x += signf(dx) * step
 	walking = step > 0.0
 	samuel.position.y = FRONT_Y - (absf(sin(_clock * 9.0)) * 6.0 if walking else 0.0)
-	if absf(goal - samuel.position.x) < 0.5 and phase < Phase.POURING and _stop < BROTHER_COUNT:
+	if absf(goal - samuel.position.x) < 0.5 and phase < Phase.POURING and _stop < BROTHER_COUNT and not manual and not wait_for_choice:
 		_pause_left = 0.0 if _hurry else (FIRST_PAUSE_SEC if _stop == 0 else PAUSE_SEC)
 		_stop += 1
 

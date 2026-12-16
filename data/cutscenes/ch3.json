@@ -42,8 +42,21 @@
           "line": "c3-3-jonathan-1"
         },
         {
+          "type": "dialogue",
+          "line": "c3-3-tut-hide"
+        },
+        {
           "type": "interactive",
-          "kind": "watch-then-ok",
+          "kind": "hide-from-boy",
+          "spots": [
+            1300,
+            880,
+            1560
+          ],
+          "runnerSpeed": 420,
+          "seenSec": 0.6,
+          "sightPx": 900,
+          "seenLine": "c3-3-seen",
           "target": "arrow-landing",
           "then": [
             {

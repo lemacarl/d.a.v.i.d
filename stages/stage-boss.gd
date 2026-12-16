@@ -2,8 +2,16 @@ class_name StageBoss
 extends StagePlayBase
 ## Boss stages for Chapter 1: the lion (variant chase-hits) and the bear (variant charge-lanes).
 ## Lamb mode removes the boss (movement "absent") and wins by gathering lost lambs (gather-sheep).
+##
+## Lion `pounce {everySec, everySecAfterDrop, windupSec, leapSec, recoverSec}`: now and then the lion
+## stops circling and crouches; a red ring marks where David stands. After `windupSec` it leaps onto the
+## ring (touching David there hurts), rests `recoverSec`, then runs back to its circle. A stone during the
+## crouch stuns it and cancels the leap. After it drops the lamb it pounces more often (event `pounce`
+## plays once, at the first crouch). Bear `enrage {afterHits, windupMult, restMult}`: after that many
+## hits the bear's warnings and rests get shorter (event `enrage`, once).
 
 enum BearState { REST, WINDUP, CHARGE, SLIPPED, STUNNED }
+enum LionMove { CIRCLE, CROUCH, LEAP, RECOVER, RETURN }
 
 const LAMB_SCENE: PackedScene = preload("res://actors/actor-lamb.tscn")
 const LION_SCENE: PackedScene = preload("res://actors/actor-lion.tscn")
@@ -47,6 +55,25 @@ var _lane_y: float = 0.0
 var _rock_x: float = -1.0
 var _windup_total: float = 0.0
 var _band: ActorChargeLane = null
+# Lion pounce.
+var lion_move: LionMove = LionMove.CIRCLE
+var pounces: int = 0
+var pounce_marker: ActorReachRing = null
+var _pounce_every: float = 0.0
+var _pounce_every_after: float = 0.0
+var _pounce_windup: float = 0.0
+var _pounce_leap: float = 0.0
+var _pounce_recover: float = 0.0
+var _pounce_timer: float = 0.0
+var _move_timer: float = 0.0
+var _leap_from: Vector2 = Vector2.ZERO
+var _leap_to: Vector2 = Vector2.ZERO
+var _pounce_told: bool = false
+# Bear enrage.
+var enraged: bool = false
+var _enrage_after: int = 0
+var _enrage_windup: float = 1.0
+var _enrage_rest: float = 1.0
 var _rock: ActorRocks = null
 var _gather_radius: float = 0.0
 var _min_lamb_distance: float = 0.0
@@ -84,6 +111,20 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_slip_double = def.param_bool("slipDoubleHit", false)
 	_rock_every = maxi(1, def.param_int("rockEvery", 2))
 	_charge_count = 0
+	lion_move = LionMove.CIRCLE
+	pounces = 0
+	pounce_marker = null
+	_pounce_told = false
+	_pounce_every = def.param_float("pounce.everySec", 0.0)
+	_pounce_every_after = def.param_float("pounce.everySecAfterDrop", _pounce_every)
+	_pounce_windup = def.param_float("pounce.windupSec", 0.9) + maxf(0.0, float(get_feature(&"enemyTelegraphSec", 0.0)))
+	_pounce_leap = maxf(0.05, def.param_float("pounce.leapSec", 0.45))
+	_pounce_recover = def.param_float("pounce.recoverSec", 0.6)
+	_pounce_timer = _pounce_every
+	enraged = false
+	_enrage_after = def.param_int("enrage.afterHits", 0)
+	_enrage_windup = def.param_float("enrage.windupMult", 1.0)
+	_enrage_rest = def.param_float("enrage.restMult", 1.0)
 	_bear_state = BearState.REST
 	_bear_timer = _rest_sec
 	lambs.clear()
@@ -116,6 +157,13 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 			world.add_child(b)
 			b.visible = false
 		else:
+			if _pounce_every > 0.0:
+				pounce_marker = ActorReachRing.new()
+				pounce_marker.solid = true
+				pounce_marker.color = Color(1.0, 0.35, 0.25)
+				pounce_marker.radius = 90.0
+				pounce_marker.visible = false
+				world.add_child(pounce_marker)
 			var li: ActorLion = LION_SCENE.instantiate() as ActorLion
 			boss = li
 			_boss_radius = li.hit_radius()
@@ -172,12 +220,87 @@ func _place_lion() -> void:
 
 func _lion_step(delta: float) -> void:
 	if _stun_left <= 0.0 and _afraid_left <= 0.0:
-		var speed: float = get_modifier(&"enemy-speed", _circle_speed)
-		_angle += speed / _circle_radius * delta
-		_place_lion()
 		(boss as ActorLion).set_stunned(false)
+		if _pounce_every > 0.0:
+			_pounce_step(delta)
+		else:
+			_circle_step(delta)
 	elif _afraid_left > 0.0 and _stun_left <= 0.0:
 		boss.modulate = Color(0.75, 0.8, 1.0, 0.75)
+
+
+func _circle_step(delta: float) -> void:
+	var speed: float = get_modifier(&"enemy-speed", _circle_speed)
+	if lamb_dropped:
+		speed *= 1.2
+	_angle += speed / _circle_radius * delta
+	_place_lion()
+
+
+func _hold_lamb_with_lion() -> void:
+	if not lambs.is_empty() and lambs[0].held:
+		lambs[0].position = boss.position + Vector2(0, -_boss_radius * 0.6)
+
+
+## Circle, crouch (marker on David), leap onto the marker, rest, then run back to the circle.
+func _pounce_step(delta: float) -> void:
+	match lion_move:
+		LionMove.CIRCLE:
+			_circle_step(delta)
+			_pounce_timer -= delta
+			if _pounce_timer <= 0.0:
+				_start_crouch()
+		LionMove.CROUCH:
+			_move_timer -= delta
+			pounce_marker.modulate.a = 0.6 + 0.4 * sin(elapsed * 14.0)
+			if _move_timer <= 0.0:
+				lion_move = LionMove.LEAP
+				_move_timer = _pounce_leap
+				_leap_from = boss.position
+				request_sfx(&"bounce")
+		LionMove.LEAP:
+			_move_timer -= delta
+			var k: float = clampf(1.0 - _move_timer / _pounce_leap, 0.0, 1.0)
+			boss.position = _leap_from.lerp(_leap_to, k)
+			_hold_lamb_with_lion()
+			if _move_timer <= 0.0:
+				lion_move = LionMove.RECOVER
+				_move_timer = _pounce_recover
+				pounce_marker.visible = false
+				request_sfx(&"thud")
+		LionMove.RECOVER:
+			_move_timer -= delta
+			if _move_timer <= 0.0:
+				lion_move = LionMove.RETURN
+				_angle = (boss.position - FIELD.get_center()).angle()
+		LionMove.RETURN:
+			var goal: Vector2 = FIELD.get_center() + Vector2(cos(_angle), sin(_angle)) * _circle_radius
+			boss.position = boss.position.move_toward(goal, get_modifier(&"enemy-speed", _circle_speed) * 1.4 * delta)
+			_hold_lamb_with_lion()
+			if boss.position.distance_to(goal) < 4.0:
+				lion_move = LionMove.CIRCLE
+				_pounce_timer = _pounce_every_after if lamb_dropped else _pounce_every
+
+
+func _start_crouch() -> void:
+	lion_move = LionMove.CROUCH
+	pounces += 1
+	_move_timer = _pounce_windup
+	_leap_to = david.position.clamp(FIELD.position, FIELD.end)
+	pounce_marker.position = _leap_to
+	pounce_marker.visible = true
+	if not _pounce_told:
+		_pounce_told = true
+		_apply_visuals(play_event(&"pounce"))
+
+
+## A stone while the lion crouches stops the leap: it goes back to its circle.
+func _cancel_pounce() -> void:
+	if lion_move == LionMove.CROUCH:
+		lion_move = LionMove.RETURN
+		_angle = (boss.position - FIELD.get_center()).angle()
+		if pounce_marker != null:
+			pounce_marker.visible = false
 
 
 # --- Bear ---
@@ -248,7 +371,7 @@ func _begin_windup(bear: ActorBear) -> void:
 	# Watchful Eyes: a longer, brighter warning before the charge.
 	var warn: float = float(get_feature(&"enemyTelegraphSec", 0.0))
 	_band.strong = warn > 0.0
-	_windup_total = _windup_sec + warn
+	_windup_total = _windup_sec * (_enrage_windup if enraged else 1.0) + warn
 	_bear_timer = _windup_total
 
 
@@ -260,7 +383,7 @@ func _end_charge(bear: ActorBear) -> void:
 	_rock.visible = false
 	_rock_x = -1.0
 	_bear_state = BearState.REST
-	_bear_timer = _rest_sec
+	_bear_timer = _rest_sec * (_enrage_rest if enraged else 1.0)
 
 
 # --- Gather (Lamb mode) ---
@@ -315,6 +438,7 @@ func _on_stone_hit(target: Node2D) -> void:
 		var lion: ActorLion = boss as ActorLion
 		lion.set_stunned(true)
 		lion.flash_hit()
+		_cancel_pounce()
 	register_hits(weight)
 
 
@@ -337,6 +461,9 @@ func _frighten(radius: float, sec: float) -> void:
 ## and `win`. Public so tests can drive it.
 func register_hits(n: int) -> void:
 	hits += n
+	if not enraged and _enrage_after > 0 and hits >= _enrage_after and (hits_to_flee <= 0 or hits < hits_to_flee):
+		enraged = true
+		_apply_visuals(play_event(&"enrage"))
 	if not lamb_dropped and hits_to_drop > 0 and hits >= hits_to_drop:
 		lamb_dropped = true
 		_apply_visuals(play_event(&"drop"))
@@ -344,6 +471,8 @@ func register_hits(n: int) -> void:
 			lambs[0].held = false
 	if hits_to_flee > 0 and hits >= hits_to_flee:
 		fled = true
+		if pounce_marker != null:
+			pounce_marker.visible = false
 		if variant == "charge-lanes" and boss != null:
 			# The beaten bear runs off the way it was facing.
 			var runner: ActorBear = boss as ActorBear

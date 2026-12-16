@@ -33,11 +33,14 @@
           {
             "kind": "wolf",
             "spawnIntervalSec": 18,
-            "speed": 100
+            "speed": 100,
+            "hits": 2
           }
         ],
         "sheepDriftToThreat": 0.3,
-        "maxPredators": 6
+        "maxPredators": 6,
+        "slingRangePx": 620,
+        "staggerSec": 0.8
       },
       "events": {
         "start": [
@@ -49,6 +52,10 @@
           {
             "type": "narration",
             "line": "c1-2-n1-start"
+          },
+          {
+            "type": "dialogue",
+            "line": "c1-2-tut-reach"
           }
         ],
         "sheep-saved": [
@@ -61,6 +68,12 @@
           {
             "type": "narration",
             "line": "c1-2-sunrise"
+          }
+        ],
+        "all-safe": [
+          {
+            "type": "dialogue",
+            "line": "c1-2-all-safe"
           }
         ]
       },
@@ -85,6 +98,9 @@
           "win": {
             "kind": "survive-time",
             "minAlive": 0
+          },
+          "params": {
+            "slingRangePx": 860
           }
         },
         "lamb": {
@@ -118,11 +134,18 @@
           {
             "kind": "wolf",
             "spawnIntervalSec": 14,
-            "speed": 100
+            "speed": 100,
+            "hits": 2
           }
         ],
         "sheepDriftToThreat": 0.3,
-        "maxPredators": 6
+        "maxPredators": 6,
+        "slingRangePx": 620,
+        "staggerSec": 0.8,
+        "strays": {
+          "everySec": 16,
+          "speed": 55
+        }
       },
       "events": {
         "start": [
@@ -147,6 +170,18 @@
             "type": "narration",
             "line": "c1-2-sunrise"
           }
+        ],
+        "all-safe": [
+          {
+            "type": "dialogue",
+            "line": "c1-2-all-safe"
+          }
+        ],
+        "stray": [
+          {
+            "type": "dialogue",
+            "line": "c1-2-stray"
+          }
         ]
       },
       "win": {
@@ -170,11 +205,22 @@
           "win": {
             "kind": "survive-time",
             "minAlive": 0
+          },
+          "params": {
+            "slingRangePx": 860,
+            "strays": {
+              "everySec": 30,
+              "speed": 35
+            }
           }
         },
         "lamb": {
           "params": {
-            "predators": []
+            "predators": [],
+            "strays": {
+              "everySec": 20,
+              "speed": 35
+            }
           },
           "win": {
             "kind": "survive-time",
@@ -203,11 +249,35 @@
           {
             "kind": "wolf",
             "spawnIntervalSec": 11,
-            "speed": 100
+            "speed": 100,
+            "hits": 2
           }
         ],
         "sheepDriftToThreat": 0.3,
-        "maxPredators": 6
+        "maxPredators": 8,
+        "slingRangePx": 620,
+        "staggerSec": 0.8,
+        "strays": {
+          "everySec": 22,
+          "speed": 55
+        },
+        "packs": [
+          {
+            "atSec": 28,
+            "kind": "wolf",
+            "count": 3,
+            "speed": 100,
+            "hits": 2
+          },
+          {
+            "atSec": 62,
+            "kind": "wolf",
+            "count": 3,
+            "speed": 110,
+            "hits": 2
+          }
+        ],
+        "packWarnSec": 2.0
       },
       "events": {
         "start": [
@@ -232,6 +302,24 @@
             "type": "narration",
             "line": "c1-2-sunrise"
           }
+        ],
+        "all-safe": [
+          {
+            "type": "dialogue",
+            "line": "c1-2-all-safe"
+          }
+        ],
+        "stray": [
+          {
+            "type": "dialogue",
+            "line": "c1-2-stray"
+          }
+        ],
+        "pack": [
+          {
+            "type": "narration",
+            "line": "c1-2-pack"
+          }
         ]
       },
       "win": {
@@ -255,11 +343,22 @@
           "win": {
             "kind": "survive-time",
             "minAlive": 0
+          },
+          "params": {
+            "slingRangePx": 860,
+            "strays": {
+              "everySec": 30,
+              "speed": 35
+            }
           }
         },
         "lamb": {
           "params": {
-            "predators": []
+            "predators": [],
+            "strays": {
+              "everySec": 20,
+              "speed": 35
+            }
           },
           "win": {
             "kind": "survive-time",
@@ -290,7 +389,14 @@
           "refillOnMiss": true
         },
         "circleRadius": 300,
-        "circleSpeed": 280
+        "circleSpeed": 280,
+        "pounce": {
+          "everySec": 4.5,
+          "everySecAfterDrop": 3.0,
+          "windupSec": 0.9,
+          "leapSec": 0.45,
+          "recoverSec": 0.7
+        }
       },
       "events": {
         "enter": [
@@ -309,6 +415,10 @@
             "type": "visual",
             "cue": "lion-drops-lamb",
             "note": "Three stone hits make it drop the lamb"
+          },
+          {
+            "type": "dialogue",
+            "line": "c1-3-lamb-free"
           }
         ],
         "flee": [
@@ -322,6 +432,12 @@
           {
             "type": "narration",
             "line": "c1-3-lion-narr"
+          }
+        ],
+        "pounce": [
+          {
+            "type": "dialogue",
+            "line": "c1-3-pounce-tip"
           }
         ]
       },
@@ -338,7 +454,15 @@
         "message": "pool:david-falls"
       },
       "modes": {
-        "shepherd": {},
+        "shepherd": {
+          "params": {
+            "pounce": {
+              "windupSec": 1.5,
+              "everySec": 6.0,
+              "everySecAfterDrop": 5.0
+            }
+          }
+        },
         "lamb": {
           "params": {
             "movement": "absent",
@@ -374,7 +498,12 @@
         "restSec": 1.2,
         "chargeSpeed": 900,
         "slipSec": 2.0,
-        "rockEvery": 2
+        "rockEvery": 2,
+        "enrage": {
+          "afterHits": 3,
+          "windupMult": 0.65,
+          "restMult": 0.6
+        }
       },
       "events": {
         "enter": [
@@ -400,6 +529,12 @@
             "type": "narration",
             "line": "c1-4-bear-narr"
           }
+        ],
+        "enrage": [
+          {
+            "type": "narration",
+            "line": "c1-4-bear-angry"
+          }
         ]
       },
       "win": {
@@ -415,7 +550,13 @@
         "message": "pool:david-falls"
       },
       "modes": {
-        "shepherd": {},
+        "shepherd": {
+          "params": {
+            "enrage": {
+              "afterHits": 0
+            }
+          }
+        },
         "lamb": {
           "params": {
             "movement": "absent",
@@ -454,13 +595,28 @@
         "durationSec": 60,
         "inputs": "ok",
         "missEndsStage": false,
-        "notesPerMinute": 30,
+        "notesPerMinute": 44,
         "noteSpeed": 300,
         "hitWindowSec": 0.4,
         "approachSec": 1.2,
         "fullBrightHitFraction": 0.7,
         "missDimAfter": 3,
-        "missDimFraction": 0.4
+        "missDimFraction": 0.4,
+        "pattern": [
+          1,
+          1,
+          0.5,
+          0.5,
+          1,
+          1.5,
+          0.5,
+          1
+        ],
+        "shadowEvery": 5,
+        "shadowDim": 1.5,
+        "minBrightness": 0.45,
+        "streakGoal": 8,
+        "shadowFrom": 12
       },
       "events": {
         "enter": [
@@ -476,6 +632,10 @@
           {
             "type": "dialogue",
             "line": "c1-6-servant-harp"
+          },
+          {
+            "type": "dialogue",
+            "line": "c1-6-tut-shadow"
           }
         ],
         "win": [
@@ -491,12 +651,22 @@
             "type": "end-card",
             "line": "c1-6-card-complete"
           }
+        ],
+        "streak": [
+          {
+            "type": "narration",
+            "line": "c1-6-streak"
+          }
         ]
       },
       "win": {
         "kind": "duration-elapsed"
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "too-dark"
+        }
+      ],
       "modes": {
         "shepherd": {},
         "lamb": {
@@ -504,12 +674,19 @@
             "notesPerMinute": 24,
             "noteSpeed": 210,
             "hitWindowSec": 0.7,
-            "missDimFraction": 0
+            "missDimFraction": 0,
+            "shadowEvery": 0,
+            "minBrightness": 0,
+            "pattern": []
           }
         }
       },
       "blessingAfter": false,
-      "next": null
+      "next": null,
+      "onLose": {
+        "target": "restart-stage",
+        "message": "line:c1-6-again"
+      }
     }
   ]
 }

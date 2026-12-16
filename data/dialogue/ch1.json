@@ -147,6 +147,82 @@
       "id": "c1-6-card-complete",
       "speaker": "ui",
       "text": "Chapter 1 complete — The Shepherd. Next: The Hero."
+    },
+    {
+      "id": "c1-2-tut-reach",
+      "speaker": "ui",
+      "text": "The ring shows how far your sling reaches. Wolves need two stones."
+    },
+    {
+      "id": "c1-2-stray",
+      "speaker": "david",
+      "text": "Hey, little one! Come back! Don't wander off."
+    },
+    {
+      "id": "c1-2-pack",
+      "speaker": "narrator",
+      "text": "A howl! A whole pack is coming together. Stand firm!"
+    },
+    {
+      "id": "c1-2-all-safe",
+      "speaker": "david",
+      "text": "Not one lost! Thank you, LORD."
+    },
+    {
+      "id": "c1-3-pounce-tip",
+      "speaker": "ui",
+      "text": "The lion crouches! Step out of the red ring!"
+    },
+    {
+      "id": "c1-3-lamb-free",
+      "speaker": "david",
+      "text": "Run, little lamb! Back to the flock!"
+    },
+    {
+      "id": "c1-4-bear-angry",
+      "speaker": "narrator",
+      "text": "The bear is angry now. It charges faster. Watch closely!"
+    },
+    {
+      "id": "c1-5-narr-samuel-comes",
+      "speaker": "narrator",
+      "text": "God sent Samuel to Bethlehem to anoint a new king.",
+      "reference": "1 Sam 16:1"
+    },
+    {
+      "id": "c1-5-tut-choose",
+      "speaker": "ui",
+      "text": "Walk Samuel along the row. Press OK to ask about each son."
+    },
+    {
+      "id": "c1-5-eliab-tall",
+      "speaker": "samuel",
+      "text": "So tall and strong! Surely he is the one?"
+    },
+    {
+      "id": "c1-5-not-chosen",
+      "speaker": "samuel",
+      "text": "The LORD has not chosen this one."
+    },
+    {
+      "id": "c1-5-not-him",
+      "speaker": "samuel",
+      "text": "No. Not him either."
+    },
+    {
+      "id": "c1-6-tut-shadow",
+      "speaker": "ui",
+      "text": "Play the bright notes. Let the dark notes pass by!"
+    },
+    {
+      "id": "c1-6-streak",
+      "speaker": "narrator",
+      "text": "Saul lifts his head. The music is helping!"
+    },
+    {
+      "id": "c1-6-again",
+      "speaker": "ui",
+      "text": "Saul is still troubled. Play the song again."
     }
   ]
 }

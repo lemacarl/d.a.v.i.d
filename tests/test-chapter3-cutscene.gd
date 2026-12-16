@@ -45,7 +45,7 @@ func _watch_then_ok(t: TestRunner) -> void:
 	var rec: Dictionary = pair[1]
 	s.begin()
 	var guard: float = 0.0
-	while guard < 30.0 and s.waiting != StageCutscene.Wait.WATCH:
+	while guard < 120.0 and s.waiting != StageCutscene.Wait.WATCH:
 		s.tick(U.STEP)
 		if s.waiting == StageCutscene.Wait.LINE:
 			s.on_action_tap()
@@ -75,7 +75,8 @@ func _watch_then_ok(t: TestRunner) -> void:
 		s.on_action_tap()
 		guard2 += U.STEP
 	t.eq(int(rec["won"]), 1, "3.3 ends")
-	t.eq(rec["ids"], [&"c3-3-jonathan-1", &"c3-3-jonathan-2", &"c3-3-jonathan-3"], "Jonathan's three lines in order")
+	# Nobody moved behind the stone, so the boy nearly saw David (the reminder plays once).
+	t.eq(rec["ids"], [&"c3-3-jonathan-1", &"c3-3-tut-hide", &"c3-3-seen", &"c3-3-jonathan-2", &"c3-3-jonathan-3"], "Jonathan's lines in order")
 
 
 func _cannot_fail(t: TestRunner) -> void:

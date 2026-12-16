@@ -37,6 +37,11 @@ var _stone_max_travel: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## True for stages where a throw with no target should still fly (the tutorial).
 var _blank_throws: bool = false
+## Sling reach (params `slingRangePx`, 0 = the whole field): only a target this close can be aimed at,
+## so David has to walk toward trouble. A faint ring around David shows the reach; it pulses when OK
+## finds nothing in reach.
+var sling_range: float = 0.0
+var reach_ring: ActorReachRing = null
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -60,6 +65,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_stone_hit_radius = BalanceData.feel("stoneHitRadius")
 	_stone_max_travel = BalanceData.feel("stoneMaxTravel")
 	_rng.seed = run.rng_seed if run != null else 1
+	sling_range = maxf(0.0, def.param_float("slingRangePx", 0.0))
+	reach_ring = null
 	world = Node2D.new()
 	world.name = "World"
 	add_child(world)
@@ -67,6 +74,11 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	david = DAVID_SCENE.instantiate() as ActorDavid
 	david.position = FIELD.get_center() + Vector2(0, FIELD.size.y * 0.25)
 	world.add_child(david)
+	# No ring in Lamb mode: there is nothing to throw at.
+	if sling_range > 0.0 and enemies_enabled():
+		reach_ring = ActorReachRing.new()
+		reach_ring.radius = sling_range
+		world.add_child(reach_ring)
 	for i in STONE_POOL:
 		var s: ActorStone = STONE_SCENE.instantiate() as ActorStone
 		s.visible = false
@@ -91,6 +103,8 @@ func tick(delta: float) -> void:
 	if _hit_cd <= 0.0:
 		david.set_flash(false)
 	_move_david(delta)
+	if reach_ring != null:
+		reach_ring.position = david.position
 	_update_companions(delta)
 	_update_stones(delta)
 	_step(delta)
@@ -105,6 +119,11 @@ func _step(_delta: float) -> void:
 ## moves; when it returns false the stage stops processing.
 func _idle(_delta: float) -> bool:
 	return false
+
+
+## True when `p` is close enough for the sling (always true without a reach).
+func in_sling_reach(p: Vector2) -> bool:
+	return sling_range <= 0.0 or david.position.distance_to(p) <= sling_range
 
 
 ## Override: the node a thrown stone should chase, or null.
@@ -134,6 +153,8 @@ func on_action_tap() -> void:
 		return
 	var target: Node2D = _pick_target()
 	if target == null and not _blank_throws:
+		if reach_ring != null:
+			reach_ring.pulse()
 		return
 	var stone: ActorStone = _free_stone()
 	if stone == null:

@@ -5,7 +5,7 @@ extends RefCounted
 const H := preload("res://tests/ch4-host-util.gd")
 const U := preload("res://tests/ch3-camp-util.gd")
 
-const ORDER: Array[String] = ["4-1-sad-news", "4-2-hebron", "4-3-jerusalem", "4-4-rephaim", "4-5-ark", "4-6-promise", "4-7-lo-debar", "4-8-ending"]
+const ORDER: Array[String] = ["4-1-sad-news", "4-2-hebron", "4-3-jerusalem", "4-4-rephaim", "4-4-well", "4-5-ark", "4-6-promise", "4-7-lo-debar", "4-8-ending"]
 
 
 func run(t: TestRunner) -> void:
@@ -123,7 +123,7 @@ func _last_playable_stage(t: TestRunner) -> void:
 		by_id[String(d.id)] = d
 	for id in ["4-1-sad-news", "4-2-hebron", "4-6-promise", "4-7-lo-debar", "4-8-ending"]:
 		t.falsy((by_id[id] as StageDef).blessing_after, "%s offers no Blessing" % id)
-	for id in ["4-3-jerusalem", "4-4-rephaim", "4-5-ark"]:
+	for id in ["4-3-jerusalem", "4-4-rephaim", "4-4-well", "4-5-ark"]:
 		t.truthy((by_id[id] as StageDef).blessing_after, "%s offers a Blessing" % id)
 	t.eq((by_id["4-8-ending"] as StageDef).next_id, &"", "4.8 ends the chapter")
 	for mode in H.MODES:

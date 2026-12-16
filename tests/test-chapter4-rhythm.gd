@@ -281,7 +281,7 @@ func _ok_stages_unchanged(t: TestRunner) -> void:
 		while el < 100.0 and not s.is_finished():
 			s.tick(U.STEP)
 			el += U.STEP
-			if s.note_in_window():
+			if s.note_in_window() and not s.shadow_in_window() and not s.is_finished():
 				if mode == RunModel.Mode.LAMB:
 					s.on_action_tap()
 				else:
@@ -290,7 +290,7 @@ func _ok_stages_unchanged(t: TestRunner) -> void:
 				hit_total += 1
 			s.press_arrow(&"up")
 		t.eq(int(rec["won"]), 1, "%s: 1.6 still wins" % RunModel.mode_key(mode))
-		t.truthy(s.hits > 10 and s.hits == hit_total, "%s: OK hits land on press (%d)" % [RunModel.mode_key(mode), s.hits])
+		t.truthy(s.hits > 10 and s.hits == hit_total, "%s: OK hits land on press (%d of %d, sour %d)" % [RunModel.mode_key(mode), s.hits, hit_total, s.sour_notes])
 		t.eq(s.dancers + s.musicians, 0, "%s: OK stages never add dancers" % RunModel.mode_key(mode))
 	var sp: StageRhythm = StageRhythm.new()
 	_made.append(sp)

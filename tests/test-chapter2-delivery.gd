@@ -177,6 +177,6 @@ func _events(t: TestRunner) -> void:
 			t.truthy(s.progress >= 0.5 and s.progress < 0.6, "the halfway line plays at about halfway (progress %s)" % s.progress)
 	t.eq(half_seen, 1, "halfway line requested once")
 	t.eq((rec["ids"] as Array).count(&"c2-2-halfway"), 1, "halfway line never repeats")
-	t.eq((rec["ids"] as Array).count(&"c2-2-arrival"), 1, "arrival line requested once")
-	t.eq((rec["ids"] as Array).back(), &"c2-2-arrival", "arrival is the last line")
+	t.eq((rec["ids"] as Array).count(&"c2-2-keeper"), 1, "keeper line requested once")
+	t.eq((rec["ids"] as Array).back(), &"c2-2-keeper", "the keeper line is the last line")
 	s.free()

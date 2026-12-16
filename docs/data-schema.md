@@ -19,7 +19,7 @@ File `data/dialogue/chN.json`: `{ "schemaVersion": 1, "lines": [ ...line ] }`.
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `id` | string | yes | unique, hyphenated |
-| `speaker` | enum | yes | `narrator`, `david`, `jesse`, `samuel`, `eliab`, `saul`, `goliath`, `jonathan`, `ahimelech`, `abishai`, `abigail`, `nathan`, `mephibosheth`, `servant`, `women`, `soldiers`, `elders`, `guards`, `david-men`, `new-follower`, `lord` (reserved, not used in Chapter 1), `caption` (a verse caption: on a dialogue line's `caption` field it is shown with that line's turn; as a speaker it marks verse text such as the gold-light line `c1-5-lord-heart`, no voice), `ui` (on-screen text) |
+| `speaker` | enum | yes | `narrator`, `david`, `jesse`, `samuel`, `eliab`, `saul`, `goliath`, `jonathan`, `ahimelech`, `abishai`, `abigail`, `nathan`, `mephibosheth`, `servant`, `women`, `soldiers`, `elders`, `guards`, `david-men`, `new-follower`, `villager`, `soldier`, `abinadab`, `shammah`, `michal`, `mighty-man`, `lord` (reserved, not used in Chapter 1), `caption` (a verse caption: on a dialogue line's `caption` field it is shown with that line's turn; as a speaker it marks verse text such as the gold-light line `c1-5-lord-heart`, no voice), `ui` (on-screen text) |
 | `text` | string | yes | verbatim script text |
 | `caption` | string | no | verse quote shown with a spoken line (script "Caption: ..." that directly follows a line) |
 | `reference` | string | no | scripture reference shown beside the line, as written in the script |
@@ -129,6 +129,21 @@ File `data/stages/chN.json`: `{ "schemaVersion": 1, "stages": [ ...stage ] }`.
 | `patience` | `rustleDelaySecRange`, `rustleWindowSec`, `earlyLine` |
 | `search` | `villagers`, `hints`, `goal` |
 | `delivery` | `timeLimitSec` (Normal only), `loavesStart`, `loavesFloor`, `lossPerDrop`, `halfwayAt`, `walkSpeed`, `hazards[{kind,speed,count}]` (kinds `cart`, `goat`, `rolling-rock`); `win.minLoaves` |
+
+Added in the scene polish pass (Dec 2026):
+
+| Type | Params |
+|---|---|
+| all play stages | `slingRangePx`: the dashed reach ring around David; OK with no target in it pulses the ring |
+| `protect-flock` | `predators[].hits` (hits to chase a wolf off; `staggerSec` between hits, a hit wolf drops its sheep), `strays{everySec,speed}` (a sheep wanders off the field unless herded back), `packs[{atSec,kind,count,speed,hits}]` + `packWarnSec`; events `stray`, `pack`, `all-safe` |
+| `boss` | lion `pounce{everySec,everySecAfterDrop,windupSec,leapSec,recoverSec}` (red ring telegraph, a stone in the crouch cancels it; event `pounce`); bear `enrage{afterHits,windupMult,restMult}` (event `enrage`) |
+| `cutscene` | interactive beats `choose-brother{lines,eliabLine,idleSec,endHoldSec}` (1.5) and `hide-from-boy{spots,runnerSpeed,seenSec,sightPx,seenLine,maxRetries,then}` (3.3) |
+| `rhythm` | `pattern` (gap multipliers), `shadowEvery`, `shadowDim` (dark notes to let pass), `minBrightness` (lose `too-dark` at the end), `streakGoal` (event `streak`) |
+| `search` | clue mode: `clueLines`, `houses[{spot,door}]`, `targetHouse`, `wrongLines`, `guideAfterWrong`, `landmarks`, `villagerSpots`; camp mode: `soldiers`, `findPeople{targets,targetRobes}`, `marchers{rows,count,speed,gapPx,pushPx}`, `timeLimitSec` (lose `timeout`) |
+| `stealth` | brook `current{pxPerSec}`; layout `streets` (`guards[{y,left,right,speed,sightPx,from}]`, `shadows[{rect}]`, `gate`, `start`); camp extras `pathFractions`, `saul`, `itemsAt`, `returnToStart`, `well`, `costume` |
+| `patience` | `gusts{everySecRange,sec}` (wind that looks like the rustle), `falseStartLimit` (lose `too-early`) |
+
+New speakers: `villager`, `soldier`, `abinadab`, `shammah`, `michal`, `mighty-man`.
 
 ### 3.3 Global defaults and modes (`data/balance.json`)
 

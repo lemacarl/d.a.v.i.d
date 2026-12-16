@@ -118,6 +118,7 @@ func _stages_show_every_line(t: TestRunner) -> void:
 	s.free()
 	# Harp: opening pair and the closing lines (Saul line, narrator, end card).
 	var h: StageDef = _def("1-6-harp", RunModel.Mode.NORMAL)
+	h.params["minBrightness"] = 0.0  # nobody plays here: only the lines are under test
 	var hs: StageRhythm = StageRhythm.new()
 	var hm: RunModel = RunModel.new()
 	hs.setup(h, hm, ModifierStack.new(RunModel.Mode.NORMAL))

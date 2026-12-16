@@ -9,6 +9,20 @@ extends StagePlayBase
 ## cue (long table in the palace) swaps the village for the long-table scene.
 ## Params: walkSpeed, villagers (default 4), hints (optional list of villager numbers: the chain order),
 ## goal. Events: `enter`, `win`.
+##
+## Clue mode (`clueLines` given, one data line id per villager): no chain and no free pointing. Talking to a
+## villager (in any order) says that villager's clue. The goal is worked out from the clues:
+##  - Houses (`houses` [{spot [fx, fy], door "blue"|"red"|"green"|"yellow"}], `targetHouse`): OK at a door
+##    knocks. The right door wins; a wrong one says the next of `wrongLines` and its door goes dark. After
+##    `guideAfterWrong` wrong knocks (-1 never, 0 from the start) the soft guide arrow points at the right
+##    door. `landmarks` [{kind "well"|"tree"|"tent", spot}] give the clues something to point at.
+##  - People (`findPeople` {targets [villager numbers]}): the villagers are soldiers in a busy camp
+##    (`soldiers` true) and the targets wear their own robes (`targetRobes`, ActorVillager robe numbers).
+##    Talking to every target wins. `marchers` {rows [fy...], count, speed, gapPx, pushPx} are ranks of
+##    soldiers marching across the field; walking into one pushes David back (never a hit).
+##  - `timeLimitSec`: a HUD clock; at zero the stage fails with `timeout` where the mode allows it
+##    (Shepherd and Lamb ignore the clock).
+## Never a hit, never a fail except the timeout.
 
 const VILLAGER_MAX: int = 6
 const TALK_REACH: float = 150.0
@@ -36,6 +50,31 @@ var _pointer: Polygon2D = null
 var _point_left: float = 0.0
 var _point_owner: int = -1
 
+## Clue mode.
+var clue_mode: bool = false
+var houses: Array[ActorVillagerHouse] = []
+var target_house: int = 0
+var wrong_knocks: int = 0
+var guide_after_wrong: int = -1
+var targets: Array[int] = []
+var found: Array[int] = []
+var marchers: Array[ActorVillager] = []
+var time_left: float = -1.0
+## The clock waits until the host has shown the entry lines (the player first reads who to find).
+var _clock_gated: bool = false
+var _gate_held: float = 0.0
+const CLOCK_HOLD_MAX_SEC: float = 10.0
+var _clue_ids: Array = []
+var _wrong_ids: Array = []
+var _wrong_next: int = 0
+var _march_speed: float = 0.0
+var _march_push: float = 0.0
+var _march_dir: Array[float] = []
+var _shown_sec: int = -1
+var _timed_out: bool = false
+const DOOR_COLORS: Dictionary = {"blue": Color(0.2, 0.35, 0.75), "red": Color(0.7, 0.18, 0.15), "green": Color(0.2, 0.5, 0.25), "yellow": Color(0.85, 0.7, 0.2)}
+const MARCH_RADIUS: float = 70.0
+
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
 	super(stage_def, run_model, stack)
@@ -46,21 +85,66 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_point_owner = -1
 	villagers.clear()
 	chain.clear()
+	houses.clear()
+	found.clear()
+	targets.clear()
+	marchers.clear()
+	_march_dir.clear()
+	wrong_knocks = 0
+	_wrong_next = 0
+	_shown_sec = -1
+	_timed_out = false
 	var n: int = clampi(def.param_int("villagers", 4), 1, VILLAGER_MAX)
+	_clue_ids = def.param_array("clueLines")
+	clue_mode = not _clue_ids.is_empty()
+	_wrong_ids = def.param_array("wrongLines")
+	guide_after_wrong = def.param_int("guideAfterWrong", -1)
+	time_left = def.param_float("timeLimitSec", -1.0) if timer_enabled() else -1.0
 	_make_chain(n)
 	backdrop.color = Color(0.55, 0.72, 0.85)
 	_village = Node2D.new()
 	world.add_child(_village)
 	StageUtil.make_rect(_village, Rect2(0, 330, StageUtil.SCREEN.x, 750), Color(0.62, 0.55, 0.38), &"ground")
-	house = ActorVillagerHouse.new()
-	house.position = field_point(HOUSE_SPOT)
-	_village.add_child(house)
+	_build_landmarks()
+	var hs: Array = def.param_array("houses") if clue_mode else []
+	if hs.is_empty():
+		house = ActorVillagerHouse.new()
+		house.position = field_point(HOUSE_SPOT)
+		_village.add_child(house)
+		if not clue_mode or def.param_dict("findPeople").is_empty():
+			houses.append(house)
+		else:
+			house.visible = false
+		target_house = 0
+	else:
+		target_house = clampi(def.param_int("targetHouse", 0), 0, hs.size() - 1)
+		for h in hs:
+			var hd: Dictionary = BalanceData.as_dict(h)
+			var hv: ActorVillagerHouse = ActorVillagerHouse.new()
+			hv.position = field_point(_frac(hd.get("spot", [0.9, 0.62])))
+			hv.door = DOOR_COLORS.get(str(hd.get("door", "")), ActorVillagerHouse.DOOR) as Color
+			_village.add_child(hv)
+			houses.append(hv)
+		house = houses[target_house]
+	var spots: Array = def.param_array("villagerSpots")
+	var soldiers: bool = def.param_bool("soldiers", false)
+	for t in def.param_array("findPeople.targets"):
+		if int(t) >= 0 and int(t) < n and not targets.has(int(t)):
+			targets.append(int(t))
+	var robes: Array = def.param_array("targetRobes")
 	for i in n:
 		var v: ActorVillager = ActorVillager.new()
 		v.robe_index = i
-		v.position = field_point(SPOTS[i])
+		v.soldier = soldiers
+		if soldiers:
+			v.robe_index = ActorVillager.SOLDIER_ROBE
+			var ti: int = targets.find(i)
+			if ti >= 0 and ti < robes.size():
+				v.robe_index = int(robes[ti])
+		v.position = field_point(_frac(spots[i])) if i < spots.size() else field_point(SPOTS[i])
 		_village.add_child(v)
 		villagers.append(v)
+	_build_marchers()
 	_guide = _make_arrow(Color(1.0, 0.88, 0.45, 0.85))
 	_pointer = _make_arrow(Color(1.0, 0.95, 0.6, 0.95))
 	_pointer.scale = Vector2(1.6, 1.6)
@@ -73,6 +157,66 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 func _on_begin() -> void:
 	spawn_companion_if_blessed()
 	_apply_visuals(play_event(&"enter"))
+	_clock_gated = wait_for_lines
+	_gate_held = 0.0
+	if time_left >= 0.0:
+		_shown_sec = int(ceilf(time_left))
+		report_counter(&"time", _shown_sec)
+
+
+func on_lines_drained() -> void:
+	_clock_gated = false
+
+
+static func _frac(v: Variant) -> Vector2:
+	if v is Array and (v as Array).size() >= 2:
+		return Vector2(float((v as Array)[0]), float((v as Array)[1]))
+	return Vector2(0.5, 0.5)
+
+
+## Wells, trees and tents the clues talk about (scenery: David walks past them).
+func _build_landmarks() -> void:
+	for l in def.param_array("landmarks"):
+		var ld: Dictionary = BalanceData.as_dict(l)
+		var at: Vector2 = field_point(_frac(ld.get("spot", [0.5, 0.5])))
+		match str(ld.get("kind", "")):
+			"well":
+				StageUtil.make_rect(_village, Rect2(at - Vector2(70, 40), Vector2(140, 80)), Color(0.3, 0.5, 0.8), &"water-pool")
+			"tree":
+				var tr: ActorTree = ActorTree.new()
+				tr.tree_height = 280.0
+				tr.position = at
+				_village.add_child(tr)
+			"tent":
+				var tn: Polygon2D = Polygon2D.new()
+				tn.polygon = PackedVector2Array([Vector2(-110, 0), Vector2(0, -150), Vector2(110, 0)])
+				tn.color = Color(0.75, 0.68, 0.52)
+				tn.position = at
+				tn.set_meta(&"role", &"tent")
+				_village.add_child(tn)
+
+
+## Ranks of soldiers marching across the camp (they push David aside; never a hit).
+func _build_marchers() -> void:
+	var cfg: Dictionary = def.param_dict("marchers")
+	var rows: Array = cfg.get("rows", []) as Array
+	if rows.is_empty():
+		return
+	var count: int = clampi(int(cfg.get("count", 3)), 1, 8)
+	var gap: float = float(cfg.get("gapPx", 240.0))
+	_march_speed = float(cfg.get("speed", 150.0))
+	_march_push = float(cfg.get("pushPx", 140.0))
+	for r in rows.size():
+		var y: float = field_point(Vector2(0.5, float(rows[r]))).y
+		var dir: float = 1.0 if r % 2 == 0 else -1.0
+		for i in count:
+			var m: ActorVillager = ActorVillager.new()
+			m.soldier = true
+			m.robe_index = ActorVillager.SOLDIER_ROBE
+			m.position = Vector2(FIELD.position.x + float(i) * gap + float(r) * gap * 0.5, y)
+			_village.add_child(m)
+			marchers.append(m)
+			_march_dir.append(dir)
 
 
 static func field_point(frac: Vector2) -> Vector2:
@@ -130,6 +274,9 @@ func target_position() -> Vector2:
 func on_action_tap() -> void:
 	if _finished:
 		return
+	if clue_mode:
+		_clue_tap()
+		return
 	var best: int = -1
 	var best_d: float = TALK_REACH
 	for i in villagers.size():
@@ -157,6 +304,9 @@ func _point_from(i: int) -> void:
 
 
 func _step(delta: float) -> void:
+	if clue_mode:
+		_clue_step(delta)
+		return
 	_update_arrows(delta)
 	if talked_count >= chain.size() and house.position.distance_to(david.position) <= HOUSE_REACH:
 		_finish()
@@ -183,6 +333,8 @@ func _update_arrows(delta: float) -> void:
 
 
 func _finish() -> void:
+	if time_left >= 0.0:
+		report_counter(&"time", -1)
 	var rest: Array = play_event(&"win")
 	for b in rest:
 		if b is Dictionary and str((b as Dictionary).get("type", "")) == "visual":
@@ -201,3 +353,139 @@ func _show_table() -> void:
 	for c in _companions:
 		c.visible = false
 	_table.visible = true
+
+
+# ---- Clue mode ------------------------------------------------------------------------------------------
+
+## OK: talk to the nearest villager in reach, else knock on the nearest door in reach.
+func _clue_tap() -> void:
+	var best: int = -1
+	var best_d: float = TALK_REACH
+	for i in villagers.size():
+		var d: float = villagers[i].position.distance_to(david.position)
+		if d <= best_d:
+			best_d = d
+			best = i
+	if best >= 0:
+		_talk(best)
+		return
+	var hb: int = -1
+	var hd: float = HOUSE_REACH
+	for i in houses.size():
+		var d: float = houses[i].position.distance_to(david.position)
+		if d <= hd:
+			hd = d
+			hb = i
+	if hb >= 0:
+		knock(hb)
+
+
+## Talks to villager `i`: the clue (or the brother's greeting) and a speech bubble.
+func _talk(i: int) -> void:
+	# Talking means the prompt has been read: the clock starts.
+	_clock_gated = false
+	request_sfx(&"pickup")
+	villagers[i].talked = true
+	if _point_owner >= 0:
+		villagers[_point_owner].bubble = false
+	_point_owner = i
+	villagers[i].bubble = true
+	_point_left = POINT_SEC
+	if i < _clue_ids.size():
+		var l: Dictionary = LineBook.line(StringName(str(_clue_ids[i])))
+		if not l.is_empty():
+			emit_story_line(l)
+	if targets.has(i) and not found.has(i):
+		found.append(i)
+		talked_count = found.size()
+		if found.size() >= targets.size():
+			_finish()
+
+
+## Knocks on house `i`. The right door wins; a wrong one goes dark and says so.
+func knock(i: int) -> void:
+	if _finished or i < 0 or i >= houses.size() or not targets.is_empty():
+		return
+	request_sfx(&"bump")
+	if i == target_house:
+		house.open = true
+		_finish()
+		return
+	if houses[i].knocked:
+		return
+	houses[i].knocked = true
+	wrong_knocks += 1
+	if not _wrong_ids.is_empty():
+		var l: Dictionary = LineBook.line(StringName(str(_wrong_ids[_wrong_next % _wrong_ids.size()])))
+		_wrong_next += 1
+		if not l.is_empty():
+			emit_story_line(l)
+
+
+## True when the soft guide arrow may point the way (after enough wrong knocks, or always in Lamb).
+func guide_shown() -> bool:
+	if run != null and run.mode == RunModel.Mode.LAMB:
+		return true
+	return guide_after_wrong >= 0 and wrong_knocks >= guide_after_wrong
+
+
+## Where the guide points: the right door, or the nearest target nobody has found yet.
+func clue_goal() -> Vector2:
+	if targets.is_empty():
+		return house.position
+	var best: Vector2 = david.position
+	var best_d: float = INF
+	for t in targets:
+		if found.has(t):
+			continue
+		var d: float = villagers[t].position.distance_to(david.position)
+		if d < best_d:
+			best_d = d
+			best = villagers[t].position
+	return best
+
+
+func _clue_step(delta: float) -> void:
+	if _point_left > 0.0:
+		_point_left -= delta
+		if _point_left <= 0.0 and _point_owner >= 0:
+			villagers[_point_owner].bubble = false
+			_point_owner = -1
+	_pointer.visible = false
+	var to: Vector2 = clue_goal()
+	var dir: Vector2 = (to - david.position).normalized()
+	_guide.visible = guide_shown() and dir != Vector2.ZERO
+	_guide.position = david.position + dir * GUIDE_RADIUS + Vector2(0.0, -40.0)
+	_guide.rotation = dir.angle()
+	_guide.modulate.a = 0.55 + 0.35 * sin(elapsed * 5.0)
+	_march(delta)
+	if _clock_gated:
+		_gate_held += delta
+		if _gate_held >= CLOCK_HOLD_MAX_SEC:
+			_clock_gated = false
+	if time_left >= 0.0 and not _clock_gated:
+		time_left = maxf(0.0, time_left - delta)
+		var sec: int = int(ceilf(time_left))
+		if sec != _shown_sec:
+			_shown_sec = sec
+			report_counter(&"time", sec)
+		if time_left <= 0.0 and not _timed_out:
+			_timed_out = true
+			fail(&"timeout")
+
+
+func _march(delta: float) -> void:
+	var left: float = FIELD.position.x - 60.0
+	var right: float = FIELD.end.x + 60.0
+	for i in marchers.size():
+		var m: ActorVillager = marchers[i]
+		m.position.x += _march_dir[i] * _march_speed * delta
+		if m.position.x > right:
+			m.position.x = left
+		elif m.position.x < left:
+			m.position.x = right
+		m.scale.x = _march_dir[i]
+		if m.position.distance_to(david.position) < MARCH_RADIUS:
+			var side: float = 1.0 if david.position.y >= m.position.y else -1.0
+			david.position = (david.position + Vector2(0.0, side * _march_push)).clamp(FIELD.position, FIELD.end)
+			request_sfx(&"bump")

@@ -114,7 +114,7 @@ func _completion(t: TestRunner) -> void:
 			if rs.get("awaiting_blessing"):
 				rs.call("skip_blessing")
 			guard += 1
-		t.eq(seen, ["2-1-errand", "2-2-road", "2-3-challenge", "2-4-saul", "2-5-brook", "2-6-goliath", "2-7-victory"], "%s: Chapter 2 stage order" % RunModel.mode_key(mode))
+		t.eq(seen, ["2-1-errand", "2-2-road", "2-2-camp", "2-3-challenge", "2-4-saul", "2-5-brook", "2-6-goliath", "2-7-victory"], "%s: Chapter 2 stage order" % RunModel.mode_key(mode))
 		t.eq(done, [2], "%s: finishing 2.7 completes Chapter 2" % RunModel.mode_key(mode))
 		rs.free()
 

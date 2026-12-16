@@ -91,6 +91,158 @@
         }
       },
       "blessingAfter": true,
+      "next": "3-2-window"
+    },
+    {
+      "id": "3-2-window",
+      "scriptRef": "3.2b",
+      "chapter": 3,
+      "type": "stealth",
+      "title": "Out through the window",
+      "params": {
+        "layout": "streets",
+        "walkSpeed": 280,
+        "onSeen": "reset-position",
+        "noticeSec": 1.0,
+        "start": [
+          0.04,
+          0.92
+        ],
+        "gate": [
+          0.91,
+          0.38,
+          0.09,
+          0.24
+        ],
+        "guards": [
+          {
+            "y": 0.18,
+            "left": 0.05,
+            "right": 0.95,
+            "speed": 120,
+            "sightPx": 200,
+            "from": 0.2
+          },
+          {
+            "y": 0.44,
+            "left": 0.12,
+            "right": 0.86,
+            "speed": 150,
+            "sightPx": 190,
+            "from": 0.7
+          },
+          {
+            "y": 0.7,
+            "left": 0.05,
+            "right": 0.82,
+            "speed": 125,
+            "sightPx": 200,
+            "from": 0.4
+          },
+          {
+            "y": 0.58,
+            "left": 0.62,
+            "right": 0.9,
+            "speed": 90,
+            "sightPx": 170,
+            "from": 0.1
+          }
+        ],
+        "shadows": [
+          {
+            "rect": [
+              0.0,
+              0.82,
+              0.1,
+              0.18
+            ]
+          },
+          {
+            "rect": [
+              0.18,
+              0.8,
+              0.12,
+              0.12
+            ]
+          },
+          {
+            "rect": [
+              0.36,
+              0.54,
+              0.11,
+              0.12
+            ]
+          },
+          {
+            "rect": [
+              0.55,
+              0.8,
+              0.11,
+              0.12
+            ]
+          },
+          {
+            "rect": [
+              0.6,
+              0.26,
+              0.12,
+              0.1
+            ]
+          },
+          {
+            "rect": [
+              0.79,
+              0.66,
+              0.09,
+              0.12
+            ]
+          }
+        ]
+      },
+      "events": {
+        "enter": [
+          {
+            "type": "narration",
+            "line": "c3-2w-narr-watch"
+          },
+          {
+            "type": "dialogue",
+            "line": "c3-2w-michal"
+          },
+          {
+            "type": "narration",
+            "line": "c3-2w-narr-window"
+          },
+          {
+            "type": "dialogue",
+            "line": "c3-2w-tut"
+          }
+        ],
+        "win": [
+          {
+            "type": "dialogue",
+            "line": "c3-2w-david"
+          }
+        ]
+      },
+      "win": {
+        "kind": "reach-exit",
+        "exit": "town-gate"
+      },
+      "lose": [],
+      "modes": {
+        "shepherd": {
+          "params": {
+            "noticeSec": 2.5
+          }
+        },
+        "lamb": {
+          "params": {
+            "guards": []
+          }
+        }
+      },
+      "blessingAfter": false,
       "next": "3-3-arrows"
     },
     {

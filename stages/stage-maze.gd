@@ -87,7 +87,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	rock_hits = 0
 	progress = 0
 	_hold_clock = 0.0
-	_lines_ready = not wait_for_lines
+	_lines_ready = true
 	solution.clear()
 	rock_cells.clear()
 	guards.clear()
@@ -115,6 +115,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 
 func _on_begin() -> void:
 	spawn_companion_if_blessed()
+	# The host sets wait_for_lines after setup, just before begin.
+	_lines_ready = not wait_for_lines
 	_apply_visuals(play_event(&"enter"))
 
 

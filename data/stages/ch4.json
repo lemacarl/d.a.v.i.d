@@ -113,7 +113,15 @@
         "rustleWindowSec": 1.5,
         "earlyLine": "c4-4-not-yet",
         "earlyCooldownSec": 1.5,
-        "windSfx": "wind"
+        "windSfx": "wind",
+        "gusts": {
+          "everySecRange": [
+            3,
+            5
+          ],
+          "sec": 1.3
+        },
+        "falseStartLimit": 3
       },
       "events": {
         "enter": [
@@ -125,6 +133,16 @@
             "type": "gold-light",
             "line": "c4-4-lord",
             "seconds": 4
+          },
+          {
+            "type": "dialogue",
+            "line": "c4-4-tut"
+          }
+        ],
+        "gust": [
+          {
+            "type": "narration",
+            "line": "c4-4-gust"
           }
         ]
       },
@@ -133,7 +151,11 @@
         "target": "rustle",
         "windowParam": "rustleWindowSec"
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "too-early"
+        }
+      ],
       "modes": {
         "shepherd": {
           "params": {
@@ -143,6 +165,130 @@
         "lamb": {
           "params": {
             "rustleWindowSec": 3.0
+          }
+        }
+      },
+      "blessingAfter": true,
+      "next": "4-4-well",
+      "onLose": {
+        "target": "restart-stage",
+        "message": "line:c4-4-again"
+      }
+    },
+    {
+      "id": "4-4-well",
+      "scriptRef": "4.4b",
+      "chapter": 4,
+      "type": "stealth",
+      "title": "Water from Bethlehem",
+      "params": {
+        "walkSpeed": 280,
+        "onSeen": "return-to-path-start",
+        "noticeSec": 2,
+        "costume": "mighty",
+        "pathFractions": [
+          [
+            0.06,
+            0.88
+          ],
+          [
+            0.32,
+            0.88
+          ],
+          [
+            0.32,
+            0.52
+          ],
+          [
+            0.6,
+            0.52
+          ],
+          [
+            0.6,
+            0.2
+          ],
+          [
+            0.86,
+            0.2
+          ]
+        ],
+        "darkPath": {
+          "widthPx": 150
+        },
+        "saul": false,
+        "well": true,
+        "pickups": {
+          "items": [
+            "water-jug"
+          ]
+        },
+        "itemsAt": [
+          0.97
+        ],
+        "returnToStart": true,
+        "sleepers": {
+          "count": 8,
+          "wakes": true
+        },
+        "obstacles": [
+          {
+            "kind": "thorns",
+            "count": 2
+          }
+        ]
+      },
+      "events": {
+        "enter": [
+          {
+            "type": "narration",
+            "line": "c4-4w-narr"
+          },
+          {
+            "type": "dialogue",
+            "line": "c4-4w-david-thirst"
+          },
+          {
+            "type": "dialogue",
+            "line": "c4-4w-tut"
+          }
+        ],
+        "pickups-complete": [
+          {
+            "type": "dialogue",
+            "line": "c4-4w-got-it"
+          }
+        ],
+        "spare": [],
+        "win": [
+          {
+            "type": "narration",
+            "line": "c4-4w-narr-pour"
+          },
+          {
+            "type": "dialogue",
+            "line": "c4-4w-david-pour"
+          }
+        ]
+      },
+      "win": {
+        "kind": "reach-goal",
+        "goal": "cave",
+        "requireItems": [
+          "water-jug"
+        ]
+      },
+      "lose": [],
+      "modes": {
+        "shepherd": {
+          "params": {
+            "noticeSec": 4
+          }
+        },
+        "lamb": {
+          "params": {
+            "sleepers": {
+              "wakes": false
+            }
           }
         }
       },
@@ -212,13 +358,93 @@
           "villager-4"
         ],
         "goal": "mephibosheth-house",
-        "enemies": 0
+        "enemies": 0,
+        "clueLines": [
+          "c4-7-clue-blue",
+          "c4-7-clue-well",
+          "c4-7-clue-feet",
+          "c4-7-clue-two"
+        ],
+        "villagerSpots": [
+          [
+            0.22,
+            0.66
+          ],
+          [
+            0.36,
+            0.3
+          ],
+          [
+            0.5,
+            0.78
+          ],
+          [
+            0.68,
+            0.68
+          ]
+        ],
+        "houses": [
+          {
+            "spot": [
+              0.92,
+              0.42
+            ],
+            "door": "blue"
+          },
+          {
+            "spot": [
+              0.9,
+              0.92
+            ],
+            "door": "blue"
+          },
+          {
+            "spot": [
+              0.62,
+              0.42
+            ],
+            "door": "red"
+          },
+          {
+            "spot": [
+              0.34,
+              0.95
+            ],
+            "door": "green"
+          }
+        ],
+        "targetHouse": 1,
+        "landmarks": [
+          {
+            "kind": "tree",
+            "spot": [
+              0.79,
+              0.36
+            ]
+          },
+          {
+            "kind": "well",
+            "spot": [
+              0.74,
+              0.93
+            ]
+          }
+        ],
+        "wrongLines": [
+          "c4-7-wrong-1",
+          "c4-7-wrong-2"
+        ],
+        "guideAfterWrong": 2
       },
       "events": {
         "enter": [
           {
             "type": "dialogue",
             "line": "c4-7-david-ask"
+          },
+          {
+            "type": "dialogue",
+            "line": "c4-7-tut"
           }
         ],
         "win": [
@@ -243,7 +469,14 @@
       },
       "lose": [],
       "blessingAfter": false,
-      "next": "4-8-ending"
+      "next": "4-8-ending",
+      "modes": {
+        "lamb": {
+          "params": {
+            "guideAfterWrong": 0
+          }
+        }
+      }
     },
     {
       "id": "4-8-ending",

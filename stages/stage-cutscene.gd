@@ -18,7 +18,7 @@ extends StagePlayBase
 ## night, resting sheep, a star) and stays behind the `end-card`; the 4.6 gold light and the 4.8 caption
 ## use the existing `gold-light` and `caption` beats (the host line queue gates the stage win).
 
-enum Wait { NONE, LINE, TUTORIAL, QUIET, CUTAWAY, WATCH, OK }
+enum Wait { NONE, LINE, TUTORIAL, QUIET, CUTAWAY, WATCH, OK, CHOOSE, HIDE }
 enum SlowPhase { NONE, IN, HOLD, OUT }
 
 ## A `visual` beat was shown (tests and tools watch this; the stage itself draws it).
@@ -53,6 +53,15 @@ const RETURN_HOLD_SEC: float = 0.5
 const RETURN_MAX_SEC: float = 6.0
 ## Lowest y a lost sheep may stand at in the 1.1 hills (above it is sky and far hills).
 const STRAY_MIN_Y: float = 640.0
+## The hiding game (3.3): the big stone (where the field diorama puts it), David's two hiding spots
+## beside it, the boy's start beside Jonathan, and the arrow's flight time to a landing spot.
+const HIDE_STONE_X: float = 560.0
+const HIDE_SIDE_DX: float = 150.0
+const HIDE_Y: float = 700.0
+const RUNNER_Y: float = 650.0
+const RUNNER_HOME_X: float = 300.0
+const HIDE_ARROW_SEC: float = 0.9
+const HIDE_PICK_SEC: float = 0.6
 
 var beats: Array = []
 var beat_index: int = -1
@@ -97,6 +106,27 @@ var _ok_glyph: Node2D = null
 ## The quiet moment's harp glow (4.1) and whether a music cue is playing for it.
 var _quiet: Node2D = null
 var _quiet_music: bool = false
+## `choose-brother` (1.5): the beat, the marker over the brother Samuel faces, and the D-pad edge.
+var _choose_beat: Dictionary = {}
+var _choose_marker: ActorReachRing = null
+var _choose_idle: float = 0.0
+var _choose_lines: int = 0
+var _choose_done_left: float = -1.0
+var _prev_x: float = 0.0
+## `hide-from-boy` (3.3): rounds of arrows the boy runs to fetch while David keeps the stone between them.
+enum HidePhase { ARROW, RUN, PICK, BACK }
+var hide_round: int = 0
+var hide_seen: int = 0
+var hide_side: int = 1
+var hide_exposure: float = 0.0
+var runner: ActorFigure = null
+var _hide_beat: Dictionary = {}
+var _hide_phase: HidePhase = HidePhase.ARROW
+var _hide_timer: float = 0.0
+var _hide_spots: Array = []
+var _hide_land: Vector2 = Vector2.ZERO
+var _hide_told: bool = false
+var _hide_retries: int = 0
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -132,6 +162,19 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		_faces.append(f)
 	_build_arrow()
 	_build_quiet()
+	_choose_beat = {}
+	_choose_done_left = -1.0
+	_choose_marker = ActorReachRing.new()
+	_choose_marker.solid = true
+	_choose_marker.radius = 34.0
+	_choose_marker.visible = false
+	world.add_child(_choose_marker)
+	runner = ActorFigure.new().setup(150.0, Color(0.75, 0.6, 0.45), Color(0.3, 0.2, 0.1))
+	runner.visible = false
+	world.add_child(runner)
+	hide_round = 0
+	hide_seen = 0
+	_hide_beat = {}
 
 
 func _build_quiet() -> void:
@@ -267,6 +310,10 @@ func on_action_tap() -> void:
 				_next_beat()
 		Wait.OK:
 			_next_beat()
+		Wait.CHOOSE:
+			_ask_brother()
+		Wait.HIDE:
+			_hide_ok()
 
 
 ## The hold has no use in a cutscene.
@@ -309,6 +356,18 @@ func _step(delta: float) -> void:
 			_ok_glyph.scale = Vector2.ONE * (1.0 + 0.12 * sin(elapsed * 6.0))
 			if _wait_left <= 0.0:
 				_next_beat()
+		Wait.CHOOSE:
+			_choose_step(delta)
+		Wait.HIDE:
+			_hide_step(delta)
+	_prev_x = input_dir.x
+
+
+## David stays put while the cutscene drives him (choosing, hiding, the arrow flight).
+func _move_david(delta: float) -> void:
+	if waiting == Wait.CHOOSE or waiting == Wait.HIDE or waiting == Wait.WATCH or waiting == Wait.OK:
+		return
+	super._move_david(delta)
 
 
 func _check_tutorial(delta: float) -> void:
@@ -376,6 +435,7 @@ func _next_beat() -> void:
 	_hide_cutaways()
 	david.visible = false
 	_stray.visible = false
+	runner.visible = false
 	_stray.scale.x = 1.0
 	_stray.rotation = 0.0
 	_practice.visible = false
@@ -533,20 +593,14 @@ func _finish() -> void:
 ## `watch-then-ok`: starts the arrow flight. Other kinds are skipped. The beat's `then` beats are
 ## spliced in right after it and play once OK ends the beat.
 func _start_interactive(beat: Dictionary) -> bool:
-	if str(beat.get("kind", "")) != "watch-then-ok":
+	var kind: String = str(beat.get("kind", ""))
+	if kind == "choose-brother":
+		return _start_choose(beat)
+	if kind == "hide-from-boy":
+		return _start_hide(beat)
+	if kind != "watch-then-ok":
 		return false
-	var then: Variant = beat.get("then", [])
-	if then is Array:
-		for i in (then as Array).size():
-			beats.insert(beat_index + 1 + i, (then as Array)[i])
-	var sec: float = float(beat.get("seconds", 0.0))
-	_wait(Wait.WATCH, sec if sec > 0.0 else BalanceData.feel("arrowFlightSec"))
-	_boy.visible = true
-	_arrow.visible = true
-	_arrow.position = ARROW_FROM
-	_trail.set_point_position(1, ARROW_FROM)
-	_trail.visible = int(get_feature(&"arrowHintPerStage", 0)) > 0
-	return true
+	return _start_watch(beat)
 
 
 func _fly_arrow(delta: float) -> void:
@@ -618,9 +672,18 @@ func _play_scene(cue: String) -> void:
 			_:
 				_scene = ActorHouse.new()
 		_scene_kind = kind
+		if _scene is ActorHouse:
+			(_scene as ActorHouse).wait_for_choice = _has_interactive("choose-brother")
 		world.add_child(_scene)
 		world.move_child(_scene, backdrop.get_index() + 1)
 	_scene.play(_scene_action_of(cue))
+
+
+func _has_interactive(kind: String) -> bool:
+	for b in beats:
+		if b is Dictionary and str((b as Dictionary).get("type", "")) == "interactive" and str((b as Dictionary).get("kind", "")) == kind:
+			return true
+	return false
 
 
 func _scene_kind_of(cue: String) -> StringName:
@@ -734,3 +797,264 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_PREDELETE:
 		if _slow_phase != SlowPhase.NONE:
 			restore_time_scale()
+
+
+# --- Interactive beat: Samuel asks about each brother (1.5) ---
+
+## `choose-brother` {lines, eliabLine, idleSec}: D-pad left / right walks Samuel along the row, OK asks
+## about the brother he faces. Every answer is "not this one" (the `lines`, in turn; Eliab, the tallest,
+## gets `eliabLine`), and that brother steps back. When all seven were asked the beat ends. After
+## `idleSec` with no OK Samuel asks the next brother himself, so the beat can never stall.
+func _start_choose(beat: Dictionary) -> bool:
+	var house: ActorHouse = _scene as ActorHouse
+	if house == null:
+		return false
+	_choose_beat = beat
+	_choose_idle = 0.0
+	_choose_lines = 0
+	_choose_done_left = -1.0
+	_prev_x = input_dir.x
+	house.start_choosing()
+	_choose_marker.visible = true
+	_choose_marker.position = house.brother_top(0)
+	waiting = Wait.CHOOSE
+	return true
+
+
+func choosing() -> bool:
+	return waiting == Wait.CHOOSE
+
+
+func choose_index() -> int:
+	var house: ActorHouse = _scene as ActorHouse
+	return house.choose_index if house != null else -1
+
+
+## D-pad step for the choosing beat (tests call it; in play `_choose_step` reads the D-pad edge).
+func choose_move(dir: int) -> void:
+	var house: ActorHouse = _scene as ActorHouse
+	if waiting != Wait.CHOOSE or house == null:
+		return
+	house.move_choice(dir)
+	_choose_idle = 0.0
+
+
+func _choose_step(delta: float) -> void:
+	var house: ActorHouse = _scene as ActorHouse
+	if house == null:
+		_next_beat()
+		return
+	if _choose_done_left >= 0.0:
+		_choose_done_left -= delta
+		if _choose_done_left < 0.0:
+			_end_choose()
+			_next_beat()
+		return
+	if input_dir.x > 0.5 and _prev_x <= 0.5:
+		choose_move(1)
+	elif input_dir.x < -0.5 and _prev_x >= -0.5:
+		choose_move(-1)
+	_choose_marker.position = house.brother_top(house.choose_index)
+	_choose_marker.modulate.a = 0.7 + 0.3 * sin(_clock * 6.0)
+	_choose_idle += delta
+	if _choose_idle >= float(_choose_beat.get("idleSec", 10.0)):
+		var n: int = house.next_unasked()
+		if n >= 0:
+			house.choose_index = n
+		_ask_brother()
+
+
+func _ask_brother() -> void:
+	var house: ActorHouse = _scene as ActorHouse
+	if house == null or _choose_done_left >= 0.0:
+		return
+	_choose_idle = 0.0
+	if not house.ask_current():
+		# OK on a son already asked moves on to the next one not yet asked, so pressing OK always helps.
+		var n: int = house.next_unasked()
+		if n < 0:
+			return
+		house.choose_index = n
+		if not house.ask_current():
+			return
+	var id: String = ""
+	if house.choose_index == 0 and not str(_choose_beat.get("eliabLine", "")).is_empty():
+		id = str(_choose_beat["eliabLine"])
+	else:
+		var pool: Array = _choose_beat.get("lines", []) as Array
+		if not pool.is_empty():
+			id = str(pool[_choose_lines % pool.size()])
+			_choose_lines += 1
+	var l: Dictionary = StageUtil.line_of(id)
+	if not l.is_empty():
+		emit_story_line(l)
+	request_sfx(&"pickup")
+	if house.asked_count() >= ActorHouse.BROTHER_COUNT:
+		_choose_marker.visible = false
+		_choose_done_left = float(_choose_beat.get("endHoldSec", 1.5))
+
+
+func _end_choose() -> void:
+	_choose_done_left = -1.0
+	_choose_marker.visible = false
+	var house: ActorHouse = _scene as ActorHouse
+	if house != null:
+		house.end_choosing()
+
+
+# --- Interactive beat: hide behind the stone (3.3) ---
+
+## `hide-from-boy` {spots, runnerSpeed, seenSec, sightPx, then}: Jonathan shoots an arrow to each landing
+## x in `spots`; the boy runs to fetch it and back. The boy must not see David (1 Samuel 20:39): D-pad
+## left / right moves David to the other side of the big stone, and he must stay on the side away from
+## the boy. On the same side and within `sightPx` the boy notices him after `seenSec` (notice-time
+## modifier; Lamb never notices): the boy stops, looks, and that arrow is shot again (never a failure;
+## `seenLine` plays the first time). After `maxRetries` sightings in one round the boy stops looking for
+## that round, so a child who does not move still gets through. After the last round the beat turns into the old
+## `watch-then-ok` flight (the arrow lands far past the boy, OK comes out) with the same `then` beats.
+func _start_hide(beat: Dictionary) -> bool:
+	_hide_beat = beat
+	_hide_spots = beat.get("spots", []) as Array
+	if _hide_spots.is_empty():
+		return _start_watch(beat)
+	hide_round = 0
+	hide_seen = 0
+	hide_exposure = 0.0
+	_hide_retries = 0
+	_hide_told = false
+	hide_side = 1
+	_prev_x = input_dir.x
+	david.visible = true
+	david.position = Vector2(HIDE_STONE_X + HIDE_SIDE_DX, HIDE_Y)
+	david.set_facing(Vector2(-1, 0))
+	runner.position = Vector2(RUNNER_HOME_X, RUNNER_Y)
+	runner.visible = true
+	_start_hide_round()
+	waiting = Wait.HIDE
+	return true
+
+
+func hiding() -> bool:
+	return waiting == Wait.HIDE
+
+
+## The boy's x (tests).
+func runner_x() -> float:
+	return runner.position.x
+
+
+## D-pad step for the hiding beat (tests call it; in play `_hide_step` reads the D-pad edge).
+func hide_move(dir: int) -> void:
+	if waiting != Wait.HIDE or dir == 0:
+		return
+	hide_side = 1 if dir > 0 else -1
+	david.position = Vector2(HIDE_STONE_X + HIDE_SIDE_DX * float(hide_side), HIDE_Y)
+	david.set_facing(Vector2(-float(hide_side), 0))
+
+
+## True while the stone is not between David and the boy.
+func hide_exposed() -> bool:
+	return signf(runner.position.x - HIDE_STONE_X) == float(hide_side) and absf(runner.position.x - david.position.x) <= float(_hide_beat.get("sightPx", 700.0))
+
+
+func _start_hide_round() -> void:
+	_hide_phase = HidePhase.ARROW
+	_hide_timer = HIDE_ARROW_SEC
+	hide_exposure = 0.0
+	_hide_land = Vector2(float(_hide_spots[hide_round]), RUNNER_Y)
+	_arrow.visible = true
+	_arrow.position = ARROW_FROM
+	request_sfx(&"bounce")
+
+
+func _hide_ok() -> void:
+	pass
+
+
+func _hide_step(delta: float) -> void:
+	if input_dir.x > 0.5 and _prev_x <= 0.5:
+		hide_move(1)
+	elif input_dir.x < -0.5 and _prev_x >= -0.5:
+		hide_move(-1)
+	var speed: float = float(_hide_beat.get("runnerSpeed", 420.0))
+	match _hide_phase:
+		HidePhase.ARROW:
+			_hide_timer -= delta
+			var k: float = clampf(1.0 - _hide_timer / HIDE_ARROW_SEC, 0.0, 1.0)
+			_arrow.position = ARROW_FROM.lerp(_hide_land, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC * 0.7)
+			_arrow.rotation = PI if _hide_land.x < ARROW_FROM.x else 0.0
+			if _hide_timer <= 0.0:
+				_hide_phase = HidePhase.RUN
+		HidePhase.RUN:
+			runner.position.x = move_toward(runner.position.x, _hide_land.x, speed * delta)
+			runner.scale.x = 1.0 if _hide_land.x >= runner.position.x else -1.0
+			if absf(runner.position.x - _hide_land.x) < 1.0:
+				_hide_phase = HidePhase.PICK
+				_hide_timer = HIDE_PICK_SEC
+				_arrow.visible = false
+		HidePhase.PICK:
+			_hide_timer -= delta
+			if _hide_timer <= 0.0:
+				_hide_phase = HidePhase.BACK
+		HidePhase.BACK:
+			runner.position.x = move_toward(runner.position.x, RUNNER_HOME_X, speed * delta)
+			runner.scale.x = -1.0
+			if absf(runner.position.x - RUNNER_HOME_X) < 1.0:
+				hide_round += 1
+				_hide_retries = 0
+				if hide_round >= _hide_spots.size():
+					_end_hide()
+					return
+				_start_hide_round()
+	runner.position.y = RUNNER_Y - (absf(sin(_clock * 14.0)) * 10.0 if _hide_phase == HidePhase.RUN or _hide_phase == HidePhase.BACK else 0.0)
+	if _hide_phase == HidePhase.ARROW or not enemies_enabled() or _hide_retries >= int(_hide_beat.get("maxRetries", 2)):
+		hide_exposure = 0.0
+		david.set_flash(false)
+		return
+	if hide_exposed():
+		hide_exposure += delta
+		david.set_flash(true)
+		if hide_exposure >= get_modifier(&"notice-time", float(_hide_beat.get("seenSec", 0.6))):
+			_hide_spotted()
+	else:
+		hide_exposure = maxf(0.0, hide_exposure - delta * 2.0)
+		david.set_flash(false)
+
+
+## The boy almost saw David: he stops, turns, and walks back; Jonathan shoots that arrow again.
+func _hide_spotted() -> void:
+	hide_seen += 1
+	_hide_retries += 1
+	hide_exposure = 0.0
+	david.set_flash(false)
+	request_sfx(&"bump")
+	if not _hide_told:
+		_hide_told = true
+		var l: Dictionary = StageUtil.line_of(str(_hide_beat.get("seenLine", "")))
+		if not l.is_empty():
+			emit_story_line(l)
+	runner.position.x = RUNNER_HOME_X
+	_start_hide_round()
+
+
+func _end_hide() -> void:
+	runner.visible = false
+	david.set_flash(false)
+	_start_watch(_hide_beat)
+
+
+## The original arrow flight (`watch-then-ok`): splices `then`, flies the arrow far past the boy.
+func _start_watch(beat: Dictionary) -> bool:
+	var then: Variant = beat.get("then", [])
+	if then is Array:
+		for i in (then as Array).size():
+			beats.insert(beat_index + 1 + i, (then as Array)[i])
+	var sec: float = float(beat.get("seconds", 0.0))
+	_wait(Wait.WATCH, sec if sec > 0.0 else BalanceData.feel("arrowFlightSec"))
+	_boy.visible = true
+	_arrow.visible = true
+	_arrow.rotation = 0.0
+	_arrow.position = ARROW_FROM
+	_trail.set_point_position(1, ARROW_FROM)
+	_trail.visible = int(get_feature(&"arrowHintPerStage", 0)) > 0
+	return true

@@ -126,6 +126,16 @@ Sheep saved — David: Got you! Back to the flock.
 
 Sunrise — Narrator: Morning comes. The sheep are safe.
 
+Each night adds something new. The sling only reaches as far as a ring around David, so he has to walk toward the danger; a wolf needs two stones (the first only staggers it).
+
+Night 1 prompt — UI: The ring shows how far your sling reaches. Wolves need two stones.
+
+Night 2 and 3: now and then a sheep wanders off toward the dark on its own — David: Hey, little one! Come back! Don't wander off.
+
+Night 3: wolf packs come in together after a howl — Narrator: A howl! A whole pack is coming together. Stand firm!
+
+Sunrise with all ten sheep — David: Not one lost! Thank you, LORD.
+
 ### 1.3 Night 4 — the Lion (boss)
 A roar. The other animals scatter. A lion grabs a lamb and runs.
 David: Hey! That lamb belongs to my father!
@@ -133,15 +143,27 @@ The lion runs in circles holding the lamb. Three stone hits make it drop the lam
 Narrator: David chased the lion and saved the lamb from its mouth.
 Caption: 1 Samuel 17:35
 
+The lion does not only circle: now and then it crouches and leaps at David. A red ring marks the spot.
+UI: The lion crouches! Step out of the red ring!
+When the lion drops the lamb — David: Run, little lamb! Back to the flock!
+
 ### 1.4 Night 5 — the Bear (boss)
 Heavy footsteps. A bear lumbers out of the trees.
 David: LORD, help me again!
 The bear charges in straight lines; David sidesteps and slings. When it slips on rocks it can be hit twice. Defeat: the bear runs away into the forest.
 Narrator: The lion and the bear could not beat the LORD's shepherd.
 
+After three hits the bear gets angry and charges with less warning.
+Narrator: The bear is angry now. It charges faster. Watch closely!
+
 ### 1.5 Cutscene — Samuel comes to Bethlehem
 Inside Jesse's house. Seven brothers stand in a row. Samuel walks past each one.
-Samuel: Is this one the king? No. Not this one either.
+Narrator: God sent Samuel to Bethlehem to anoint a new king. (1 Sam 16:1)
+Interactive: the player walks Samuel along the row and asks about each son.
+UI: Walk Samuel along the row. Press OK to ask about each son.
+Asking about Eliab, the tallest — Samuel: So tall and strong! Surely he is the one?
+Asking about the others, in turn — Samuel: Is this one the king? No. Not this one either. / Samuel: The LORD has not chosen this one. / Samuel: No. Not him either.
+Each son steps back once asked; when all seven have been asked the scene goes on.
 Narrator: Samuel looked at tall Eliab, but God had not chosen him.
 Gold light. Caption: "The LORD looketh on the heart." — 1 Samuel 16:7
 Samuel: Are these all your sons, Jesse?
@@ -155,10 +177,15 @@ Narrator: The Spirit of the LORD came upon David from that day on. (1 Sam 16:13)
 A dark palace room. Saul holds his head.
 Narrator: King Saul was troubled, and his heart was dark.
 Servant: Find a boy who plays the harp well. Jesse's son David!
-Rhythm stage, 60 seconds: notes float toward a gold line; press OK as each one crosses it. Each hit brightens the room. Missing never ends the stage, so the 2-year-old can play this one.
+Rhythm stage, 60 seconds: notes float toward a gold line; press OK as each one crosses it. Each hit brightens the room. Missing never ends the stage, and Lamb mode has no dark notes, so the 2-year-old can play this one.
 Saul (at the end): I feel better. Stay, young David. Stay and play.
 Narrator: When David played, Saul was refreshed. (1 Sam 16:23)
 Chapter complete: "Chapter 1 complete — The Shepherd. Next: The Hero."
+
+The song has a rhythm of its own (some notes come quickly, some slowly). Every fifth note is a dark shadow note: play the bright notes and let the dark ones pass. Playing a dark note dims the room. If the room is still dark when the song ends, David plays it again.
+UI: Play the bright notes. Let the dark notes pass by!
+Eight bright notes in a row — Narrator: Saul lifts his head. The music is helping!
+Room still dark at the end — UI: Saul is still troubled. Play the song again.
 
 ## Chapter 2: The Hero
 David carries food to his brothers, gathers five smooth stones, and faces Goliath with one sling. Main action: OK slings; in the boss, David has exactly five stones, and one good throw wins.
@@ -173,7 +200,20 @@ Goal: carry the food basket to the camp in 2 minutes. Dropping the basket (bumpi
 
 Halfway — David: I can see the tents!
 
-Arrival — Narrator: David heard a giant shouting across the valley.
+At the camp — Narrator: David left the food with the keeper and ran to the army. (1 Sam 17:22)
+
+### 2.2b Stage — find your brothers
+Israel's camp is busy: the army was lining up for battle (1 Sam 17:20–22). David must find his three brothers among the soldiers before the battle line forms (80 seconds; Shepherd and Lamb have no clock). Ranks of soldiers march across the camp and push David aside if he walks into them; a soldier who is talked to gives a clue. His brothers wear robes from home: Eliab red, Abinadab green, Shammah gold. Talking to all three ends the stage.
+Narrator: The army was lining up for battle, shouting loudly. (1 Sam 17:20)
+UI: Find your three brothers before the battle line forms!
+Soldier: Jesse's sons? Look for robes from home: red, green and gold.
+Soldier: The battle line is forming. Hurry, boy!
+Soldier: Mind the marching ranks! They won't stop for you.
+Eliab: David? You came all this way? Stay out of trouble.
+Abinadab: David! Is Father well? Is everyone at home safe?
+Shammah: Bread from home! Thank you, little brother.
+Time runs out — UI: The ranks have formed. Try again!
+All three found — Narrator: David heard a giant shouting across the valley.
 
 ### 2.3 Cutscene — the giant's challenge
 Two armies on two hills. A giant in bronze armor walks into the valley.
@@ -196,6 +236,9 @@ Goal: pick up 5 smooth stones from the stream (glowing stones in the water). Phi
 Each stone — David: Smooth and round. Just right.
 
 Five stones — Narrator: He chose five smooth stones from the brook. (1 Sam 17:40)
+
+The brook flows: standing in the water, David drifts downstream, so hiding below a rock or wading back for a stone means holding the arrows against the current.
+UI: The brook flows fast and pushes you along! Tap the arrows to stay behind a rock.
 
 ### 2.6 Boss — Goliath
 David walks into the valley with his staff, his sling and his bag.
@@ -234,10 +277,22 @@ Saul: I will pin David to the wall! (1 Sam 18:11)
 
 David (escaping): LORD, be my hiding place!
 
+### 3.2b Stage — out through the window
+Night in the town. Saul's men watch David's house (1 Sam 19:11–12). Stealth stage: David slips from the window to the town gate. Guards carry lanterns along the streets; inside a lantern's light David is seen unless he stands in a dark garden. Seen for a moment, he is back under the window (never a failure). In Lamb mode there are no guards.
+Narrator: Saul sent men to watch David's house all night. (1 Sam 19:11)
+Michal: Run tonight, David, or tomorrow they will kill you!
+Narrator: Michal let David down through a window, and he escaped. (1 Sam 19:12)
+UI: Stay out of the lantern light. Hide in the dark gardens.
+At the gate — David: God is my refuge. He kept me safe tonight.
+Caption: "Thou hast been my defence and refuge in the day of my trouble." — Psalm 59:16
+
 ### 3.3 Cutscene — Jonathan's arrows
 A field with a big stone. Jonathan arrives with a boy and a bow.
 Jonathan: If I shoot past the boy, you must run away.
-Interactive: the player watches where the arrow lands. Arrow lands far past the boy:
+Interactive: Jonathan shoots three practice arrows and the boy runs to fetch each one. The boy must not see David ("the lad knew not any thing", 1 Samuel 20:39): David moves to the other side of the big stone so it is always between them. If the boy comes close on David's side, that arrow is shot again.
+UI: Hide! Keep the big stone between you and the boy.
+When the boy almost sees David — Jonathan: Shh! The boy must not see you. Again!
+Then the player watches where the last arrow lands. Arrow lands far past the boy:
 Jonathan: Is not the arrow beyond you? Hurry! (1 Sam 20:37–38)
 David comes out. The two friends hug.
 Jonathan: Go in peace. The LORD is between you and me forever. (1 Sam 20:42)
@@ -315,6 +370,20 @@ David: LORD, shall I go up against them?
 Gold light: When you hear marching in the treetops, then go. (2 Sam 5:23–24)
 Patience stage: the trees sway on screen and the speaker plays wind. Pressing OK too early does nothing but make David's men say "Not yet!" When the treetops rustle with a marching sound, press OK and David's army charges; the Philistines flee. A good stage for the 4-year-old.
 
+Gusts of wind bend all the trees while David waits, but the treetops do not glow and there is no marching. Pressing OK too soon (in a gust or in the calm) is a false start: the men lurch forward and stop. Three false starts and the army has given itself away: the stage starts again (Normal and Hard only).
+UI: Wait for marching in the glowing treetops. Not the wind!
+First gust — Narrator: Only the wind. The treetops do not glow. Wait...
+Three false starts — UI: Too soon! Wait for the LORD's sign.
+
+### 4.4b Stage — water from Bethlehem
+Night. The Philistines hold Bethlehem (2 Sam 23:13–17). The player is one of David's three mighty men: follow the dark path past the sleeping Philistine camp to the well by the gate, take the water jug, and carry it all the way back. Waking a soldier sends the mighty man back to the start, and if he was carrying the jug it is dropped back at the well. Thorns block the path (Goliath's Sword cuts them).
+Narrator: The Philistines held Bethlehem, and David was in his stronghold. (2 Sam 23:14)
+David: Oh, for a drink from the well of Bethlehem by the gate! (2 Sam 23:15)
+UI: Three mighty men go! Fetch the water and carry it back.
+The jug is taken — Mighty man: Got it! Now back to David, quietly.
+Back at the stronghold — Narrator: David would not drink it. He poured it out to the LORD. (2 Sam 23:16)
+David: These men risked their lives for this water.
+
 ### 4.5 Stage 3 — the ark comes home
 A joyful parade. Priests carry the ark of the covenant. Trumpets and singing.
 Narrator: David danced before the LORD with all his might. (2 Sam 6:14)
@@ -333,6 +402,14 @@ Gentle search stage: walk through the village of Lo-debar, talk to villagers (OK
 Mephibosheth: Why would the king be kind to someone like me?
 David: Don't be afraid. You will always eat at my table. (2 Sam 9:7)
 A long table in the palace. David, his men, Mephibosheth, everyone together.
+
+The search is a small puzzle. Four houses stand in Lo-debar, each with a coloured door; a fig tree and a well stand among them. The people of the town each give one clue, and David knocks on the door he thinks is right. A wrong door is only a polite "not here" (never a failure); after two wrong doors a soft arrow shows the way (in Lamb mode it shows from the start).
+UI: Talk to the people of Lo-debar. Then knock on the right door.
+Villager: Mephibosheth? He lives behind a blue door.
+Villager: His house is right beside the well.
+Villager: He hurt his feet when he was little. Be gentle with him. (2 Sam 4:4)
+Villager: Careful! There are two blue doors in our town.
+A wrong door — Villager: No one by that name lives here. / Villager: Not here, my lord. Try another door.
 
 ### 4.8 Ending
 Narrator: The shepherd boy became the shepherd of all Israel.

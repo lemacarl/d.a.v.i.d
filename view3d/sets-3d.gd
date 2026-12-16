@@ -53,7 +53,11 @@ static func build(view: View3D, stage: Node) -> void:
 				look(view, &"cave")
 				ground_plane(view.scenery, Color(0.16, 0.13, 0.13))
 				cave_walls(view)
-			elif id.contains("camp"):
+			elif def != null and def.param_string("layout", "") == "streets":
+				look(view, &"night")
+				ground_plane(view.scenery, Color(0.2, 0.19, 0.2))
+				border(view, &"night-town")
+			elif id.contains("camp") or id.contains("well"):
 				look(view, &"night")
 				ground_plane(view.scenery, Color(0.17, 0.2, 0.17))
 				border(view, &"night-camp")
@@ -79,8 +83,14 @@ static func build(view: View3D, stage: Node) -> void:
 		"search":
 			view.set_camera(42.0, 42.0, 16.0)
 			look(view, &"day")
-			ground_plane(view.scenery, Color(0.6, 0.53, 0.38))
-			village(view)
+			if def != null and def.param_bool("soldiers", false):
+				# Israel's camp in the valley of Elah (2.2 camp): tents and armies on the hills.
+				ground_plane(view.scenery, Color(0.55, 0.5, 0.36))
+				sky(view, view.scenery, Color(0.55, 0.7, 0.9), Color(0.96, 0.88, 0.7))
+				elah(view, view.scenery)
+			else:
+				ground_plane(view.scenery, Color(0.6, 0.53, 0.38))
+				village(view)
 		"delivery":
 			field_camera(view)
 			look(view, &"day")
@@ -487,6 +497,8 @@ static func border(view: View3D, kind: StringName) -> void:
 					item = Kit3D.boulder(rng.randf_range(0.6, 1.2))
 				else:
 					item = Kit3D.bush(rng.randf_range(0.6, 1.0))
+			&"night-town":
+				item = Kit3D.house(rng.randf_range(1.6, 2.4), rng.randf_range(1.4, 2.2), 1.8, Color(0.42, 0.38, 0.34)) if roll < 0.7 else Kit3D.tree(rng.randf_range(2.2, 3.0), Color(0.12, 0.2, 0.14))
 			&"night-camp":
 				item = Kit3D.tent(rng.randf_range(1.5, 2.2), Color(0.25, 0.22, 0.2)) if roll < 0.4 else Kit3D.bush(rng.randf_range(0.5, 0.9), Color(0.12, 0.2, 0.14))
 			&"wilderness":
