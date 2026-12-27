@@ -66,7 +66,7 @@ Modes: Lamb — no patrols/raiders, families gather around David. Shepherd — p
 ## Chapter 4 — The King (2 Sam 2; 5–7; 9)
 | Stage | Type | Win | Lose |
 |---|---|---|---|
-| 4.1 | cutscene | 20 s quiet harp moment | — |
+| 4.1 | cutscene | 12 s quiet harp moment, OK goes on | — |
 | 4.2 | cutscene | lines shown | — |
 | 4.3 Jerusalem | maze | reach water shaft and climb it | **[A]** rock tile hit = 1 heart; out of hearts → restart stage |
 | 4.4 Rephaim | patience | OK during the rustle window **[A: 1.5 s]** → army charges; early OK only triggers "Not yet!" | never fails |

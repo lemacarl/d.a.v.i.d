@@ -44,9 +44,19 @@ func _gusts(t: TestRunner) -> void:
 	t.truthy((rec["ids"] as Array).has(&"c4-4-gust"), "the narrator says it is only the wind")
 	t.eq(s.rustles, 1, "the real sign still comes")
 	t.truthy(s.trees[0].lit, "and the treetops glow")
+	t.truthy(s._ok_badge.visible, "an OK badge says this is the moment")
+	P.run_for(s, s.window_sec + 0.2)
+	t.falsy(s._ok_badge.visible, "the badge goes with the sign")
+	t.truthy((rec["ids"] as Array).has(&"c4-4-missed"), "a missed sign is explained")
+	while s.rustles < 2:
+		s.tick(P.STEP)
 	s.on_action_press()
 	P.run_for(s, 5.0)
 	t.eq(rec["won"], 1, "OK on the marching wins")
+	var hard: StagePatience = _rephaim(RunModel.Mode.HARD)[0]
+	while hard.rustles == 0:
+		hard.tick(P.STEP)
+	t.falsy(hard._ok_badge.visible, "no badge in Hard")
 
 
 func _false_starts(t: TestRunner) -> void:

@@ -50,33 +50,46 @@ func _quiet_moment(t: TestRunner) -> void:
 				s.on_action_tap()
 		var k: String = RunModel.mode_key(mode)
 		t.truthy(s.quiet_active(), "%s: 4.1 reaches the quiet moment after its lines" % k)
-		t.eq(rec["ids"], [&"c4-1-narr", &"c4-1-david-1", &"c4-1-david-2"], "%s: the three lines came first, in order" % k)
+		t.eq(rec["ids"], [&"c4-1-narr", &"c4-1-david-1", &"c4-1-david-2", &"c4-1-quiet"], "%s: the three lines came first, in order, then the prompt" % k)
 		t.eq(music, [&"slow-harp-song"], "%s: the slow harp song is requested" % k)
 		var quiet: float = 0.0
 		var beat: int = s.beat_index
 		while s.quiet_active() and quiet < 40.0:
 			s.tick(H.STEP)
 			quiet += H.STEP
-			# No input skips it: OK, the hold and the D-pad do nothing.
-			s.on_action_tap()
-			s.on_action_press()
+			# The hold and the D-pad do nothing.
 			s.on_action_hold()
 			s.input_dir = Vector2.RIGHT
-		t.truthy(absf(quiet - 20.0) < 0.35, "%s: the quiet moment lasts 20 s (%.1f)" % [k, quiet])
-		t.eq(s.beat_index, beat + 1, "%s: OK and the D-pad never skipped it, the next beat is the one after" % k)
+		t.truthy(absf(quiet - 12.0) < 0.35, "%s: the quiet moment ends by itself after 12 s (%.1f)" % [k, quiet])
+		t.eq(s.beat_index, beat + 1, "%s: the D-pad never skipped it, the next beat is the one after" % k)
 		t.eq(music, [&"slow-harp-song", &""], "%s: the main music is asked back when it ends" % k)
 		H.play_cutscene(s)
 		t.eq(int(rec["won"]), 1, "%s: 4.1 is won once" % k)
 		t.eq(int(rec["failed"]), 0, "%s: 4.1 cannot fail" % k)
 		t.eq(int(rec["hits"]), 0, "%s: no hearts lost" % k)
-		t.falsy(s.david.visible, "%s: David stays hidden in the quiet moment" % k)
-	# The data says 20 seconds and the slow harp.
+		t.falsy(s.david.visible, "%s: David is gone once it is over" % k)
+		# OK goes on, but not in the first moment (a press meant for the line before).
+		var s2: StageCutscene = _make("4-1-sad-news", mode)[0]
+		s2.begin()
+		while not s2.quiet_active():
+			s2.tick(H.STEP)
+		t.truthy(s2.david.visible, "%s: David is there, playing" % k)
+		var at: Vector2 = s2.david.position
+		s2.input_dir = Vector2.RIGHT
+		s2.on_action_tap()
+		t.truthy(s2.quiet_active(), "%s: OK at once does not skip the song" % k)
+		for i in ceili(2.0 / H.STEP):
+			s2.tick(H.STEP)
+		t.eq(s2.david.position, at, "%s: David does not walk while he plays" % k)
+		s2.on_action_tap()
+		t.falsy(s2.quiet_active(), "%s: OK goes on once the prompt has been up a moment" % k)
+	# The data says 12 seconds and the slow harp.
 	var beats: Array = H.stage_def("4-1-sad-news", RunModel.Mode.NORMAL).cutscene_beats()
 	var found: bool = false
 	for b in beats:
 		if str((b as Dictionary).get("type", "")) == "quiet-moment":
 			found = true
-			t.eq(float((b as Dictionary)["seconds"]), 20.0, "the data quiet moment is 20 seconds")
+			t.eq(float((b as Dictionary)["seconds"]), 12.0, "the data quiet moment is 12 seconds")
 			t.eq(str((b as Dictionary)["music"]), "slow-harp-song", "...with the slow harp song")
 	t.truthy(found, "4.1 has a quiet-moment beat")
 	t.truthy(Audio.cue_ids().has("slow-harp-song"), "audio data names the slow harp cue")

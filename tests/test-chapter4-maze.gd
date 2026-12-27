@@ -16,6 +16,7 @@ func run(t: TestRunner) -> void:
 	_rock_hits(t)
 	_spare_once_per_guard(t)
 	_arrows(t)
+	_hints(t)
 	_telegraph(t)
 	_hearts_rules(t)
 	_win_path(t)
@@ -62,8 +63,9 @@ func _generation(t: TestRunner) -> void:
 	# The stage's own maze from data: the shaft is reachable from the start.
 	var s: StageMaze = _make(RunModel.Mode.NORMAL)[0]
 	t.truthy(StageMaze.is_solvable(s.walls, s.cols, s.rows, s.start_cell, s.goal_cell), "the data maze is solvable")
-	t.eq(s.cols, 15, "grid is 15 wide (data)")
-	t.eq(s.rows, 11, "grid is 11 tall (data)")
+	t.eq(s.cols, 19, "grid is 19 wide (data)")
+	t.eq(s.rows, 9, "grid is 9 tall (data)")
+	t.truthy(s.tile_center(Vector2i(0, s.rows - 1)).y + StageMaze.TILE * 0.5 <= 880.0, "the tunnels end above the subtitle box, so it never hides David")
 	t.eq(s.solution[0], s.start_cell, "the route starts at the start")
 	t.eq(s.solution[s.solution.size() - 1], s.goal_cell, "the route ends at the shaft")
 	t.truthy(s.solution.size() > 12, "the way to the shaft is not trivial")
@@ -228,6 +230,11 @@ func _arrows(t: TestRunner) -> void:
 	s.begin()
 	s.tick(U.STEP)
 	var a: Polygon2D = s.arrows[0]
+	t.truthy(a.modulate.a > 0.0, "the trail starts beside David")
+	U.run_for(s, 2.0)
+	for ar in s.arrows:
+		t.truthy(ar.modulate.a > 0.9, "the whole trail to the shaft is lit at the start")
+	U.run_for(s, 6.0)
 	s.david.position = a.position + Vector2(600, 0)
 	s.tick(U.STEP)
 	t.eq(a.modulate.a, 0.0, "arrows are hidden when David is far")
@@ -241,6 +248,36 @@ func _arrows(t: TestRunner) -> void:
 		t.truthy(i >= 0 and i < s.solution.size() - 1, "arrow sits on the route")
 		var dir: Vector2 = Vector2(s.solution[i + 1] - s.solution[i])
 		t.truthy(absf(angle_difference(ar.rotation, dir.angle())) < 0.01, "arrow points toward the shaft")
+
+
+## The way is shown again on OK and when David is lost; red marks show only while a rock is coming.
+func _hints(t: TestRunner) -> void:
+	var pair: Array = _make(RunModel.Mode.NORMAL)
+	var s: StageMaze = pair[0]
+	var ids: Array = pair[1]["ids"]
+	s._gtimer.fill(99999.0)
+	s.begin()
+	U.run_for(s, 8.0)
+	var last: Polygon2D = s.arrows[s.arrows.size() - 1]
+	t.eq(last.modulate.a, 0.0, "the trail fades after the start")
+	for m in s.marks:
+		t.eq(m.modulate.a, 0.0, "no tile is red while no rock is coming")
+	s.on_action_tap()
+	U.run_for(s, 2.0)
+	t.truthy(last.modulate.a > 0.9, "OK lights the trail again")
+	t.eq(ids.count(&"c4-3-tut"), 2, "...and says the goal again")
+	s.on_action_tap()
+	t.eq(ids.count(&"c4-3-tut"), 2, "OK while the trail shows does not repeat the line")
+	U.run_for(s, 14.0)
+	t.eq(ids.count(&"c4-3-tut"), 3, "a David who gets no closer is shown the way without asking")
+	t.falsy(ids.has(&"c4-3-rock"), "no rock yet, no rock warning")
+	s._gtimer[0] = 0.0
+	U.run_for(s, 0.3)
+	t.truthy(s.marks[s.guard_tile(0)].modulate.a > 0.0, "the tile turns red when a rock is coming")
+	t.eq(ids.count(&"c4-3-rock"), 1, "the first rock is explained")
+	for i in s.guards.size():
+		for j in i:
+			t.truthy(absf(s.guards[i].position.x - s.guards[j].position.x) >= 80.0, "guards do not stand inside each other")
 
 
 func _telegraph(t: TestRunner) -> void:
@@ -339,7 +376,7 @@ func _outcome_matrix(t: TestRunner) -> void:
 			_walk_route(s, true)
 			t.eq(rec["won"], 1, "%s: the maze is won" % tag)
 			t.eq(rec["failed"], 0, "%s: no failure" % tag)
-			t.eq(rec["ids"], [&"c4-3-guards", &"c4-3-narr"], "%s: the story lines never change" % tag)
+			t.eq(rec["ids"], [&"c4-3-guards", &"c4-3-tut", &"c4-3-narr"], "%s: the story lines never change" % tag)
 			t.eq(s.spared_count, s.guards.size(), "%s: every guard passed unhit" % tag)
 			s.on_action_tap()
 			s.on_action_hold()

@@ -11,10 +11,10 @@ extends StagePlayBase
 ## (`arrowHintPerStage`) shows a faint trail behind the arrow: drawing only, never read by the beat.
 ## `unlock` {id} and `grant` {resource, amount} are reported through `grant_requested` (the host applies them).
 ##
-## Chapter 4: `quiet-moment` {seconds, music} (4.1) waits the full time with no input: OK and the D-pad do
-## nothing, no skip is offered, Back still pauses (the host). Its `music` cue goes to the host through
-## `music_requested`; an empty cue asks the host for the main music again when the moment ends. A soft
-## harp glow stands in for art. The 4.8 final shot is the `visual` cue `bethlehem-night-star` (hills at
+## Chapter 4: `quiet-moment` {seconds, music, line, okAfterSec} (4.1): David stands in a soft harp glow while
+## the song plays. The `line` prompt says what is happening and that OK goes on; OK works after `okAfterSec`
+## (without it there is no skip), and the time also runs out by itself. The D-pad does nothing. Its `music` cue goes to the host through
+## `music_requested`; an empty cue asks the host for the main music again when the moment ends. The 4.8 final shot is the `visual` cue `bethlehem-night-star` (hills at
 ## night, resting sheep, a star) and stays behind the `end-card`; the 4.6 gold light and the 4.8 caption
 ## use the existing `gold-light` and `caption` beats (the host line queue gates the stage win).
 
@@ -42,6 +42,8 @@ const ARROW_TO: Vector2 = Vector2(1620, 600)
 const ARROW_ARC: float = 220.0
 const BOY_POS: Vector2 = Vector2(1060, 640)
 const QUIET_POS: Vector2 = Vector2(960, 560)
+## David stands just below the harp glow, clear of the subtitle box.
+const QUIET_DAVID_POS: Vector2 = Vector2(960, 740)
 const OK_GLYPH_POS: Vector2 = Vector2(960, 880)
 ## The throw tutorial: seconds the scene stays after the throw, and after the stone lands.
 const AFTER_THROW_SEC: float = 1.5
@@ -106,6 +108,8 @@ var _ok_glyph: Node2D = null
 ## The quiet moment's harp glow (4.1) and whether a music cue is playing for it.
 var _quiet: Node2D = null
 var _quiet_music: bool = false
+## Seconds before OK may end the quiet moment (-1: OK never does).
+var _quiet_ok_after: float = -1.0
 ## `choose-brother` (1.5): the beat, the marker over the brother Samuel faces, and the D-pad edge.
 var _choose_beat: Dictionary = {}
 var _choose_marker: ActorReachRing = null
@@ -308,6 +312,9 @@ func on_action_tap() -> void:
 		Wait.LINE:
 			if _wait_total - _wait_left >= BalanceData.feel("cutsceneMinLineSec"):
 				_next_beat()
+		Wait.QUIET:
+			if _quiet_ok_after >= 0.0 and _wait_total - _wait_left >= _quiet_ok_after:
+				_next_beat()
 		Wait.OK:
 			_next_beat()
 		Wait.CHOOSE:
@@ -365,7 +372,7 @@ func _step(delta: float) -> void:
 
 ## David stays put while the cutscene drives him (choosing, hiding, the arrow flight).
 func _move_david(delta: float) -> void:
-	if waiting == Wait.CHOOSE or waiting == Wait.HIDE or waiting == Wait.WATCH or waiting == Wait.OK:
+	if waiting == Wait.CHOOSE or waiting == Wait.HIDE or waiting == Wait.WATCH or waiting == Wait.OK or waiting == Wait.QUIET:
 		return
 	super._move_david(delta)
 
@@ -500,10 +507,15 @@ func _start_beat(beat: Dictionary) -> bool:
 	return false
 
 
-## The quiet moment: no input, the time runs out by itself. The beat's music cue is handed to the host.
+## The quiet moment: OK goes on once `okAfterSec` has passed, or the time runs out by itself. The beat's music cue is handed to the host.
 func _start_quiet(beat: Dictionary) -> void:
 	_wait(Wait.QUIET, float(beat.get("seconds", BalanceData.feel("cutsceneQuietSec"))))
+	_quiet_ok_after = float(beat.get("okAfterSec", -1.0))
 	_quiet.visible = true
+	david.position = QUIET_DAVID_POS
+	david.set_facing(Vector2.DOWN)
+	david.visible = true
+	_show_line(beat, false)
 	var music: String = str(beat.get("music", ""))
 	if not music.is_empty():
 		_quiet_music = true
@@ -519,7 +531,7 @@ func _end_quiet() -> void:
 		music_requested.emit(&"")
 
 
-## True while the quiet moment runs (tests; the player has no input then).
+## True while the quiet moment runs (tests).
 func quiet_active() -> bool:
 	return waiting == Wait.QUIET
 

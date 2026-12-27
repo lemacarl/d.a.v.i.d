@@ -23,6 +23,7 @@ extends StagePlayBase
 ##  - `timeLimitSec`: a HUD clock; at zero the stage fails with `timeout` where the mode allows it
 ##    (Shepherd and Lamb ignore the clock).
 ## Never a hit, never a fail except the timeout.
+## An OK badge shows over whoever (or whichever door) OK would act on now, until it has been tried.
 
 const VILLAGER_MAX: int = 6
 const TALK_REACH: float = 150.0
@@ -72,6 +73,7 @@ var _march_push: float = 0.0
 var _march_dir: Array[float] = []
 var _shown_sec: int = -1
 var _timed_out: bool = false
+var _ok_badge: Node2D = null
 const DOOR_COLORS: Dictionary = {"blue": Color(0.2, 0.35, 0.75), "red": Color(0.7, 0.18, 0.15), "green": Color(0.2, 0.5, 0.25), "yellow": Color(0.85, 0.7, 0.2)}
 const MARCH_RADIUS: float = 70.0
 
@@ -149,6 +151,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_pointer = _make_arrow(Color(1.0, 0.95, 0.6, 0.95))
 	_pointer.scale = Vector2(1.6, 1.6)
 	_pointer.visible = false
+	_ok_badge = StageUtil.make_ok_badge(world)
 	_build_table()
 	david.position = field_point(START_SPOT)
 	world.move_child(david, -1)
@@ -277,13 +280,7 @@ func on_action_tap() -> void:
 	if clue_mode:
 		_clue_tap()
 		return
-	var best: int = -1
-	var best_d: float = TALK_REACH
-	for i in villagers.size():
-		var d: float = villagers[i].position.distance_to(david.position)
-		if d <= best_d:
-			best_d = d
-			best = i
+	var best: int = _villager_in_reach()
 	if best < 0:
 		return
 	request_sfx(&"pickup")
@@ -292,6 +289,43 @@ func on_action_tap() -> void:
 		talked_count += 1
 		house.open = talked_count >= chain.size()
 	_point_from(best)
+
+
+## The nearest villager close enough to talk to, or -1.
+func _villager_in_reach() -> int:
+	var best: int = -1
+	var best_d: float = TALK_REACH
+	for i in villagers.size():
+		var d: float = villagers[i].position.distance_to(david.position)
+		if d <= best_d:
+			best_d = d
+			best = i
+	return best
+
+
+## The nearest door close enough to knock on (clue mode with houses), or -1.
+func _door_in_reach() -> int:
+	var best: int = -1
+	var best_d: float = HOUSE_REACH
+	if not clue_mode or not targets.is_empty():
+		return best
+	for i in houses.size():
+		var d: float = houses[i].position.distance_to(david.position)
+		if d <= best_d:
+			best_d = d
+			best = i
+	return best
+
+
+## The badge sits over what OK would act on (a villager comes before a door, as in `_clue_tap`).
+func _update_badge() -> void:
+	var v: int = _villager_in_reach()
+	var h: int = _door_in_reach() if v < 0 else -1
+	_ok_badge.visible = (v >= 0 and not villagers[v].talked) or (h >= 0 and not houses[h].knocked)
+	if not _ok_badge.visible:
+		return
+	_ok_badge.position = villagers[v].position + Vector2(0.0, -190.0) if v >= 0 else houses[h].position + Vector2(0.0, -150.0)
+	_ok_badge.scale = Vector2.ONE * (1.0 + 0.08 * sin(elapsed * 6.0))
 
 
 ## The talking villager points toward what David should find next.
@@ -304,6 +338,7 @@ func _point_from(i: int) -> void:
 
 
 func _step(delta: float) -> void:
+	_update_badge()
 	if clue_mode:
 		_clue_step(delta)
 		return
@@ -333,6 +368,7 @@ func _update_arrows(delta: float) -> void:
 
 
 func _finish() -> void:
+	_ok_badge.visible = false
 	if time_left >= 0.0:
 		report_counter(&"time", -1)
 	var rest: Array = play_event(&"win")
@@ -359,23 +395,11 @@ func _show_table() -> void:
 
 ## OK: talk to the nearest villager in reach, else knock on the nearest door in reach.
 func _clue_tap() -> void:
-	var best: int = -1
-	var best_d: float = TALK_REACH
-	for i in villagers.size():
-		var d: float = villagers[i].position.distance_to(david.position)
-		if d <= best_d:
-			best_d = d
-			best = i
+	var best: int = _villager_in_reach()
 	if best >= 0:
 		_talk(best)
 		return
-	var hb: int = -1
-	var hd: float = HOUSE_REACH
-	for i in houses.size():
-		var d: float = houses[i].position.distance_to(david.position)
-		if d <= hd:
-			hd = d
-			hb = i
+	var hb: int = _door_in_reach()
 	if hb >= 0:
 		knock(hb)
 

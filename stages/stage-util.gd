@@ -116,3 +116,24 @@ static func make_disc(parent: Node, center: Vector2, radius: float, color: Color
 	d.position = center
 	parent.add_child(d)
 	return d
+
+
+## The remote's OK button as a small badge: it shows where or when pressing OK does something.
+static func make_ok_badge(parent: Node) -> Node2D:
+	var badge: Node2D = Node2D.new()
+	badge.z_index = 6
+	badge.visible = false
+	make_disc(badge, Vector2.ZERO, 46.0, Color(1.0, 0.9, 0.5))
+	make_disc(badge, Vector2.ZERO, 39.0, Color(0.13, 0.13, 0.18))
+	var label: Label = Label.new()
+	label.text = "OK"
+	label.size = Vector2(92, 60)
+	label.position = Vector2(-46, -30)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override(&"font_size", 36)
+	label.add_theme_color_override(&"font_color", Color(1.0, 0.95, 0.75))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(label)
+	parent.add_child(badge)
+	return badge

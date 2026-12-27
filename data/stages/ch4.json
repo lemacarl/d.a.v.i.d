@@ -36,9 +36,9 @@
       "type": "maze",
       "title": "Taking Jerusalem",
       "params": {
-        "gridCols": 15,
-        "gridRows": 11,
-        "mazeSeed": 4301,
+        "gridCols": 19,
+        "gridRows": 9,
+        "mazeSeed": 4353,
         "walkSpeed": 280,
         "goal": "water-shaft",
         "hintArrows": true,
@@ -61,6 +61,22 @@
           {
             "type": "dialogue",
             "line": "c4-3-guards"
+          },
+          {
+            "type": "dialogue",
+            "line": "c4-3-tut"
+          }
+        ],
+        "rock-warning": [
+          {
+            "type": "dialogue",
+            "line": "c4-3-rock"
+          }
+        ],
+        "hint": [
+          {
+            "type": "dialogue",
+            "line": "c4-3-tut"
           }
         ],
         "spare": [],
@@ -144,6 +160,12 @@
             "type": "narration",
             "line": "c4-4-gust"
           }
+        ],
+        "missed": [
+          {
+            "type": "dialogue",
+            "line": "c4-4-missed"
+          }
         ]
       },
       "win": {
@@ -189,27 +211,27 @@
         "pathFractions": [
           [
             0.06,
-            0.88
+            0.78
           ],
           [
             0.32,
-            0.88
+            0.78
           ],
           [
             0.32,
-            0.52
+            0.46
           ],
           [
             0.6,
-            0.52
+            0.46
           ],
           [
             0.6,
-            0.2
+            0.14
           ],
           [
             0.86,
-            0.2
+            0.14
           ]
         ],
         "darkPath": {
@@ -317,6 +339,10 @@
           {
             "type": "narration",
             "line": "c4-5-narr"
+          },
+          {
+            "type": "narration",
+            "line": "c4-5-how"
           }
         ]
       },
