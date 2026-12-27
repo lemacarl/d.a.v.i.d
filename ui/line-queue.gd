@@ -26,6 +26,8 @@ var _pending: Array[Dictionary] = []
 var _remaining: float = 0.0
 var _active: bool = false
 var _sticky: bool = false
+## Data id of the line on screen.
+var _current: StringName = &""
 var _after: Callable = Callable()
 
 
@@ -87,6 +89,16 @@ func when_drained(cb: Callable) -> void:
 	_after = cb
 
 
+## Withdraws a prompt that no longer applies: it never starts if it still waits, and it makes way on the
+## next tick if it is on screen. Returns true when it was on screen.
+func drop(line_id: StringName) -> bool:
+	_pending = _pending.filter(func(e: Dictionary) -> bool: return e.get("id", &"") != line_id)
+	if not _active or _current != line_id:
+		return false
+	_remaining = 0.0
+	return true
+
+
 ## Drops everything (stage replaced or restarted). Does not run the pending callback.
 func clear() -> void:
 	_pending.clear()
@@ -111,6 +123,7 @@ func _start_next() -> void:
 	var text: String = str(e["text"])
 	_active = true
 	_sticky = bool(e.get("sticky", false))
+	_current = StringName(str(e.get("id", "")))
 	if e.has("gold"):
 		var seconds: float = float(e.get("seconds", 0.0))
 		_remaining = seconds if seconds > 0.0 else GOLD_SECONDS

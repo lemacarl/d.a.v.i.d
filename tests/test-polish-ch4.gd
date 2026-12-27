@@ -103,6 +103,8 @@ func _well_layout(t: TestRunner) -> void:
 	t.truthy(s.goal_rect.has_point(s.path_points[0]), "the goal is home, at the start of the path")
 	t.eq(s.david.costume, &"mighty", "the player is one of the mighty men")
 	t.eq(s.sleepers.size(), 8, "eight sleeping Philistines")
+	for sl in s.sleepers:
+		t.truthy(s.path_distance(sl.position) > sl.wake_px, "the middle of the path wakes nobody")
 	t.eq(pair[1]["ids"], [&"c4-4w-narr", &"c4-4w-david-thirst", &"c4-4w-tut"], "the stronghold, David's wish, the prompt")
 
 

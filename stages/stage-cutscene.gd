@@ -25,6 +25,8 @@ enum SlowPhase { NONE, IN, HOLD, OUT }
 signal visual_requested(cue: StringName)
 ## A music cue for the host to play; an empty cue means the main music again.
 signal music_requested(cue: StringName)
+## The prompt with this line id no longer applies (OK ended the quiet moment): the host takes it away.
+signal prompt_done(line_id: StringName)
 
 ## Placeholder scenes owned by this stage (visual cue id -> [kind, action]).
 const LOCAL_CUE_SCENES: Dictionary = {
@@ -314,6 +316,7 @@ func on_action_tap() -> void:
 				_next_beat()
 		Wait.QUIET:
 			if _quiet_ok_after >= 0.0 and _wait_total - _wait_left >= _quiet_ok_after:
+				prompt_done.emit(StringName(str((beats[beat_index] as Dictionary).get("line", ""))))
 				_next_beat()
 		Wait.OK:
 			_next_beat()

@@ -81,7 +81,10 @@ func _quiet_moment(t: TestRunner) -> void:
 		for i in ceili(2.0 / H.STEP):
 			s2.tick(H.STEP)
 		t.eq(s2.david.position, at, "%s: David does not walk while he plays" % k)
+		var done: Array = []
+		s2.prompt_done.connect(func(id: StringName) -> void: done.append(id))
 		s2.on_action_tap()
+		t.eq(done, [&"c4-1-quiet"], "%s: the prompt is withdrawn" % k)
 		t.falsy(s2.quiet_active(), "%s: OK goes on once the prompt has been up a moment" % k)
 	# The data says 12 seconds and the slow harp.
 	var beats: Array = H.stage_def("4-1-sad-news", RunModel.Mode.NORMAL).cutscene_beats()

@@ -110,6 +110,8 @@ func load_stage(def: StageDef) -> void:
 	s.line_requested.connect(_on_line)
 	if s.has_signal(&"music_requested"):
 		s.connect(&"music_requested", _on_music)
+	if s.has_signal(&"prompt_done"):
+		s.connect(&"prompt_done", _on_prompt_done)
 	s.gold_light_requested.connect(_lines.request_gold)
 	_slot.add_child(s)
 	s.setup(def, RunState.model, RunState.mods)
@@ -232,6 +234,12 @@ func _on_caption_started(text: String, reference: String, hold: float) -> void:
 ## A cutscene music cue (4.1 slow harp); an empty cue puts the main music back.
 func _on_music(cue: StringName) -> void:
 	Audio.play_music(Audio.MUSIC_MAIN if String(cue).is_empty() else cue)
+
+
+## What a prompt asked for has happened: it leaves the screen (or the queue) at once.
+func _on_prompt_done(line_id: StringName) -> void:
+	if _lines.drop(line_id):
+		_subtitle.clear()
 
 
 func _on_hit_taken(_amount: int) -> void:
