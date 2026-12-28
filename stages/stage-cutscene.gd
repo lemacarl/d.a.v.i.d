@@ -112,6 +112,7 @@ var _boy: ColorRect = null
 var _ok_glyph: Node2D = null
 ## The quiet moment's harp glow (4.1) and whether a music cue is playing for it.
 var _quiet: Node2D = null
+var _arrow_from: Vector2 = ARROW_FROM
 var _quiet_music: bool = false
 ## Seconds before OK may end the quiet moment (-1: OK never does).
 var _quiet_ok_after: float = -1.0
@@ -643,7 +644,7 @@ func _start_interactive(beat: Dictionary) -> bool:
 func _fly_arrow(delta: float) -> void:
 	_wait_left = maxf(_wait_left - delta, 0.0)
 	var k: float = clampf(1.0 - _wait_left / maxf(_wait_total, 0.01), 0.0, 1.0)
-	_arrow.position = ARROW_FROM.lerp(ARROW_TO, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC)
+	_arrow.position = _arrow_from.lerp(ARROW_TO, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC)
 	_trail.set_point_position(1, _arrow.position)
 	if k >= 1.0:
 		waiting = Wait.OK
@@ -1109,6 +1110,7 @@ func _hide_spotted() -> void:
 
 
 func _end_hide() -> void:
+	hide_ring.visible = false
 	runner.visible = false
 	david.set_flash(false)
 	_start_watch(_hide_beat)
@@ -1128,7 +1130,10 @@ func _start_watch(beat: Dictionary) -> bool:
 	_ok_line = str(beat.get("okLine", ""))
 	_arrow.visible = true
 	_arrow.rotation = 0.0
-	_arrow.position = ARROW_FROM
-	_trail.set_point_position(1, ARROW_FROM)
+	# In 3.3 Jonathan stands there with his bow: the arrow leaves from him.
+	_arrow_from = Vector2(ARCHER_X + 60.0, RUNNER_Y - 110.0) if beat.has("spots") else ARROW_FROM
+	_arrow.position = _arrow_from
+	_trail.set_point_position(0, _arrow_from)
+	_trail.set_point_position(1, _arrow_from)
 	_trail.visible = int(get_feature(&"arrowHintPerStage", 0)) > 0
 	return true

@@ -14,7 +14,7 @@ extends StagePlayBase
 ## streets (`guards` [{y, left, right, speed, sightPx}], fractions of the field); a guard sees David inside
 ## his lantern light unless David stands in a dark patch (`shadows` [{rect [fx, fy, fw, fh]}]). Seen for
 ## `noticeSec`, he and the guards near him run at David (`chaseSpeed`) and strike with their spears: each hit
-## costs a heart (`hearts-zero` in `lose`). David outruns them, hides, or uses his own spear (OK, `spear`),
+## costs a heart (`hearts-zero` in `lose`). A strike pushes him back the way he came. David hides, or uses his own spear (OK, `spear`),
 ## which sits a guard down for a while. Reaching the town gate (`gate` rect) wins. `alarmLine` is the
 ## prompt shown at the first alarm.
 ##
@@ -919,7 +919,7 @@ func in_shadow() -> bool:
 
 
 ## Guards walk their streets. One who sees David in his lantern light for `noticeSec` calls out and comes
-## for him with his spear, and so do the guards close by (`soldierCallPx`). David can outrun them, hide in a
+## for him with his spear, and so do the guards close by (`soldierCallPx`). David can hide in a
 ## dark garden until they give up, or sit one down with his own spear.
 func _streets_step(delta: float) -> void:
 	var hidden: bool = in_shadow()
@@ -943,6 +943,11 @@ func _streets_step(delta: float) -> void:
 		_set_chase_music(false)
 		_apply_visuals(play_event(&"win"))
 		win()
+
+
+## Back toward the window: being struck is never a short cut to the gate.
+func _knock_direction(_s: ActorSoldier) -> Vector2:
+	return david.position.direction_to(_start)
 
 
 func _raise_alarm(by: ActorSoldier) -> void:

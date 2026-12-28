@@ -363,7 +363,7 @@ func _try_hit() -> void:
 
 ## The host line queue ran dry: the arrows may start (arrow mode only; the other modes never wait).
 func on_lines_drained() -> void:
-	if _david != null:
+	if not def.param_string("harpLine").is_empty():
 		restore_prompt()
 	_gated = false
 

@@ -515,7 +515,6 @@
         "spear": true,
         "walkSpeed": 300,
         "chaseSpeed": 215,
-        "noticeSec": 0.8,
         "waves": [
           2,
           3,
@@ -564,7 +563,6 @@
       "modes": {
         "shepherd": {
           "params": {
-            "noticeSec": 1.8,
             "courage": 1
           }
         },

@@ -85,7 +85,7 @@ Modes: Lamb — Jerusalem guards drop no rocks; otherwise identical. Shepherd �
 - AC-1.3: Lion drops lamb after exactly 3 hits and flees after 3 more.
 - AC-1.6: Rhythm stage lasts 60 s and ends in the Saul line regardless of misses.
 - AC-2.6: In every mode, a forehead hit during the glow ends the fight with the fall cut-away; no body drawn.
-- AC-3.5: Normal ends day 3 with ≥400 men only if the scatter rules hold; the Narrator line plays on success.
+- AC-3.5: Every mode ends day 3 with 400 men; a soldier who reaches the cave scatters some until the next is driven off; the Narrator line plays on success.
 - AC-ALL-1: Every stage completes using D-pad, OK, Back only.
 - AC-ALL-2: Back pauses mid-stage; exits only from the title.
 - AC-ALL-3: No Blessing alters any scripted outcome.

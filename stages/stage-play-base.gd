@@ -250,9 +250,14 @@ func _soldier_strikes(s: ActorSoldier) -> bool:
 	request_sfx(&"bounce")
 	if s.position.distance_to(david.position) > ActorSoldier.STRIKE_REACH or not _contact_hit(1):
 		return false
-	var push: Vector2 = s.position.direction_to(david.position) * BalanceData.feel("bumpKnockbackPx")
+	var push: Vector2 = _knock_direction(s) * BalanceData.feel("bumpKnockbackPx")
 	david.position = (david.position + push).clamp(FIELD.position, FIELD.end)
 	return true
+
+
+## Override: which way a soldier's strike pushes David.
+func _knock_direction(s: ActorSoldier) -> Vector2:
+	return s.position.direction_to(david.position)
 
 
 ## Asks the host for the chase music while soldiers hunt David, and for the stage's own music after. When

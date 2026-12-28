@@ -469,7 +469,8 @@ func _step_attackers(delta: float) -> void:
 			continue
 		var near: bool = s.position.distance_to(david.position) <= def.param_float("turnOnDavidPx", 330.0)
 		# Only `attackersMax` go for David at once; the others press on to the cave.
-		if near and busy < _attackers_max and s.state == ActorSoldier.State.PATROL:
+		var walking: bool = s.state == ActorSoldier.State.PATROL or s.state == ActorSoldier.State.BACK
+		if near and busy < _attackers_max and walking:
 			s.raise_alarm()
 			busy += 1
 			_react(s, &"alarm")

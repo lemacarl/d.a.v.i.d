@@ -12,6 +12,8 @@ func run(t: TestRunner) -> void:
 	_restarts(t)
 	_chapter_flow(t)
 	_through_host(t)
+	_fatal_strike(t)
+	_prompt_after_rest(t)
 	for n in _made:
 		n.free()
 	RunState.end_run()
@@ -20,7 +22,7 @@ func run(t: TestRunner) -> void:
 
 ## Plays the three days with a simple player.
 func _three_days(t: TestRunner) -> void:
-	for mode in U.modes():
+	for mode in U.modes() + [RunModel.Mode.HARD]:
 		var rm: RunModel = RunModel.new()
 		var last: Dictionary = {}
 		for day in [1, 2, 3]:
@@ -123,11 +125,79 @@ func _through_host(t: TestRunner) -> void:
 	t.truthy(s != null, "the host builds the camp from its scene")
 	var el: float = 0.0
 	while el < 200.0 and not s.is_finished():
-		RunState.model.hearts = RunState.model.hearts_max
 		host._process(0.1)
 		U.camp_step(s)
 		el += 0.1
 	t.eq(RunState.model.followers, 135, "arrivals reach RunState.followers through the host")
+	host.clear_stage()
+	host.free()
+	Engine.time_scale = 1.0
+
+
+func _host_at(stage_id: String, mode: RunModel.Mode) -> StageHost:
+	RunState.start_chapter(3, mode)
+	U.go_to(RunState, stage_id)
+	var host: StageHost = StageHost.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(host)
+	host.load_stage(RunState.current_stage)
+	return host
+
+
+## The strike that takes the last heart ends the attempt: the rest of that frame cannot win the stage, whatever
+## David was about to reach.
+func _fatal_strike(t: TestRunner) -> void:
+	for stage_id in ["3-2-window", "3-5-day-2"]:
+		var host: StageHost = _host_at(stage_id, RunModel.Mode.NORMAL)
+		# As in the game, the failure screen clears the stage before the new attempt is loaded.
+		var s: StagePlayBase = host._stage as StagePlayBase
+		var seen: Dictionary = {"won": 0, "failed": 0, "win-line": 0}
+		var clear: Callable = func(_message: String) -> void:
+			seen["failed"] += 1
+			host.clear_stage()
+		RunState.run_failed.connect(clear)
+		s.stage_won.connect(func() -> void: seen["won"] += 1)
+		s.line_requested.connect(func(_sp: StringName, _tx: String, _r: String, id: StringName) -> void:
+			seen["win-line"] += 1 if id == &"c3-2w-david" else 0)
+		RunState.model.hearts = 1
+		var g: ActorSoldier = null
+		if s is StageStealth:
+			g = (s as StageStealth).guards[0]
+			s.david.position = (s as StageStealth).gate_rect.get_center()
+			g.position = s.david.position + Vector2(-80, 0)
+		else:
+			var camp: StageSurvivalCamp = s as StageSurvivalCamp
+			g = camp.soldiers[0]
+			camp._awake = true
+			camp.done = camp.goal
+			camp.david.position = Vector2(1240, 540)
+			g.position = camp.david.position + Vector2(80, 0)
+		g.state = ActorSoldier.State.WINDUP
+		g.timer = 0.01
+		s.tick(0.05)
+		t.eq(seen["failed"], 1, "%s: the last heart is gone" % stage_id)
+		t.eq(seen["won"], 0, "%s: ...so the same frame does not win" % stage_id)
+		t.eq(seen["win-line"], 0, "%s: ...and says no winning line" % stage_id)
+		t.falsy(RunState.awaiting_blessing, "%s: ...and no Blessing is offered" % stage_id)
+		t.eq(String(RunState.current_stage.id), stage_id, "%s: it is played again" % stage_id)
+		RunState.run_failed.disconnect(clear)
+		host.clear_stage()
+		host.free()
+	Engine.time_scale = 1.0
+
+
+## Shepherd: David rests, reads the encouragement, and then the prompt names the job again.
+func _prompt_after_rest(t: TestRunner) -> void:
+	var host: StageHost = _host_at("3-5-day-1", RunModel.Mode.SHEPHERD)
+	var s: StageSurvivalCamp = host._stage as StageSurvivalCamp
+	for i in 200:
+		host._lines.tick(0.1)
+	var ids: Array = []
+	s.line_requested.connect(func(_sp: StringName, _tx: String, _r: String, id: StringName) -> void: ids.append(id))
+	host._on_tired(1.0)
+	for i in 200:
+		host._lines.tick(0.1)
+	t.eq(ids, [&"c3-5-tut-gather"], "after a rest the goal prompt comes back, once")
+	host._on_rest_over()
 	host.clear_stage()
 	host.free()
 	Engine.time_scale = 1.0

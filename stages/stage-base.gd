@@ -121,6 +121,15 @@ func win() -> void:
 	stage_won.emit()
 
 
+## The host is done with this stage (a restart, the next stage, the title). It may still be in the middle of a
+## frame, for example when a strike took the last heart: nothing it does from now on reaches the host or the run.
+func retire() -> void:
+	_finished = true
+	for sig in (get_script() as Script).get_script_signal_list():
+		for c in get_signal_connection_list(StringName(str(sig["name"]))):
+			disconnect(StringName(str(sig["name"])), c["callable"] as Callable)
+
+
 ## Reports a failure. Returns false (and the stage keeps running) if the mode vetoes it.
 func fail(reason: StringName) -> bool:
 	if _finished or mods == null:
@@ -214,6 +223,11 @@ func show_prompt(key: String) -> void:
 	var l: Dictionary = LineBook.line(StringName(def.param_string(key))) if def != null else {}
 	if not l.is_empty():
 		emit_story_line(l)
+
+
+## Something else than a story line has taken the prompt's place (the host's words while David rests).
+func cover_prompt() -> void:
+	_prompt_covered = not _prompt_line.is_empty()
 
 
 ## Shows the last prompt again when a story line has taken its place (call it from `on_lines_drained`).

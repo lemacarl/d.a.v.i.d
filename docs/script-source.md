@@ -280,7 +280,7 @@ Saul: I will pin David to the wall! (1 Sam 18:11)
 David (escaping): LORD, be my hiding place!
 
 ### 3.2b Stage — out through the window
-Night in the town. Saul's men watch David's house (1 Sam 19:11–12). Stealth stage: David slips from the window to the town gate. Guards carry lanterns along the streets; inside a lantern's light David is seen unless he stands in a dark garden. Seen for a moment, the guard and those near him run at him and strike with their spears; each hit costs a heart. David outruns them, hides in a garden until they give up, or uses his own spear (OK), which sits a guard down, dizzy, for a while. From here on David is a fugitive, not a shepherd: he carries a spear and no staff or sling. In Lamb mode there are no guards.
+Night in the town. Saul's men watch David's house (1 Sam 19:11–12). Stealth stage: David slips from the window to the town gate. Guards carry lanterns along the streets; inside a lantern's light David is seen unless he stands in a dark garden. Seen for a moment, the guard and those near him run at him and strike with their spears; each hit costs a heart and pushes him back the way he came. They are faster than he is: David hides in a garden until they give up, or uses his own spear (OK), which sits a guard down, dizzy, for a while. From here on David is a fugitive, not a shepherd: he carries a spear and no staff or sling. In Lamb mode there are no guards.
 Narrator: Saul sent men to watch David's house all night. (1 Sam 19:11)
 Michal: Run tonight, David, or tomorrow they will kill you!
 Narrator: Michal let David down through a window, and he escaped. (1 Sam 19:12)
