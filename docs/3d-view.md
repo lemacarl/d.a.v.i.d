@@ -1,7 +1,7 @@
 # Shepherd King: 3D view
 
-Since 0.5.0 every stage is shown as a lit, real-time 3D world (Godot 3D, Compatibility renderer, no extra
-assets: every model is built from primitive meshes at load). The game rules did not move: stages still
+Since 0.5.0 every stage is shown as a lit, real-time 3D world (Godot 3D, Compatibility renderer; every
+model is built in code at load). The game rules did not move: stages still
 run on the 1920 x 1080 play plane, so every stage contract, balance number, test and scripted outcome
 is exactly as before.
 
@@ -26,12 +26,32 @@ is exactly as before.
 - Field stages use a three-quarter camera (34 deg FOV, 40 deg pitch). Models keep roughly their 2D
   on-screen size with depth (`View3D.depth_comp`) so a hit radius looks the same across the field.
 
+## The drawn look (pen and wash)
+
+Everything solid is drawn as an ink-and-watercolour illustration: natural proportions, soft stepped light,
+pen hatching in the shade, drawn creases, and an ink outline.
+
+- **One material.** `Ink3D.material()` draws every solid model; `Ink3D.ground()` draws ground, floors, walls
+  and water; `Ink3D.shadow_material()` presses a model flat along the sun's rays as a hatched shadow. They are
+  unshaded: light is worked out per vertex from global shader values (`[shader_globals]` in
+  `project.godot`), which `View3D._light()` sends from its sun, ambient light and lamps. A lamp must come from
+  `Sets3D.lamp()` to be seen, and at most six show at once.
+- **One mesh per moving part.** An `Ink3D.Pen` draws lofts, balls, rods, boxes and hoops into a single mesh.
+  Paint is vertex colour, creases sit in `UV2.y`, and the outline is a second, inside-out copy of the shape
+  that the shader pushes a few pixels outward (`UV2.x = 1`). A person is 5 to 7 draw calls, where loose
+  primitives took about 25. Shapes and painted meshes are cached and shared.
+- **Detail by camera.** Field cameras set `Ink3D.fine = false`, which leaves out eyelids, ears and similar.
+- **Walking.** `Mirror3D.rig()` finds the limbs (`LegL`, `LegR`, `LegA*`, `LegB*`, `ArmL`, `ArmR`) and swings them.
+- **Textures.** `view3d/ink-hatch.png` and `view3d/ink-ground.png` come from `tools/make-ink-textures.py`; the
+  picture behind the menus comes from `tools/draw-menu-backdrop.gd`. All are original.
+
 ## Files
 
 | File | What it does |
 |---|---|
 | `view3d/view-3d.gd` | Camera, light, environment, the mapping, mirror discovery |
-| `view3d/kit-3d.gd` | Shared meshes and materials; people, sheep, lion, bear, props |
+| `view3d/ink-3d.gd`, `view3d/ink*.gdshader` | The drawn look: materials, light, the mesh-drawing Pen |
+| `view3d/kit-3d.gd` | People, animals and props, drawn with the Pen |
 | `view3d/mirror-3d.gd` | Base stand-in (placement, blink when hurt, walk bob, heading) |
 | `view3d/mirror-actors.gd` | Stand-ins for every field actor |
 | `view3d/mirror-shapes.gd` | Terrain by role, maze walls, charge lane, falling rocks, trees, houses |
@@ -42,6 +62,6 @@ is exactly as before.
 
 ## Not done yet
 
-- Title, chapter select, Blessing cards and summary screens are still 2D menus.
-- Not yet measured on the Google TV box: the view uses no real-time shadows (blob shadows), shared
-  materials and a handful of omni lights, but frame time on armeabi-v7a needs an on-device check.
+- Title, chapter select, Blessing cards and summary screens are 2D menus over a still drawn picture.
+- The drawn look has not been measured on the Google TV box yet. Against the look before it, a stage takes
+  25 to 70 % fewer draw calls and about 1.5 to 2 times the triangles.

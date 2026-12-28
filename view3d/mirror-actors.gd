@@ -102,6 +102,7 @@ class Predator extends Mirror3D:
 			var m: Node3D = Kit3D.canine(Color(0.47, 0.49, 0.54) if wolf else Color(0.76, 0.58, 0.32), (1.25 if wolf else 0.95) * k())
 			node.add_child(m)
 			_body = m.get_node("Body")
+			rig()
 		node.visible = node.visible and p.state != ActorPredator.State.TELEGRAPH and p.state != ActorPredator.State.INACTIVE
 		if p.state == ActorPredator.State.FLEE or p.afraid > 0.0:
 			if _body != null:
@@ -275,14 +276,14 @@ class Goliath extends Mirror3D:
 		var h: float = 472.0 / 0.9 * view.m_per_px(feet_p)
 		var n: Node3D = Kit3D.person({"height": h, "robe": Color(0.5, 0.36, 0.2), "armor": Color(0.72, 0.52, 0.22), "hat": &"helmet", "beard": Color(0.2, 0.14, 0.1), "hair": Color(0.15, 0.1, 0.08), "spear": true, "sash": Color(0.55, 0.38, 0.18)})
 		_head = n.get_node("Body/Head")
-		_glow = Kit3D.orb(h * 0.05, Color(1.0, 0.95, 0.45))
-		_glow.position = Vector3(0, h * 0.05, h * 0.105)
+		_glow = Kit3D.orb(h * 0.028, Color(1.0, 0.95, 0.45))
+		_glow.position = Vector3(0, h * 0.04, h * 0.085)
 		_head.add_child(_glow)
 		var halo: MeshInstance3D = Kit3D.orb(h * 0.1, Color(1.0, 0.9, 0.4, 0.35))
-		halo.material_override = Kit3D.glow_mat(Color(1.0, 0.9, 0.4, 0.5))
+		halo.material_override = Kit3D.glow_mat(Color(1.0, 0.8, 0.3, 0.4))
 		_glow.add_child(halo)
 		halo.scale = Vector3.ONE * 2.0
-		_mouth = Kit3D.part(_head, Kit3D.sphere_mesh(), Color(0.25, 0.1, 0.1), Vector3(0, -h * 0.045, h * 0.1), Vector3(h * 0.05, h * 0.04, h * 0.02))
+		_mouth = Kit3D.part(_head, Kit3D.sphere_mesh(), Color(0.25, 0.1, 0.1), Vector3(0, -h * 0.05, h * 0.072), Vector3(h * 0.045, h * 0.035, h * 0.02))
 		Kit3D.blob_shadow(n, h * 0.2)
 		yaw = view.yaw_for(feet_p, Vector2.LEFT) * 0.6
 		return n
@@ -307,8 +308,10 @@ class Shield extends Mirror3D:
 	func build() -> Node3D:
 		var h: float = 190.0 / 0.9 * view.m_per_px(feet())
 		var n: Node3D = Kit3D.person({"height": h, "robe": Color(0.5, 0.25, 0.2), "hat": &"helmet", "hat_color": Color(0.7, 0.55, 0.2)})
-		var sh: MeshInstance3D = Kit3D.part(n, Kit3D.box_mesh(), Color(0.78, 0.62, 0.28), Vector3(0, h * 0.5, h * 0.25), Vector3(h * 0.5, h * 0.85, h * 0.06))
-		Kit3D.part(sh, Kit3D.box_mesh(), Color(0.6, 0.45, 0.18), Vector3(0, 0, 0.6), Vector3(0.75, 0.88, 0.5))
+		# A tower shield: a bronze frame, a hide face and a boss.
+		Kit3D.part(n, Kit3D.box_mesh(), Color(0.78, 0.62, 0.28), Vector3(0, h * 0.5, h * 0.25), Vector3(h * 0.5, h * 0.85, h * 0.05))
+		Kit3D.part(n, Kit3D.box_mesh(), Color(0.6, 0.45, 0.18), Vector3(0, h * 0.5, h * 0.28), Vector3(h * 0.38, h * 0.74, h * 0.02))
+		Kit3D.part(n, Kit3D.sphere_mesh(), Color(0.78, 0.62, 0.28), Vector3(0, h * 0.5, h * 0.29), Vector3(h * 0.16, h * 0.16, h * 0.08))
 		Kit3D.blob_shadow(n, h * 0.3)
 		face_motion = false
 		yaw = -PI * 0.35
@@ -589,10 +592,8 @@ class Hazard extends Mirror3D:
 		var n: Node3D = Node3D.new()
 		match h.kind:
 			&"goat":
-				var g: Node3D = Kit3D.canine(Color(0.86, 0.84, 0.78), 1.0 * k())
-				var head: Node3D = g.get_node("Body")
-				Kit3D.part(head, Kit3D.cone_mesh(), Color(0.3, 0.25, 0.2), Vector3(-0.06, 0.72, 0.28) * k(), Vector3(0.04, 0.2, 0.04) * k(), Vector3(-0.4, 0, 0))
-				Kit3D.part(head, Kit3D.cone_mesh(), Color(0.3, 0.25, 0.2), Vector3(0.06, 0.72, 0.28) * k(), Vector3(0.04, 0.2, 0.04) * k(), Vector3(-0.4, 0, 0))
+				var g: Node3D = Kit3D.goat(Color(0.86, 0.84, 0.78), 1.0 * k())
+				g.name = "Goat"
 				n.add_child(g)
 				face_motion = true
 			&"rolling-rock":
@@ -601,14 +602,11 @@ class Hazard extends Mirror3D:
 				n.add_child(_rock)
 				Kit3D.blob_shadow(n, 0.45 * k())
 			_:
-				var body: Node3D = Node3D.new()
-				n.add_child(body)
-				Kit3D.part(body, Kit3D.box_mesh(), Color(0.55, 0.36, 0.18), Vector3(0, 0.55, 0) * k(), Vector3(1.4, 0.35, 0.9) * k())
-				Kit3D.part(body, Kit3D.box_mesh(), Color(0.8, 0.65, 0.3), Vector3(0, 0.82, 0) * k(), Vector3(1.1, 0.25, 0.7) * k())
-				for x in [-0.45, 0.45]:
-					for z in [-0.5, 0.5]:
-						var w: MeshInstance3D = Kit3D.part(body, Kit3D.cyl_mesh(), Color(0.25, 0.18, 0.12), Vector3(x, 0.3, z) * k(), Vector3(0.6, 0.08, 0.6) * k(), Vector3(PI * 0.5, 0, 0))
-						_wheels.append(w)
+				var c: Node3D = Kit3D.cart(1.0 * k())
+				n.add_child(c)
+				for w in c.get_children():
+					if w.name.begins_with("Wheel"):
+						_wheels.append(w as Node3D)
 				Kit3D.blob_shadow(n, 0.8 * k())
 		return n
 
@@ -730,12 +728,9 @@ class Face extends Mirror3D:
 	func build() -> Node3D:
 		var n: Node3D = Node3D.new()
 		var r: float = 0.5
-		Kit3D.part(n, Kit3D.sphere_mesh(), Kit3D.SKIN, Vector3.ZERO, Vector3.ONE * r * 2.0)
-		Kit3D.part(n, Kit3D.hemi_mesh(), Color(0.65, 0.55, 0.3), Vector3(0, 0.12, -0.02), Vector3.ONE * r * 2.15)
-		for x in [-0.18, 0.18]:
-			Kit3D.part(n, Kit3D.sphere_mesh(), Color.WHITE, Vector3(x, 0.05, 0.42), Vector3.ONE * 0.24)
-			Kit3D.part(n, Kit3D.sphere_mesh(), Kit3D.DARK, Vector3(x, 0.05, 0.53), Vector3.ONE * 0.08)
-		Kit3D.part(n, Kit3D.sphere_mesh(), Color(0.3, 0.1, 0.1), Vector3(0, -0.24, 0.44), Vector3(0.16, 0.14, 0.06))
+		var head: Node3D = Kit3D.model("frightened", Kit3D.draw_frightened, {"skin": Kit3D.SKIN, "hair": Color(0.2, 0.13, 0.09), "lips": Color(0.3, 0.1, 0.1), "hat": Color(0.65, 0.55, 0.3), "beard": Color(0.2, 0.13, 0.09)}, false)
+		head.scale = Vector3.ONE * r * 11.0
+		n.add_child(head)
 		return n
 
 	func sync(delta: float) -> void:

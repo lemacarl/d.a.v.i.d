@@ -113,7 +113,7 @@ class NightHills extends SceneSet:
 			s.get_node("Body").position.y = -0.12
 			n.add_child(s)
 			_sheep.append(s)
-		var light: OmniLight3D = OmniLight3D.new()
+		var light: OmniLight3D = Sets3D.lamp()
 		light.light_color = Color(1.0, 0.92, 0.7)
 		light.light_energy = 1.2
 		light.omni_range = 30.0
@@ -158,7 +158,7 @@ class House extends SceneSet:
 		var bowl2: Node3D = Kit3D.jar(0.3, Color(0.85, 0.7, 0.4))
 		bowl2.position = Vector3(0.45, 0.8, 0)
 		table.add_child(bowl2)
-		var lamp: OmniLight3D = OmniLight3D.new()
+		var lamp: OmniLight3D = Sets3D.lamp()
 		lamp.light_color = Color(1.0, 0.85, 0.6)
 		lamp.light_energy = 1.0
 		lamp.omni_range = 14.0
@@ -182,7 +182,7 @@ class HarpRoom extends SceneSet:
 	func build() -> Node3D:
 		var n: Node3D = Node3D.new()
 		var wall_z: float = view.ground(Vector2(960, 600)).z
-		Sets3D.ground_plane(n, Color(0.34, 0.21, 0.13))
+		Sets3D.ground_plane(n, Color(0.34, 0.21, 0.13), &"plain")
 		var wall: Node3D = Sets3D.wall(view, n, wall_z, Color(0.42, 0.3, 0.24))
 		for x in [70.0, 1790.0]:
 			var col: Vector3 = view.ground(Vector2(x + 30.0, 790))
@@ -198,7 +198,7 @@ class HarpRoom extends SceneSet:
 			flame.position = base + Vector3(0, 0.9, 0)
 			n.add_child(flame)
 			_flames.append(flame)
-			var l: OmniLight3D = OmniLight3D.new()
+			var l: OmniLight3D = Sets3D.lamp()
 			l.light_color = Color(1.0, 0.72, 0.35)
 			l.omni_range = 5.0
 			l.position = base + Vector3(0, 1.0, 0.6)
@@ -230,7 +230,7 @@ class HarpRoom extends SceneSet:
 	func update(_d: float) -> void:
 		var r: ActorHarpRoom = src as ActorHarpRoom
 		var b: float = r.shown
-		view.env.ambient_light_energy = 0.25 + 0.7 * b
+		view.env.ambient_light_energy = 0.55 + 0.6 * b
 		for i in _flames.size():
 			var power: float = clampf(b * float(ActorHarpRoom.LAMPS) - float(i), 0.0, 1.0)
 			var lit: bool = b > float(i) / float(ActorHarpRoom.LAMPS) + 0.0001

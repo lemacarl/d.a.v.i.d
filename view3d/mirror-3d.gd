@@ -21,7 +21,10 @@ var yaw: float = 0.0
 var speed_px: float = 0.0
 var _last: Vector2 = Vector2.INF
 var _phase: float = 0.0
+var _moving: bool = false
 var _body: Node3D = null
+## Limbs that swing while walking: [pivot, direction, reach] (see `rig`).
+var _limbs: Array = []
 
 
 func _init(source: CanvasItem, v: View3D) -> void:
@@ -36,7 +39,20 @@ func attach() -> void:
 		node = Node3D.new()
 	_body = node.get_node_or_null("Body") as Node3D
 	view.add_child(node)
+	rig()
 	sync(0.0)
+
+
+## Finds the legs and arms of the model, so they swing as it walks. Call again after changing `_body`.
+func rig() -> void:
+	_limbs.clear()
+	if _body == null or not walk_anim:
+		return
+	for l in _body.find_children("Leg*", "Node3D", true, false):
+		var first: bool = l.name.begins_with("LegL") or l.name.begins_with("LegA")
+		_limbs.append([l, 1.0 if first else -1.0, 0.5])
+	for l in _body.find_children("Arm*", "Node3D", true, false):
+		_limbs.append([l, -1.0 if l.name == &"ArmL" else 1.0, 0.3])
 
 
 ## Override: the 3D model (root at the feet, facing +z).
@@ -86,7 +102,11 @@ func sync(delta: float) -> void:
 	if walk_anim and _body != null:
 		var k: float = clampf(speed_px / 120.0, 0.0, 1.0)
 		_phase += delta * (6.0 + 6.0 * k)
-		_body.position.y = absf(sin(_phase)) * 0.06 * k
+		_body.position.y = absf(cos(_phase)) * 0.04 * k
+		if k > 0.01 or _moving:
+			_moving = k > 0.01
+			for l in _limbs:
+				(l[0] as Node3D).rotation.x = sin(_phase) * float(l[1]) * float(l[2]) * k if _moving else 0.0
 	update(delta)
 
 

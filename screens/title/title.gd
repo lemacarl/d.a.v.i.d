@@ -1,5 +1,5 @@
 extends Control
-## Title: heading and prompt from data, a bouncing placeholder sheep beside the OK button.
+## Title: heading and prompt from data, over the drawn evening scene.
 
 signal start_requested
 
@@ -8,6 +8,7 @@ const HEADING_SIZE: int = 96
 
 func _ready() -> void:
 	Audio.play_music(Audio.MUSIC_MAIN)
+	add_child(MenuBackdrop.new(0.12))
 	var safe: SafeArea = SafeArea.new()
 	add_child(safe)
 	var center: CenterContainer = CenterContainer.new()
@@ -26,7 +27,6 @@ func _ready() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 48)
 	box.add_child(row)
-	row.add_child(IconShape.new(IconShape.Kind.SHEEP, 160.0))
 	var ok: Button = Button.new()
 	ok.text = parts[1] if not parts[1].is_empty() else parts[0]
 	ok.custom_minimum_size = Vector2(720, 128)

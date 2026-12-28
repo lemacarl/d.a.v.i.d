@@ -13,6 +13,7 @@ const STAGE_FONT_SIZE: int = 26
 
 
 func _ready() -> void:
+	add_child(MenuBackdrop.new(0.7))
 	var safe: SafeArea = SafeArea.new()
 	add_child(safe)
 	var box: VBoxContainer = VBoxContainer.new()
