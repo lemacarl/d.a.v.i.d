@@ -16,39 +16,41 @@ static func canvas_rect(view: View3D, c: Control) -> Rect2:
 	return Rect2(view.plane_pos(c), c.size * c.get_global_transform().get_scale())
 
 
-## Builds walls standing up from ground footprints (each footprint a quad of 4 ground points).
+## Builds walls standing up from ground footprints (each footprint a quad of 4 ground points), in one
+## mesh with drawn edges.
 static func prisms(footprints: Array, height: float, side: Color, top: Color) -> MeshInstance3D:
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pen: Ink3D.Pen = Ink3D.Pen.new()
+	var up: Vector3 = Vector3(0, height, 0)
 	for fp in footprints:
 		var q: PackedVector3Array = fp
-		var up: Vector3 = Vector3(0, height, 0)
-		st.set_color(top)
-		_tri(st, q[0] + up, q[1] + up, q[2] + up)
-		_tri(st, q[0] + up, q[2] + up, q[3] + up)
-		st.set_color(side)
-		for i in 4:
-			var a: Vector3 = q[i]
-			var b: Vector3 = q[(i + 1) % 4]
-			_tri(st, a, b, b + up)
-			_tri(st, a, b + up, a + up)
-	st.generate_normals()
+		pen.hexa(side, PackedVector3Array([q[0], q[1], q[2], q[3], q[0] + up, q[1] + up, q[2] + up, q[3] + up]), Transform3D.IDENTITY, true, top)
+	return Ink3D.instance(pen.painted({}))
+
+
+## Many flat canvas rectangles on the ground as one mesh (a maze floor).
+static func tiles(view: View3D, rects: Array, c: Color) -> MeshInstance3D:
+	var v: PackedVector3Array = PackedVector3Array()
+	var idx: PackedInt32Array = PackedInt32Array()
+	for r in rects:
+		var at: int = v.size()
+		for p in rect_ground(view, r):
+			v.append(p + Vector3(0, 0.01, 0))
+		idx.append_array(PackedInt32Array([at, at + 1, at + 2, at, at + 2, at + 3]))
+	var n: PackedVector3Array = PackedVector3Array()
+	n.resize(v.size())
+	n.fill(Vector3.UP)
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_INDEX] = idx
+	var mesh: ArrayMesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	var m: MeshInstance3D = MeshInstance3D.new()
-	m.mesh = st.commit()
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.roughness = 1.0
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	m.material_override = material
+	m.mesh = mesh
+	m.material_override = Ink3D.ground(c, &"earth")
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
-
-
-static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
-	st.add_vertex(a)
-	st.add_vertex(b)
-	st.add_vertex(c)
 
 
 ## A ground patch, boulder, bush, pool, cave or other piece, chosen by the ColorRect's role.
@@ -108,11 +110,7 @@ class Patch extends Mirror3D:
 					var fr: MeshInstance3D = Kit3D.part(fb, Kit3D.sphere_mesh(), Color(0.85, 0.3, 0.3) if i % 2 == 0 else Color(0.95, 0.75, 0.25), Vector3(cos(a) * width_m * 0.3, width_m * 0.35, sin(a) * width_m * 0.3), Vector3.ONE * width_m * 0.12)
 					fr.name = "Fruit%d" % i
 			&"water-pool":
-				node.add_child(Kit3D.ground_poly(MirrorShapes.rect_ground(view, r.grow(-6.0)), Color(0.3, 0.55, 0.85), 0.03))
-				for i in 3:
-					var rk: Node3D = Kit3D.boulder(width_m * 0.22, Color(0.55, 0.55, 0.58))
-					rk.position = view.ground(Vector2(r.position.x + r.size.x * (0.1 + 0.4 * float(i)), r.end.y))
-					node.add_child(rk)
+				_pool(r, width_m)
 			&"cave":
 				_cave(r, c)
 			&"ledge":
@@ -126,9 +124,7 @@ class Patch extends Mirror3D:
 				by.position = foot
 				node.add_child(by)
 			&"water":
-				var w: MeshInstance3D = Kit3D.ground_poly(MirrorShapes.rect_ground(view, r), c.lightened(0.05), 0.02)
-				(w.material_override as StandardMaterial3D).emission_enabled = true
-				(w.material_override as StandardMaterial3D).emission = c.darkened(0.4)
+				var w: MeshInstance3D = Kit3D.ground_poly(MirrorShapes.rect_ground(view, r), c.lightened(0.05), 0.02, &"water")
 				node.add_child(w)
 				# Ripples: pale flat discs that drift along the stream.
 				for i in 7:
@@ -143,10 +139,32 @@ class Patch extends Mirror3D:
 			_:
 				node.add_child(Kit3D.ground_poly(MirrorShapes.rect_ground(view, r), c, 0.005 + 0.002 * float(src.get_index() % 5)))
 
+	## A spring: an uneven round pool with a dark bank and stones along it.
+	func _pool(r: Rect2, width_m: float) -> void:
+		for edge in [[1.0, Color(0.2, 0.17, 0.14), 0.025, &"plain"], [0.9, Color(0.3, 0.55, 0.85), 0.03, &"water"]]:
+			var rim: PackedVector3Array = PackedVector3Array()
+			for i in 20:
+				var a: float = TAU * float(i) / 20.0
+				var k: float = float(edge[0]) * (0.94 + 0.06 * sin(a * 3.0 + 1.0))
+				rim.append(view.ground(r.get_center() + Vector2(cos(a), sin(a)) * r.size * 0.5 * k))
+			node.add_child(Kit3D.ground_poly(rim, edge[1], edge[2], edge[3]))
+		for i in 7:
+			var a: float = TAU * (float(i) + 0.3) / 7.0
+			var rk: Node3D = Kit3D.boulder(width_m * (0.15 + 0.03 * float(i * 2 % 3)), Color(0.55, 0.52, 0.48))
+			rk.position = view.ground(r.get_center() + Vector2(cos(a), sin(a)) * r.size * 0.5)
+			node.add_child(rk)
+
 	func _cave(r: Rect2, c: Color) -> void:
 		# A rock cliff with the cave mouth (the rect) dark inside it.
-		var fp: PackedVector3Array = MirrorShapes.rect_ground(view, r)
-		node.add_child(Kit3D.ground_poly(fp, c, 0.02))
+		# The mouth is an arch: straight sides under a round top, with a pen line round it.
+		for edge in [[10.0, Color(0.09, 0.07, 0.07), 0.015], [0.0, c, 0.02]]:
+			var e: Rect2 = r.grow(edge[0])
+			var top: float = minf(e.size.y * 0.5, e.size.x * 0.5)
+			var mouth: PackedVector3Array = PackedVector3Array([view.ground(e.end), view.ground(Vector2(e.position.x, e.end.y))])
+			for i in 13:
+				var a: float = PI * float(i) / 12.0
+				mouth.append(view.ground(Vector2(e.get_center().x - cos(a) * e.size.x * 0.5, e.position.y + top - sin(a) * top)))
+			node.add_child(Kit3D.ground_poly(mouth, edge[1], edge[2], &"plain"))
 		var back: Rect2 = Rect2(r.position.x - 60.0, r.position.y - 30.0, r.size.x + 120.0, 40.0)
 		node.add_child(MirrorShapes.prisms([MirrorShapes.rect_ground(view, back)], 2.2, Color(0.4, 0.34, 0.3), Color(0.5, 0.43, 0.36)))
 		var arch: Node3D = Kit3D.boulder(1.0, Color(0.42, 0.36, 0.32))
@@ -227,9 +245,10 @@ class Basket extends Mirror3D:
 
 	func build() -> Node3D:
 		var n: Node3D = Node3D.new()
-		Kit3D.part(n, Kit3D.cyl_mesh(), Color(0.7, 0.5, 0.2), Vector3(0, 1.08, 0), Vector3(0.42, 0.16, 0.42))
+		var h: float = 1.0 * k()
+		Kit3D.part(n, Kit3D.cyl_mesh(), Color(0.7, 0.5, 0.2), Vector3(0, 0.94, 0) * h, Vector3(0.34, 0.1, 0.34) * h)
 		for i in 3:
-			Kit3D.part(n, Kit3D.sphere_mesh(), Color(0.85, 0.62, 0.3), Vector3((float(i) - 1.0) * 0.1, 1.18, 0.0), Vector3(0.14, 0.09, 0.2))
+			Kit3D.part(n, Kit3D.sphere_mesh(), Color(0.85, 0.62, 0.3), Vector3((float(i) - 1.0) * 0.09, 1.0, 0.0) * h, Vector3(0.12, 0.08, 0.18) * h)
 		return n
 
 	func feet() -> Vector2:
@@ -260,10 +279,8 @@ class MazeBoard extends Mirror3D:
 				else:
 					floor_b.append(r)
 		n.add_child(MirrorShapes.prisms(walls, 0.55, Color(0.33, 0.29, 0.3), Color(0.46, 0.41, 0.4)))
-		for r in floor_a:
-			n.add_child(Kit3D.ground_poly(MirrorShapes.rect_ground(view, r), Color(0.5, 0.43, 0.33), 0.01))
-		for r in floor_b:
-			n.add_child(Kit3D.ground_poly(MirrorShapes.rect_ground(view, r), Color(0.55, 0.47, 0.36), 0.01))
+		n.add_child(MirrorShapes.tiles(view, floor_a, Color(0.6, 0.52, 0.4)))
+		n.add_child(MirrorShapes.tiles(view, floor_b, Color(0.65, 0.56, 0.43)))
 		if b.goal_cell.x >= 0:
 			var c: Vector2 = o + (Vector2(b.goal_cell) + Vector2(0.5, 0.5)) * b.tile
 			var shaft: MeshInstance3D = Kit3D.ground_poly(MirrorShapes.rect_ground(view, Rect2(c - Vector2.ONE * b.tile * 0.45, Vector2.ONE * b.tile * 0.9)), Color(0.05, 0.12, 0.2), 0.02)
@@ -352,8 +369,7 @@ class VillagerHouse extends Mirror3D:
 		var hv: ActorVillagerHouse = src as ActorVillagerHouse
 		_plain = Kit3D.part(n, Kit3D.box_mesh(), hv.door, Vector3(0, 55.0 * m, 100.0 * m + 0.02), Vector3(70.0 * m, 110.0 * m, 0.03))
 		_dark = Kit3D.part(n, Kit3D.box_mesh(), hv.door.darkened(0.6), Vector3(0, 55.0 * m, 100.0 * m + 0.025), Vector3(70.0 * m, 110.0 * m, 0.035))
-		_door = Kit3D.part(n, Kit3D.box_mesh(), Color(1.0, 0.88, 0.45), Vector3(0, 55.0 * m, 100.0 * m + 0.03), Vector3(70.0 * m, 110.0 * m, 0.04))
-		_door.material_override = Kit3D.mat(Color(1.0, 0.88, 0.45), true)
+		_door = Kit3D.bright_box(n, Color(1.0, 0.88, 0.45), Vector3(0, 55.0 * m, 100.0 * m + 0.03), Vector3(70.0 * m, 110.0 * m, 0.04))
 		n.position.z = -100.0 * m
 		var root: Node3D = Node3D.new()
 		root.add_child(n)
@@ -369,7 +385,7 @@ class VillagerHouse extends Mirror3D:
 ## The bear's warning lane (1.4): a red band on the ground with chevrons running the way it will charge.
 class ChargeLane extends Mirror3D:
 	var _band: MeshInstance3D = null
-	var _band_mat: StandardMaterial3D = null
+	var _band_mat: ShaderMaterial = null
 	var _chev: Array[Node3D] = []
 	var _key: String = ""
 
@@ -402,7 +418,7 @@ class ChargeLane extends Mirror3D:
 				_band.free()
 			var r: Rect2 = Rect2(o.x, o.y - l.half_height, l.length, l.half_height * 2.0)
 			_band = Kit3D.ground_poly(MirrorShapes.rect_ground(view, r), Color(1.0, 0.12, 0.1, 0.5), 0.02)
-			_band_mat = _band.material_override as StandardMaterial3D
+			_band_mat = _band.material_override as ShaderMaterial
 			node.add_child(_band)
 			for e in [r.position.y, r.end.y]:
 				var edge: MeshInstance3D = Kit3D.ground_poly(MirrorShapes.rect_ground(view, Rect2(r.position.x, e - 5.0, r.size.x, 10.0)), Color(1.0, 0.85, 0.15), 0.025)
@@ -410,7 +426,7 @@ class ChargeLane extends Mirror3D:
 		var t: float = view.clock
 		var pulse: float = 0.5 + 0.5 * sin(t * 9.0)
 		var a: float = ((0.58 if l.strong else 0.38) + 0.14 * pulse) * (0.5 if l.dimmed else 1.0)
-		_band_mat.albedo_color.a = a
+		_band_mat.set_shader_parameter(&"paint", Color(1.0, 0.12, 0.1, a))
 		var spacing: float = ActorChargeLane.SPACING
 		var n: int = mini(int(l.length / spacing), _chev.size())
 		var slide: float = t * ActorChargeLane.SLIDE_PX_PER_SEC

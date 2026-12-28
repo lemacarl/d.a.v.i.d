@@ -169,7 +169,7 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 			look(view, &"interior")
 			var t: Node3D = Kit3D.tent(9.0, Color(0.55, 0.42, 0.3))
 			t.position = view.ground(Vector2(960, 560))
-			t.rotation.y = PI * 0.5
+			t.rotation.y = 0.12
 			d.add_child(t)
 			var stand: Node3D = Kit3D.person({"height": 1.4, "robe": Color(0.55, 0.55, 0.6), "armor": Color(0.72, 0.62, 0.35), "hat": &"helmet", "shield": true})
 			stand.position = view.ground(Vector2(1500, 720))
@@ -216,7 +216,7 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 			look(view, &"day")
 			far_hills(view, d, Color(0.65, 0.6, 0.48), Color(0.55, 0.5, 0.38))
 			army(view, d, Vector2(760, 640), Color(0.5, 0.45, 0.3), 16, false)
-			var donkey: Node3D = Kit3D.canine(Color(0.5, 0.45, 0.42), 2.2)
+			var donkey: Node3D = Kit3D.donkey(2.2)
 			donkey.position = view.ground(Vector2(1350, 660))
 			donkey.rotation.y = -PI * 0.5
 			d.add_child(donkey)
@@ -236,7 +236,7 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 			d.add_child(runner)
 		&"palace-night":
 			look(view, &"night")
-			city(view, d, 600.0)
+			city(view, d, 600.0, Color(0.4, 0.36, 0.34))
 			for x in [500.0, 1420.0]:
 				var lamp: Node3D = Node3D.new()
 				lamp.position = view.ground(Vector2(x, 720))
@@ -245,7 +245,7 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 				var fl: MeshInstance3D = Kit3D.orb(0.15, Color(1.0, 0.8, 0.4))
 				fl.position = Vector3(0, 1.5, 0)
 				lamp.add_child(fl)
-				var ol: OmniLight3D = OmniLight3D.new()
+				var ol: OmniLight3D = Sets3D.lamp()
 				ol.light_color = Color(1.0, 0.75, 0.4)
 				ol.light_energy = 1.5
 				ol.omni_range = 6.0
@@ -311,15 +311,15 @@ static func look(view: View3D, mood: StringName) -> void:
 		&"night":
 			e.background_color = Color(0.04, 0.05, 0.12)
 			e.ambient_light_color = Color(0.45, 0.5, 0.75)
-			e.ambient_light_energy = 0.7
+			e.ambient_light_energy = 1.6
 			sun.light_color = Color(0.75, 0.82, 1.0)
-			sun.light_energy = 0.95
+			sun.light_energy = 1.7
 		&"dusk":
 			e.background_color = Color(0.45, 0.3, 0.35)
 			e.ambient_light_color = Color(0.7, 0.55, 0.6)
-			e.ambient_light_energy = 0.55
+			e.ambient_light_energy = 0.95
 			sun.light_color = Color(1.0, 0.7, 0.45)
-			sun.light_energy = 0.9
+			sun.light_energy = 1.3
 			sun.rotation = Vector3(deg_to_rad(-25.0), deg_to_rad(-60.0), 0)
 		&"dawn":
 			e.background_color = Color(0.85, 0.7, 0.6)
@@ -331,27 +331,27 @@ static func look(view: View3D, mood: StringName) -> void:
 		&"cave":
 			e.background_color = Color(0.06, 0.05, 0.06)
 			e.ambient_light_color = Color(0.55, 0.45, 0.4)
-			e.ambient_light_energy = 0.45
+			e.ambient_light_energy = 1.1
 			sun.light_color = Color(1.0, 0.75, 0.5)
-			sun.light_energy = 0.6
+			sun.light_energy = 1.2
 		&"underground":
 			e.background_color = Color(0.05, 0.04, 0.05)
 			e.ambient_light_color = Color(0.75, 0.6, 0.45)
-			e.ambient_light_energy = 0.6
+			e.ambient_light_energy = 1.0
 			sun.light_color = Color(1.0, 0.8, 0.55)
-			sun.light_energy = 0.8
+			sun.light_energy = 1.2
 		&"interior":
 			e.background_color = Color(0.1, 0.07, 0.08)
 			e.ambient_light_color = Color(0.8, 0.65, 0.55)
-			e.ambient_light_energy = 0.55
+			e.ambient_light_energy = 0.75
 			sun.light_color = Color(1.0, 0.85, 0.65)
-			sun.light_energy = 0.6
+			sun.light_energy = 0.75
 		&"smoke":
 			e.background_color = Color(0.45, 0.35, 0.3)
-			e.ambient_light_color = Color(0.85, 0.65, 0.55)
-			e.ambient_light_energy = 0.6
-			sun.light_color = Color(1.0, 0.65, 0.4)
-			sun.light_energy = 0.9
+			e.ambient_light_color = Color(0.85, 0.72, 0.65)
+			e.ambient_light_energy = 0.75
+			sun.light_color = Color(1.0, 0.78, 0.58)
+			sun.light_energy = 1.1
 		&"overcast":
 			e.background_color = Color(0.55, 0.57, 0.6)
 			e.ambient_light_color = Color(0.75, 0.77, 0.8)
@@ -368,12 +368,20 @@ static func look(view: View3D, mood: StringName) -> void:
 
 # ---------------------------------------------------------------- scenery helpers
 
+## A lamp that lights the ink materials (at most Ink3D.MAX_LAMPS show at once).
+static func lamp() -> OmniLight3D:
+	var l: OmniLight3D = OmniLight3D.new()
+	l.light_cull_mask = 0 # the engine would only compile extra shaders for it: the ink ones read the lamps from Ink3D
+	l.add_to_group(View3D.LAMPS)
+	return l
+
+
 ## A wide flat ground under everything.
-static func ground_plane(parent: Node3D, c: Color) -> MeshInstance3D:
+static func ground_plane(parent: Node3D, c: Color, kind: StringName = &"") -> MeshInstance3D:
 	var m: MeshInstance3D = MeshInstance3D.new()
 	m.name = "Ground"
 	m.mesh = Kit3D.quad_mesh()
-	m.material_override = Kit3D.mat(c)
+	m.material_override = Ink3D.ground(c, kind)
 	m.scale = Vector3(500, 1, 500)
 	m.position = Vector3(0, -0.01, -150)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -396,24 +404,35 @@ static func sky(view: View3D, parent: Node3D, top: Color, low: Color) -> void:
 	var m: MeshInstance3D = MeshInstance3D.new()
 	m.name = "Sky"
 	m.mesh = st.commit()
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.disable_fog = true
-	m.material_override = mat
+	m.material_override = Ink3D.bare(Color.WHITE)
 	parent.add_child(m)
+	if top.get_luminance() > 0.4:
+		clouds(view, m, low.lightened(0.55))
 
 
-## Two rows of soft hills on the horizon.
+## A few drawn clouds, high and small.
+static func clouds(view: View3D, parent: Node3D, c: Color) -> void:
+	for at in [[Vector2(640, 120), 1.0, 0], [Vector2(1080, 60), 0.7, 1], [Vector2(1560, 160), 1.15, 0]]:
+		var kind: int = at[2]
+		var n: Node3D = Kit3D.model("cloud|%d" % kind, func(p: Ink3D.Pen) -> void:
+			var puffs: Array = [[-1.0, 0.0, 0.8], [-0.4, 0.2, 1.1], [0.35, 0.28, 1.2], [1.0, 0.02, 0.8]] if kind == 0 else [[-0.7, 0.0, 0.8], [0.0, 0.16, 1.0], [0.8, 0.0, 0.7]]
+			for q in puffs:
+				p.ball("c", Vector3(float(q[0]) * 9.0, float(q[1]) * 7.0, 0), Vector3(13.0, 7.0, 3.0) * float(q[2]), 20, true, 0.04, false, Vector3.ZERO, 5), {"c": c}, false)
+		n.position = view.on_ray(at[0], 128.0)
+		n.scale = Vector3.ONE * 0.75 * float(at[1])
+		parent.add_child(n)
+
+
+## Two ranges of hills on the horizon, with a drawn crest.
 static func far_hills(view: View3D, parent: Node3D, back: Color, front: Color) -> void:
 	var o: Vector3 = view.ray_origin()
-	for i in 9:
-		var h: Node3D = Kit3D.part(parent, Kit3D.sphere_mesh(), back, Vector3(o.x - 160.0 + float(i) * 40.0, -2.0, o.z - 110.0), Vector3(60.0, 22.0 + 8.0 * sin(float(i) * 1.7), 30.0))
-		h.name = "HillBack%d" % i
-	for i in 8:
-		var h2: Node3D = Kit3D.part(parent, Kit3D.sphere_mesh(), front, Vector3(o.x - 130.0 + float(i) * 38.0, -3.0, o.z - 80.0), Vector3(46.0, 14.0 + 6.0 * cos(float(i) * 2.3), 24.0))
-		h2.name = "HillFront%d" % i
+	for r in [["HillBack", back, 120.0, 14.0, 1.0], ["HillFront", front, 85.0, 7.5, 4.2]]:
+		var seed_at: float = r[4]
+		var high: float = r[3]
+		var h: Node3D = Kit3D.model("ridge|%s" % r[0], func(p: Ink3D.Pen) -> void: p.ridge("c", 420.0, high, 14.0, seed_at), {"c": r[1]}, false)
+		h.name = r[0]
+		h.position = Vector3(o.x, -0.5, o.z - float(r[2]))
+		parent.add_child(h)
 
 
 ## A vertical back wall whose front face stands at `z`.
@@ -421,7 +440,13 @@ static func wall(view: View3D, parent: Node3D, z: float, c: Color) -> Node3D:
 	var w: Node3D = Node3D.new()
 	w.name = "Wall"
 	parent.add_child(w)
-	Kit3D.part(w, Kit3D.box_mesh(), c, Vector3(view.ray_origin().x, 10.0, z - 0.5), Vector3(120.0, 20.0, 1.0))
+	var m: MeshInstance3D = MeshInstance3D.new()
+	m.mesh = Kit3D.box_mesh()
+	m.material_override = Ink3D.ground(c, &"plain")
+	m.position = Vector3(view.ray_origin().x, 10.0, z - 0.5)
+	m.scale = Vector3(120.0, 20.0, 1.0)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.add_child(m)
 	return w
 
 
@@ -437,25 +462,28 @@ static func wall_point(view: View3D, p: Vector2, z: float) -> Vector3:
 static func on_wall(view: View3D, parent: Node3D, z: float, r: Rect2, c: Color, depth: float, bright: bool = false) -> MeshInstance3D:
 	var a: Vector3 = wall_point(view, r.position, z)
 	var b: Vector3 = wall_point(view, r.end, z)
-	var m: MeshInstance3D = Kit3D.part(parent, Kit3D.box_mesh(), c, (a + b) * 0.5 + Vector3(0, 0, depth * 0.5), Vector3(absf(b.x - a.x), absf(b.y - a.y), depth))
-	if bright:
-		m.material_override = Kit3D.mat(c, true)
-	return m
+	var at: Vector3 = (a + b) * 0.5 + Vector3(0, 0, depth * 0.5)
+	var size: Vector3 = Vector3(absf(b.x - a.x), absf(b.y - a.y), depth)
+	return Kit3D.bright_box(parent, c, at, size) if bright else Kit3D.part(parent, Kit3D.box_mesh(), c, at, size)
 
 
 ## Low grass tufts scattered over a canvas rectangle (cosmetic, a few centimetres high).
 static func scatter_grass(view: View3D, parent: Node3D, r: Rect2, count: int, c: Color) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 5
+	# One MultiMesh draws every tuft at once.
+	var mm: MultiMesh = MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = Kit3D.tuft_mesh(c)
+	mm.instance_count = count
 	for i in count:
 		var p: Vector2 = Vector2(rng.randf_range(r.position.x, r.end.x), rng.randf_range(r.position.y, r.end.y))
-		var g: Node3D = Node3D.new()
-		g.position = view.ground(p)
-		parent.add_child(g)
-		for k in 3:
-			Kit3D.part(g, Kit3D.cone_mesh(), c.lightened(0.06 * float(k)), Vector3((float(k) - 1.0) * 0.07, 0.09, 0), Vector3(0.05, 0.2, 0.05), Vector3(0, 0, (float(k) - 1.0) * 0.4))
-		if i % 4 == 0:
-			Kit3D.part(g, Kit3D.sphere_mesh(), Color(1.0, 0.9, 0.4) if i % 8 == 0 else Color(0.95, 0.95, 1.0), Vector3(0.05, 0.17, 0), Vector3.ONE * 0.06)
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(0.7, 1.4)), view.ground(p)))
+	var m: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	m.multimesh = mm
+	m.material_override = Ink3D.material()
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(m)
 
 
 ## Pasture for the night stages: a frame of trees, rocks and bushes outside the field.
@@ -474,6 +502,8 @@ static func border(view: View3D, kind: StringName) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 3
 	var spots: Array[Vector2] = []
+	var david: Node2D = view.stage.get("david") as Node2D
+	var start: Vector2 = david.position if david != null else Vector2.INF
 	var x: float = -40.0
 	while x < 1980.0:
 		spots.append(Vector2(x + rng.randf_range(-30, 30), f.position.y - rng.randf_range(10, 60)))
@@ -509,6 +539,9 @@ static func border(view: View3D, kind: StringName) -> void:
 			continue
 		item.position = view.ground(p)
 		item.rotation.y = rng.randf() * TAU
+		if start.distance_to(p) < 300.0 and p.y > start.y - 60.0:
+			item.free() # it would stand in front of David where he starts
+			continue
 		view.scenery.add_child(item)
 
 
@@ -530,7 +563,7 @@ static func cave_walls(view: View3D) -> void:
 			b2.position = view.ground(Vector2(side, y))
 			view.scenery.add_child(b2)
 			y += rng.randf_range(140.0, 220.0)
-	var torch: OmniLight3D = OmniLight3D.new()
+	var torch: OmniLight3D = Sets3D.lamp()
 	torch.light_color = Color(1.0, 0.7, 0.4)
 	torch.light_energy = 1.2
 	torch.omni_range = 12.0
@@ -565,7 +598,7 @@ static func ziklag(view: View3D) -> void:
 		view.scenery.add_child(h)
 		for k in 3:
 			var s: MeshInstance3D = Kit3D.orb(0.6 + 0.3 * float(k), Color(0.3, 0.28, 0.28, 0.5))
-			s.material_override = Kit3D.mat(Color(0.35, 0.32, 0.32, 0.55), true)
+			s.material_override = Kit3D.mat(Color(0.35, 0.32, 0.32, 0.55))
 			s.position = h.position + Vector3(rng.randf_range(-0.3, 0.3), 2.2 + float(k) * 1.1, 0)
 			s.name = "Smoke%d" % k
 			view.scenery.add_child(s)
@@ -589,12 +622,12 @@ static func village(view: View3D) -> void:
 
 
 ## Flat-roofed houses and a wall along the canvas row `y` (a far city).
-static func city(view: View3D, parent: Node3D, y: float) -> void:
+static func city(view: View3D, parent: Node3D, y: float, wall_color: Color = Color(0.85, 0.76, 0.58)) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 17
 	var x: float = -200.0
 	while x < 2120.0:
-		var h: Node3D = Kit3D.house(rng.randf_range(2.5, 4.0), rng.randf_range(2.0, 4.0), 3.0, Color(0.85, 0.76, 0.58))
+		var h: Node3D = Kit3D.house(rng.randf_range(2.5, 4.0), rng.randf_range(2.0, 4.0), 3.0, wall_color)
 		h.position = view.ground(Vector2(x, y))
 		parent.add_child(h)
 		x += rng.randf_range(160.0, 260.0)
@@ -606,7 +639,7 @@ static func army(view: View3D, parent: Node3D, at: Vector2, robe: Color, count: 
 		var row: int = i % 3
 		var col: int = i / 3
 		var p: Vector2 = at + Vector2((float(col) - float(count / 3) * 0.5) * 60.0 + float(row) * 20.0, -float(row) * 25.0)
-		var s: Node3D = Kit3D.person({"height": 1.0, "robe": robe.lightened(0.05 * float(i % 4)), "hat": &"helmet", "hat_color": Color(0.7, 0.62, 0.35), "spear": i % 2 == 0})
+		var s: Node3D = Kit3D.person({"height": 1.0, "robe": robe.lightened(0.05 * float(i % 4)), "hat": &"helmet", "hat_color": Color(0.7, 0.62, 0.35), "spear": i % 2 == 0, "short": true, "still": not cheer})
 		s.position = view.ground(p)
 		if cheer:
 			s.set_meta(&"cheer", i)

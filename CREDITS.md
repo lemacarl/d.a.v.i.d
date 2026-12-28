@@ -4,7 +4,7 @@
 Made with Godot Engine 4.7.2 (https://godotengine.org), (c) Juan Linietsky, Ariel Manzur and the Godot Engine contributors, MIT licence. Godot is credited as a courtesy; the engine's own licence texts are bundled inside the exported game by Godot.
 
 ## Art and icons
-All visual art in the game and the app icon, launcher icons, TV banner and splash are original placeholder work (flat shapes: a shepherd's crook and a star), drawn for this project (`icon.svg`, `icons/`, `tools/make-icons.py`). The concept pictures in `docs/concept/` are original project work and are not part of the game. They are not derived from the Godot logo. Painterly 2D art is planned for Milestone 4.
+All visual art in the game is original work for this project. The inked 3D look is drawn by code (`view3d/`), with pen textures made by `tools/make-ink-textures.py` and a menu picture made by `tools/draw-menu-backdrop.gd`. The app icon, launcher icons, TV banner and splash are original placeholder work (flat shapes: a shepherd's crook and a star; `icon.svg`, `icons/`, `tools/make-icons.py`). The concept pictures in `docs/concept/` are original project work and are not part of the game. They are not derived from the Godot logo.
 
 ## Music
 All 21 tracks in `audio/music/` are original work for this project, composed as notes in `tools/make-music.py` and played by FluidSynth (used as a tool only, not part of the game) with the FluidR3 GM soundfont by Frank Wen (MIT licence).

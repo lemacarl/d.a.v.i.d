@@ -19,6 +19,8 @@ static var active: bool = false
 const CANVAS: Vector2 = Vector2(1920, 1080)
 ## Beyond this distance a camera ray counts as sky (it never meets the ground near enough).
 const FAR: float = 140.0
+## The group of the lamps (OmniLight3D) that light the ink materials.
+const LAMPS: StringName = &"ink_lamps"
 
 var stage: Node = null
 var cam: Camera3D = null
@@ -45,6 +47,8 @@ var _center_dist: float = 15.0
 var _world2d: Node2D = null
 var _cue: String = ""
 var _backdrop: CanvasItem = null
+var _sent_light: Array = []
+var _lamps_lit: bool = true
 
 
 func _init() -> void:
@@ -62,7 +66,6 @@ func _init() -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	we.environment = env
 	add_child(we)
 	scenery = Node3D.new()
@@ -114,6 +117,8 @@ func set_camera(fov_deg: float, pitch_deg: float, dist: float, target: Vector3 =
 	cam.transform = Transform3D(_cam_basis, _cam_origin)
 	m_ref = m_per_px(CANVAS * 0.5)
 	depth_comp = 0.5
+	Ink3D.fine = false
+	Ink3D.set_ground_tile(1.0 / (512.0 * m_ref))
 
 
 ## Places the camera by height above the ground and the screen row of the horizon (side-on scenes):
@@ -129,6 +134,8 @@ func set_camera_horizon(fov_deg: float, horizon_y: float, height: float) -> void
 	cam.transform = Transform3D(_cam_basis, _cam_origin)
 	m_ref = m_per_px(Vector2(CANVAS.x * 0.5, 820.0))
 	depth_comp = 1.0
+	Ink3D.fine = true
+	Ink3D.set_ground_tile(1.0 / (512.0 * m_ref))
 
 
 func focal() -> float:
@@ -245,10 +252,27 @@ func _process(delta: float) -> void:
 			_cue = cue
 			Sets3D.on_cue(self, cue)
 	Sets3D.tick(self, delta)
+	_light()
 	for k in mirrors:
 		var m: Mirror3D = mirrors[k]
 		if is_instance_valid(m.src):
 			m.sync(delta)
+
+
+## Passes the sun, ambient light and lamps to the ink materials. The sun is sent only when it changed;
+## lamps flicker and come and go with their scenes, so they are sent each frame while there are any.
+func _light() -> void:
+	var now: Array = [sun.rotation, sun.light_color, sun.light_energy, env.ambient_light_color, env.ambient_light_energy]
+	if now != _sent_light:
+		_sent_light = now
+		Ink3D.set_light(sun, env.ambient_light_color, env.ambient_light_energy)
+	var lamps: Array[OmniLight3D] = []
+	for l in get_tree().get_nodes_in_group(LAMPS):
+		if is_ancestor_of(l) and (l as OmniLight3D).is_visible_in_tree():
+			lamps.append(l as OmniLight3D)
+	if not lamps.is_empty() or _lamps_lit:
+		Ink3D.set_lamps(lamps)
+	_lamps_lit = not lamps.is_empty()
 
 
 ## The play-plane position of a node, without the stage's screen shake.

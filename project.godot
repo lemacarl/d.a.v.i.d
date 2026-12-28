@@ -40,6 +40,7 @@ common/physics_ticks_per_second=60
 
 [rendering]
 
+driver/depth_prepass/enable=false
 anti_aliasing/quality/msaa_2d=0
 anti_aliasing/quality/msaa_3d=0
 anti_aliasing/quality/screen_space_aa=0
@@ -48,3 +49,78 @@ rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+ink_sun_dir={
+"type": "vec3",
+"value": Vector3(0.4, 0.8, 0.4)
+}
+ink_sun={
+"type": "vec3",
+"value": Vector3(0.6, 0.57, 0.5)
+}
+ink_ambient={
+"type": "vec3",
+"value": Vector3(0.45, 0.47, 0.52)
+}
+ink_line={
+"type": "vec3",
+"value": Vector3(0.012, 0.008, 0.007)
+}
+ink_ground_tile={
+"type": "float",
+"value": 0.2
+}
+ink_lamp_count={
+"type": "int",
+"value": 0
+}
+ink_lamp_pos0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ink_lamp_col0={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+ink_lamp_pos1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ink_lamp_col1={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+ink_lamp_pos2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ink_lamp_col2={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+ink_lamp_pos3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ink_lamp_col3={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+ink_lamp_pos4={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ink_lamp_col4={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+ink_lamp_pos5={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ink_lamp_col5={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

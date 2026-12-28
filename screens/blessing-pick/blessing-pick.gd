@@ -8,6 +8,7 @@ var options: Array = []
 
 
 func _ready() -> void:
+	add_child(MenuBackdrop.new(0.6))
 	var safe: SafeArea = SafeArea.new()
 	add_child(safe)
 	var center: CenterContainer = CenterContainer.new()

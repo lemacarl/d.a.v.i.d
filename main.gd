@@ -39,7 +39,17 @@ func _ready() -> void:
 	RunState.blessing_offered.connect(_on_blessing_offered)
 	RunState.run_failed.connect(_on_run_failed)
 	RunState.chapter_completed.connect(_on_chapter_completed)
-	_show_title()
+	if ShaderWarmup.needed():
+		var w: ShaderWarmup = ShaderWarmup.new()
+		w.finished.connect(_on_warmed_up)
+		_slot.add_child(w)
+	else:
+		_show_title()
+
+
+func _on_warmed_up() -> void:
+	if _screen == Screen.NONE:
+		_show_title()
 
 
 func _notification(what: int) -> void:
