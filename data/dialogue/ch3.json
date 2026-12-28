@@ -186,7 +186,7 @@
     {
       "id": "c3-3-tut-hide",
       "speaker": "ui",
-      "text": "Hide! Keep the big stone between you and the boy."
+      "text": "Press left or right to hide behind the big stone. The boy must not see you."
     },
     {
       "id": "c3-3-seen",
@@ -213,7 +213,7 @@
     {
       "id": "c3-2w-tut",
       "speaker": "ui",
-      "text": "Stay out of the lantern light. Hide in the dark gardens."
+      "text": "Get to the town gate. Stay out of the lantern light, or hide in the dark gardens."
     },
     {
       "id": "c3-2w-david",
@@ -221,6 +221,56 @@
       "text": "God is my refuge. He kept me safe tonight.",
       "caption": "Thou hast been my defence and refuge in the day of my trouble.",
       "reference": "Psalm 59:16"
+    },
+    {
+      "id": "c3-2-tut-harp",
+      "speaker": "ui",
+      "text": "Play the harp for King Saul. Press OK when a note reaches the gold line."
+    },
+    {
+      "id": "c3-2-tut-dodge",
+      "speaker": "ui",
+      "text": "Saul throws his spear! Press left or right to get out of the red circle."
+    },
+    {
+      "id": "c3-2w-tut-alarm",
+      "speaker": "ui",
+      "text": "They saw you! Run to a dark garden, or press OK to use your spear."
+    },
+    {
+      "id": "c3-3-tut-run",
+      "speaker": "ui",
+      "text": "The arrow is past the boy. That is the sign! Press OK to come out."
+    },
+    {
+      "id": "c3-5-tut-gather",
+      "speaker": "ui",
+      "text": "Day 1: Bring food and water to the cave. Follow the gold arrow."
+    },
+    {
+      "id": "c3-5-tut-welcome",
+      "speaker": "ui",
+      "text": "People in trouble need a home. Find them and lead them to the cave."
+    },
+    {
+      "id": "c3-5-tut-guard",
+      "speaker": "ui",
+      "text": "Saul's soldiers found the cave! Press OK near them to use your spear."
+    },
+    {
+      "id": "c3-5-tut-alarm",
+      "speaker": "ui",
+      "text": "A soldier saw you! Hide in the bushes, or press OK to use your spear."
+    },
+    {
+      "id": "c3-9-tut",
+      "speaker": "ui",
+      "text": "Stand next to a family and press OK to set them free. OK also uses your spear."
+    },
+    {
+      "id": "c3-9-tut-lamb",
+      "speaker": "ui",
+      "text": "Stand next to a family and press OK to set them free."
     }
   ]
 }

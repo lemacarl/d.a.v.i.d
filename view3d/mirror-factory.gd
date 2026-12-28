@@ -63,6 +63,8 @@ static func _pick(ci: CanvasItem, v: View3D) -> Mirror3D:
 		return MirrorActors.Family.new(ci, v)
 	if ci is ActorRope:
 		return MirrorActors.Rope.new(ci, v)
+	if ci is ActorSoldier:
+		return MirrorActors.Soldier.new(ci, v)
 	if ci is ActorScout:
 		return MirrorActors.Scout.new(ci, v)
 	if ci is ActorGlowStone:
@@ -75,14 +77,10 @@ static func _pick(ci: CanvasItem, v: View3D) -> Mirror3D:
 		return MirrorActors.SleeperItem.new(ci, v)
 	if ci is ActorThorn:
 		return MirrorActors.Thorn.new(ci, v)
-	if ci is ActorCampMan:
-		return MirrorActors.CampMan.new(ci, v)
 	if ci is ActorFollower:
 		return MirrorActors.Follower.new(ci, v)
 	if ci is ActorCampNewcomers:
 		return MirrorActors.Newcomers.new(ci, v)
-	if ci is ActorCampPatrol:
-		return MirrorActors.Patrol.new(ci, v)
 	if ci is ActorHazard:
 		return MirrorActors.Hazard.new(ci, v)
 	if ci is ActorGuard:

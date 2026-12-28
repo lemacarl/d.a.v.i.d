@@ -1,5 +1,5 @@
 extends RefCounted
-## Stage 3.2: harp rhythm with Saul's spear dodge. 3 dodges win; 3 hits restart only in Normal;
+## Stage 3.2: the harp for Saul, and then (never at the same time) his spears. 3 dodges win; 3 hits restart only in Normal;
 ## Shepherd never fails; Lamb has no spears. Story lines never change with mode or Blessing.
 
 const U := preload("res://tests/ch3-camp-util.gd")
@@ -13,7 +13,7 @@ func run(t: TestRunner) -> void:
 	_three_hits_lose(t)
 	_shepherd_and_lamb(t)
 	_glow_before_flight(t)
-	_harp_continues(t)
+	_harp_then_spears(t)
 	_bounded_nodes(t)
 	_outcomes(t)
 	for n in _made:
@@ -45,7 +45,7 @@ func _data(t: TestRunner) -> void:
 	t.eq(d.win_kind(), &"count-reached", "the win is count-reached (dodges)")
 	t.eq(int(d.lose_for(&"spear-hits")["count"]), 3, "three spear hits lose")
 	t.eq(d.on_lose_for(&"spear-hits")["target"], "restart-stage", "the loss restarts the stage")
-	for key in ["spearFlightSec", "spearLaneOffsetPx", "campGathererCount", "arrowFlightSec", "arrowWaitSec", "companionStones"]:
+	for key in ["spearFlightSec", "spearLaneOffsetPx", "arrowFlightSec", "arrowWaitSec", "companionStones"]:
 		t.truthy(BalanceData.feel(key) > 0.0, "feel.%s exists" % key)
 
 
@@ -61,7 +61,7 @@ func _dodging_wins(t: TestRunner) -> void:
 	t.eq(int(rec["failed"]), 0, "no failure")
 	t.eq(int(rec["hits"]), 0, "no hit taken")
 	t.truthy(el < 90.0, "the escape comes before the stage ceiling (%.1f s)" % el)
-	t.eq(rec["ids"], [&"c3-2-saul", &"c3-2-david"], "Saul's line at the first spear, David's line at the escape")
+	t.eq(rec["ids"], [&"c3-2-tut-harp", &"c3-2-saul", &"c3-2-tut-dodge", &"c3-2-david"], "The prompt for each part, Saul's line at the first spear, David's line at the escape")
 
 
 func _three_hits_lose(t: TestRunner) -> void:
@@ -98,8 +98,8 @@ func _shepherd_and_lamb(t: TestRunner) -> void:
 	t.eq(l.spears_thrown, 0, "Lamb: no spear is ever thrown")
 	t.eq(int(rec2["hits"]), 0, "Lamb: no hit")
 	t.eq(int(rec2["won"]), 1, "Lamb wins on duration")
-	t.truthy(absf(el - 60.0) < 1.5, "Lamb: about 60 s (%.1f)" % el)
-	t.eq(rec2["ids"], [&"c3-2-saul", &"c3-2-david"], "Lamb keeps Saul's and David's lines")
+	t.truthy(absf(el - 30.0) < 1.5, "Lamb: about 30 s (%.1f)" % el)
+	t.eq(U.story(rec2["ids"]), [&"c3-2-saul", &"c3-2-david"], "Lamb keeps Saul's and David's lines")
 	# Shepherd's glow is longer (data).
 	var d1: StageDef = U.stage_def("3-2-spear", RunModel.Mode.NORMAL)
 	var d2: StageDef = U.stage_def("3-2-spear", RunModel.Mode.SHEPHERD)
@@ -132,20 +132,35 @@ func _glow_before_flight(t: TestRunner) -> void:
 	t.eq(s.lane, 1, "right of the right lane stays")
 
 
-func _harp_continues(t: TestRunner) -> void:
+## The harp and the spears never overlap: no spear while notes come, no notes once Saul stands up.
+func _harp_then_spears(t: TestRunner) -> void:
 	var pair: Array = _make(RunModel.Mode.NORMAL)
 	var s: StageRhythm = pair[0]
 	s.begin()
 	var el: float = 0.0
-	while el < 30.0 and s.hits < 3:
-		s.tick(U.STEP)
-		el += U.STEP
+	while el < 60.0 and s.harp_time():
 		if s.note_in_window():
 			s.on_action_tap()
-		if s.spear_phase == StageRhythm.Spear.GLOW and s.lane == s.spear_lane:
-			s.step_lane(1)
-	t.truthy(s.hits >= 3, "OK on the notes still hits while spears fly")
+		s.step_lane(1)
+		s.tick(U.STEP)
+		el += U.STEP
+	t.truthy(s.hits >= 5, "OK on the notes plays the song first (%d notes)" % s.hits)
 	t.truthy(s.brightness > 0.0, "the room brightens")
+	t.eq(s.lane, 0, "left and right do nothing while he plays")
+	t.eq(s.spears_thrown, 0, "no spear flies during the song")
+	t.falsy(s.harp_time(), "then the music stops")
+	var played: int = s.hits
+	var notes: int = 0
+	var wait: float = 0.0
+	while wait < 60.0 and s.spear_phase != StageRhythm.Spear.FLY:
+		s.tick(U.STEP)
+		s.on_action_tap()
+		wait += U.STEP
+		for on in s._note_on:
+			notes += 1 if on != 0 else 0
+	t.eq(notes, 0, "no note comes while spears are about")
+	t.eq(s.hits, played, "OK plays nothing then")
+	t.truthy(wait >= s.def.param_float("spearDodge.turnSec"), "there is time to read the prompt before the first spear (%.1f s)" % wait)
 
 
 func _bounded_nodes(t: TestRunner) -> void:
@@ -170,5 +185,5 @@ func _outcomes(t: TestRunner) -> void:
 			t.eq(int(rec["won"]), 1, "%s: 3.2 is won" % tag)
 			t.eq(int(rec["failed"]), 0, "%s: 3.2 never fails when dodging" % tag)
 			if baseline.is_empty():
-				baseline = (rec["ids"] as Array).duplicate()
-			t.eq(rec["ids"], baseline, "%s: the story lines are identical" % tag)
+				baseline = U.story(rec["ids"])
+			t.eq(U.story(rec["ids"]), baseline, "%s: the story lines are identical" % tag)

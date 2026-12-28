@@ -158,6 +158,7 @@ func clear_stage() -> void:
 		_view.queue_free()
 		_view = null
 	if _stage != null:
+		_stage.retire()
 		if _stage.get_parent() != null:
 			_stage.get_parent().remove_child(_stage)
 		_stage.queue_free()
@@ -271,6 +272,7 @@ func _on_tired(seconds: float) -> void:
 	cancel_hold()
 	if _stage != null:
 		_stage.process_mode = Node.PROCESS_MODE_DISABLED
+		_stage.cover_prompt()
 	_dim.show()
 	var line: Dictionary = LineBook.pick(&"encouragement-low-hearts", _rng)
 	_lines.push(&"ui", str(line.get("text", "")), str(line.get("reference", "")))

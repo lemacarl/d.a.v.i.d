@@ -36,7 +36,7 @@
     "2-6-goliath": "music-giant",
     "2-7-victory": "music-giant",
     "3-1-song": "music-dance",
-    "3-2-spear": "music-spear",
+    "3-2-spear": "music-palace",
     "3-2-window": "music-sneak",
     "3-3-arrows": "music-lament",
     "3-4-nob": "music-wilderness",
@@ -71,7 +71,7 @@
   },
   "storyMusic": {
     "philistines-run-israel-cheers": "music-dance",
-    "c3-1-saul": "music-spear"
+    "c3-1-saul": "music-spear", "c3-2-saul": "music-spear"
   },
   "cues": {
     "music-main": {

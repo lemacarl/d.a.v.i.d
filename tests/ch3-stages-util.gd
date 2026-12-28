@@ -51,7 +51,7 @@ static func camp_dict(thorns: int = 2) -> Dictionary:
 static func ziklag_dict(stun: float = 2.0) -> Dictionary:
 	return {
 		"id": "3-9-ziklag", "scriptRef": "3.9", "chapter": 3, "type": "boss", "title": "Ziklag",
-		"params": {"variant": "rescue", "timeLimitSec": 180, "families": 8, "raiders": 6, "helperPerFamily": 1, "walkSpeed": 300,
+		"params": {"variant": "rescue", "spear": true, "timeLimitSec": 180, "families": 8, "raiders": 6, "helperPerFamily": 1, "walkSpeed": 300,
 			"raiderSpeed": 150, "raiderStunSec": stun, "helperSpeed": 260, "obstacles": [{"kind": "ropes", "count": 4}]},
 		"events": {"enter": [{"type": "narration", "line": "c3-9-narr-raiders"}], "win": [{"type": "narration", "line": "c3-9-end"}, {"type": "end-card", "line": "c3-9-card-complete"}]},
 		"win": {"kind": "all-freed", "key": "families"},

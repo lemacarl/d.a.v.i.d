@@ -7,9 +7,13 @@ const TUNIC: Color = Color(0.25, 0.4, 0.75)
 const STAFF: Color = Color(0.5, 0.33, 0.15)
 
 var radius: float = 30.0
-## &"" for David; &"mighty" for one of his mighty men (4.4b): armour and a helmet in the 3D view.
+## &"" for the shepherd (staff and sling); &"fugitive" once he runs from Saul (Chapter 3): a dark cloak and
+## a spear, no staff; &"court" in Saul's palace: nothing in his hands; &"mighty" for one of his mighty men
+## (4.4b): armour and a helmet in the 3D view. Set before the 3D view attaches (param `costume`).
 var costume: StringName = &""
 var facing: Vector2 = Vector2.RIGHT
+## 0..1: his spear is thrust forward (set by a jab, eases back).
+var thrust: float = 0.0
 
 
 func set_facing(dir: Vector2) -> void:
@@ -17,6 +21,10 @@ func set_facing(dir: Vector2) -> void:
 		return
 	facing = dir.normalized()
 	queue_redraw()
+
+
+func has_spear() -> bool:
+	return costume == &"fugitive"
 
 
 ## Blinks while invulnerable after a hit.
@@ -27,4 +35,11 @@ func set_flash(on: bool) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(-radius * 0.7, -radius * 0.2, radius * 1.4, radius * 1.2), TUNIC)
 	draw_circle(Vector2(0, -radius * 0.55), radius * 0.5, SKIN)
+	if costume == &"court":
+		return
+	if has_spear():
+		var grip: Vector2 = facing * radius * (0.4 + 1.6 * thrust)
+		draw_line(grip - facing * radius * 1.4, grip + facing * radius * 1.8, STAFF, 6.0)
+		draw_circle(grip + facing * radius * 1.8, 7.0, Color(0.8, 0.8, 0.85))
+		return
 	draw_line(facing * radius * 0.9 + Vector2(0, radius), facing * radius * 0.9 + Vector2(0, -radius * 1.2), STAFF, 5.0)

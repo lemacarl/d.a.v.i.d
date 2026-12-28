@@ -63,6 +63,10 @@ const HIDE_SIDE_DX: float = 150.0
 const HIDE_Y: float = 700.0
 const RUNNER_Y: float = 650.0
 const RUNNER_HOME_X: float = 300.0
+const ARCHER_X: float = 170.0
+## The arrow lands this short of the boy; the ring moves over when he is this close to the stone.
+const ARROW_SHORT_PX: float = 90.0
+const RING_LEAD_PX: float = 170.0
 const HIDE_ARROW_SEC: float = 0.9
 const HIDE_PICK_SEC: float = 0.6
 
@@ -108,6 +112,7 @@ var _boy: ColorRect = null
 var _ok_glyph: Node2D = null
 ## The quiet moment's harp glow (4.1) and whether a music cue is playing for it.
 var _quiet: Node2D = null
+var _arrow_from: Vector2 = ARROW_FROM
 var _quiet_music: bool = false
 ## Seconds before OK may end the quiet moment (-1: OK never does).
 var _quiet_ok_after: float = -1.0
@@ -119,19 +124,24 @@ var _choose_lines: int = 0
 var _choose_done_left: float = -1.0
 var _prev_x: float = 0.0
 ## `hide-from-boy` (3.3): rounds of arrows the boy runs to fetch while David keeps the stone between them.
-enum HidePhase { ARROW, RUN, PICK, BACK }
+enum HidePhase { RUN, ARROW, PICK, BACK }
 var hide_round: int = 0
 var hide_seen: int = 0
 var hide_side: int = 1
 var hide_exposure: float = 0.0
 var runner: ActorFigure = null
+## Jonathan with his bow, at the left of the field (3.3).
+var archer: ActorFigure = null
+## The gold ring on the side of the stone the boy cannot see: where David should be next.
+var hide_ring: ActorReachRing = null
 var _hide_beat: Dictionary = {}
-var _hide_phase: HidePhase = HidePhase.ARROW
+var _hide_phase: HidePhase = HidePhase.RUN
 var _hide_timer: float = 0.0
 var _hide_spots: Array = []
 var _hide_land: Vector2 = Vector2.ZERO
 var _hide_told: bool = false
 var _hide_retries: int = 0
+var _ok_line: String = ""
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -176,10 +186,23 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	world.add_child(_choose_marker)
 	runner = ActorFigure.new().setup(150.0, Color(0.75, 0.6, 0.45), Color(0.3, 0.2, 0.1))
 	runner.visible = false
+	# Placed before it joins the tree: the 3D view sizes a figure for the spot it first stands on.
+	runner.position = Vector2(RUNNER_HOME_X, RUNNER_Y)
 	world.add_child(runner)
+	archer = ActorFigure.new().setup(230.0, Color(0.5, 0.22, 0.3), Color(0.35, 0.2, 0.1))
+	archer.bow = true
+	archer.position = Vector2(ARCHER_X, RUNNER_Y + 40.0)
+	archer.visible = false
+	world.add_child(archer)
+	hide_ring = ActorReachRing.new()
+	hide_ring.solid = true
+	hide_ring.radius = 74.0
+	hide_ring.visible = false
+	world.add_child(hide_ring)
 	hide_round = 0
 	hide_seen = 0
 	_hide_beat = {}
+	_ok_line = ""
 
 
 func _build_quiet() -> void:
@@ -445,6 +468,7 @@ func _next_beat() -> void:
 	david.visible = false
 	_stray.visible = false
 	runner.visible = false
+	hide_ring.visible = false
 	_stray.scale.x = 1.0
 	_stray.rotation = 0.0
 	_practice.visible = false
@@ -620,13 +644,16 @@ func _start_interactive(beat: Dictionary) -> bool:
 func _fly_arrow(delta: float) -> void:
 	_wait_left = maxf(_wait_left - delta, 0.0)
 	var k: float = clampf(1.0 - _wait_left / maxf(_wait_total, 0.01), 0.0, 1.0)
-	_arrow.position = ARROW_FROM.lerp(ARROW_TO, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC)
+	_arrow.position = _arrow_from.lerp(ARROW_TO, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC)
 	_trail.set_point_position(1, _arrow.position)
 	if k >= 1.0:
 		waiting = Wait.OK
 		_wait_left = BalanceData.feel("arrowWaitSec")
 		_wait_total = _wait_left
 		_ok_glyph.visible = true
+		var l: Dictionary = StageUtil.line_of(_ok_line)
+		if not l.is_empty():
+			emit_story_line(l)
 
 
 func _hide_arrow() -> void:
@@ -918,8 +945,9 @@ func _end_choose() -> void:
 
 # --- Interactive beat: hide behind the stone (3.3) ---
 
-## `hide-from-boy` {spots, runnerSpeed, seenSec, sightPx, then}: Jonathan shoots an arrow to each landing
-## x in `spots`; the boy runs to fetch it and back. The boy must not see David (1 Samuel 20:39): D-pad
+## `hide-from-boy` {spots, runnerSpeed, seenSec, sightPx, hideLine, okLine, then}: the boy runs to each x in
+## `spots`, Jonathan's arrow lands short of him, and he brings it back (an arrow past the boy is the sign to
+## run, so it comes only at the end). A gold ring shows the side of the stone the boy cannot see. The boy must not see David (1 Samuel 20:39): D-pad
 ## left / right moves David to the other side of the big stone, and he must stay on the side away from
 ## the boy. On the same side and within `sightPx` the boy notices him after `seenSec` (notice-time
 ## modifier; Lamb never notices): the boy stops, looks, and that arrow is shot again (never a failure;
@@ -943,9 +971,21 @@ func _start_hide(beat: Dictionary) -> bool:
 	david.set_facing(Vector2(-1, 0))
 	runner.position = Vector2(RUNNER_HOME_X, RUNNER_Y)
 	runner.visible = true
+	archer.visible = true
+	hide_ring.visible = true
 	_start_hide_round()
+	_place_hide_ring()
 	waiting = Wait.HIDE
+	var l: Dictionary = StageUtil.line_of(str(beat.get("hideLine", "")))
+	if not l.is_empty():
+		emit_story_line(l)
 	return true
+
+
+## The whispered reminder was read: the hiding prompt comes back.
+func on_lines_drained() -> void:
+	if waiting == Wait.HIDE:
+		restore_prompt()
 
 
 func hiding() -> bool:
@@ -972,13 +1012,27 @@ func hide_exposed() -> bool:
 
 
 func _start_hide_round() -> void:
+	_hide_phase = HidePhase.RUN
+	hide_exposure = 0.0
+	_hide_land = Vector2(float(_hide_spots[hide_round]) - ARROW_SHORT_PX, RUNNER_Y)
+	_arrow.visible = false
+
+
+func _shoot_short() -> void:
 	_hide_phase = HidePhase.ARROW
 	_hide_timer = HIDE_ARROW_SEC
-	hide_exposure = 0.0
-	_hide_land = Vector2(float(_hide_spots[hide_round]), RUNNER_Y)
 	_arrow.visible = true
-	_arrow.position = ARROW_FROM
+	_arrow.position = Vector2(ARCHER_X + 60.0, RUNNER_Y - 110.0)
 	request_sfx(&"bounce")
+
+
+## The side of the stone away from the boy, a little ahead of time: it changes just before he runs past.
+func _place_hide_ring() -> void:
+	var lead: float = RING_LEAD_PX if _hide_phase == HidePhase.RUN else (-RING_LEAD_PX if _hide_phase == HidePhase.BACK else 0.0)
+	var side: float = -1.0 if runner.position.x + lead > HIDE_STONE_X else 1.0
+	hide_ring.position = Vector2(HIDE_STONE_X + HIDE_SIDE_DX * side, HIDE_Y)
+	hide_ring.color = Color(1.0, 0.85, 0.3) if side == float(hide_side) else Color(1.0, 0.45, 0.25)
+	hide_ring.queue_redraw()
 
 
 func _hide_ok() -> void:
@@ -995,20 +1049,23 @@ func _hide_step(delta: float) -> void:
 		HidePhase.ARROW:
 			_hide_timer -= delta
 			var k: float = clampf(1.0 - _hide_timer / HIDE_ARROW_SEC, 0.0, 1.0)
-			_arrow.position = ARROW_FROM.lerp(_hide_land, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC * 0.7)
-			_arrow.rotation = PI if _hide_land.x < ARROW_FROM.x else 0.0
+			_arrow.position = Vector2(ARCHER_X + 60.0, RUNNER_Y - 110.0).lerp(_hide_land, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC * 0.7)
+			_arrow.rotation = 0.0
 			if _hide_timer <= 0.0:
-				_hide_phase = HidePhase.RUN
-		HidePhase.RUN:
-			runner.position.x = move_toward(runner.position.x, _hide_land.x, speed * delta)
-			runner.scale.x = 1.0 if _hide_land.x >= runner.position.x else -1.0
-			if absf(runner.position.x - _hide_land.x) < 1.0:
 				_hide_phase = HidePhase.PICK
 				_hide_timer = HIDE_PICK_SEC
-				_arrow.visible = false
+		HidePhase.RUN:
+			var out_x: float = _hide_land.x + ARROW_SHORT_PX
+			runner.position.x = move_toward(runner.position.x, out_x, speed * delta)
+			runner.scale.x = 1.0
+			if absf(runner.position.x - out_x) < 1.0:
+				_shoot_short()
 		HidePhase.PICK:
 			_hide_timer -= delta
+			runner.position.x = move_toward(runner.position.x, _hide_land.x, speed * delta)
+			runner.scale.x = -1.0
 			if _hide_timer <= 0.0:
+				_arrow.visible = false
 				_hide_phase = HidePhase.BACK
 		HidePhase.BACK:
 			runner.position.x = move_toward(runner.position.x, RUNNER_HOME_X, speed * delta)
@@ -1021,6 +1078,7 @@ func _hide_step(delta: float) -> void:
 					return
 				_start_hide_round()
 	runner.position.y = RUNNER_Y - (absf(sin(_clock * 14.0)) * 10.0 if _hide_phase == HidePhase.RUN or _hide_phase == HidePhase.BACK else 0.0)
+	_place_hide_ring()
 	if _hide_phase == HidePhase.ARROW or not enemies_enabled() or _hide_retries >= int(_hide_beat.get("maxRetries", 2)):
 		hide_exposure = 0.0
 		david.set_flash(false)
@@ -1052,6 +1110,7 @@ func _hide_spotted() -> void:
 
 
 func _end_hide() -> void:
+	hide_ring.visible = false
 	runner.visible = false
 	david.set_flash(false)
 	_start_watch(_hide_beat)
@@ -1066,9 +1125,15 @@ func _start_watch(beat: Dictionary) -> bool:
 	var sec: float = float(beat.get("seconds", 0.0))
 	_wait(Wait.WATCH, sec if sec > 0.0 else BalanceData.feel("arrowFlightSec"))
 	_boy.visible = true
+	archer.visible = archer.visible or beat.has("spots")
+	david.visible = beat.has("spots")
+	_ok_line = str(beat.get("okLine", ""))
 	_arrow.visible = true
 	_arrow.rotation = 0.0
-	_arrow.position = ARROW_FROM
-	_trail.set_point_position(1, ARROW_FROM)
+	# In 3.3 Jonathan stands there with his bow: the arrow leaves from him.
+	_arrow_from = Vector2(ARCHER_X + 60.0, RUNNER_Y - 110.0) if beat.has("spots") else ARROW_FROM
+	_arrow.position = _arrow_from
+	_trail.set_point_position(0, _arrow_from)
+	_trail.set_point_position(1, _arrow_from)
 	_trail.visible = int(get_feature(&"arrowHintPerStage", 0)) > 0
 	return true

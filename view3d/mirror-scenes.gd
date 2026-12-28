@@ -172,6 +172,8 @@ class HarpRoom extends SceneSet:
 	var _glows: Array[OmniLight3D] = []
 	var _saul_head: Node3D = null
 	var _saul: Node3D = null
+	var _spear: Node3D = null
+	var _px: float = 0.01
 	var _david: Node3D = null
 	var _harp: Node3D = null
 
@@ -216,6 +218,10 @@ class HarpRoom extends SceneSet:
 		_saul.position = Vector3(0, 0.15, 0.1)
 		throne.add_child(_saul)
 		_saul_head = _saul.get_node("Body/Head")
+		_px = m
+		_spear = Kit3D.spear(330.0 * m)
+		_spear.visible = false
+		_saul.add_child(_spear)
 		# David with the harp on the left.
 		var dm: float = view.m_per_px(Vector2(250, 690))
 		_david = Kit3D.person({"height": 230.0 * dm, "robe": Color(0.25, 0.4, 0.75), "hair": Color(0.6, 0.25, 0.12)})
@@ -241,6 +247,15 @@ class HarpRoom extends SceneSet:
 		# Saul's head lifts from his hands as the music brightens the room.
 		_saul_head.rotation.x = lerpf(0.6, 0.0, b)
 		Kit3D.arms_up(_saul, lerpf(0.55, 0.0, b))
+		_david.visible = not r.dodging
+		if r.dodging:
+			# On his feet in front of the throne, angry: he lifts his spear to throw.
+			_saul_head.rotation.x = 0.0
+			Kit3D.arms_up(_saul, 0.25 + 0.6 * r.throwing)
+			_saul.position = Vector3(-230.0 * _px, 0.0, 0.9)
+			_spear.visible = r.armed
+			_spear.position = Vector3(-95.0, 150.0 + 110.0 * r.throwing, 20.0) * _px
+			_spear.rotation.z = 1.2 * r.throwing
 		_harp.rotation.z = -0.1 * r.pluck
 		_david.get_node("Body").position.y = 0.05 * r.pluck
 

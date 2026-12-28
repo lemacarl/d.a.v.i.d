@@ -123,13 +123,36 @@ func _window_layout(t: TestRunner) -> void:
 func _window_seen_and_shadow(t: TestRunner) -> void:
 	var pair: Array = _window()
 	var s: StageStealth = pair[0]
-	var g: ActorScout = s.guards[1]
+	var g: ActorSoldier = s.guards[1]
 	g.speed = 0.0
-	s.david.position = g.position + Vector2(40, 0)
+	for other in s.guards:
+		if other != g:
+			other.state = ActorSoldier.State.GONE
+	s.david.position = g.position + Vector2(150, 0)
+	var at: Vector2 = s.david.position
 	P.run_for(s, s.notice_sec + 0.3)
-	t.eq(s.pushbacks, 1, "in the lantern light David is seen and sent back")
-	t.truthy(s.david.position.distance_to(s._start) < 1.0, "...to the window")
-	t.eq(pair[1]["failed"], 0, "never a failure")
+	t.eq(s.alarms, 1, "in the lantern light David is seen")
+	t.truthy(g.is_hunting(), "...and the guard attacks him")
+	t.truthy((pair[1]["ids"] as Array).has(&"c3-2w-tut-alarm"), "...while the prompt says what to do")
+	P.run_for(s, 1.6)
+	t.eq(int(pair[1]["hits"]), 1, "his spear costs a heart")
+	t.truthy(s.david.position.distance_to(at) < 400.0, "David is not put back at the window")
+	s.david.position = g.position + Vector2(120, 0)
+	s.on_action_tap()
+	t.eq(g.state, ActorSoldier.State.DOWN, "OK: David's own spear sits the guard down")
+	# Guards close to the one who saw David come too.
+	var p3: Array = _window()
+	var s3: StageStealth = p3[0]
+	s3.guards[0].position = Vector2(1000, 300)
+	s3.guards[1].position = Vector2(1200, 300)
+	s3._raise_alarm(s3.guards[0])
+	t.truthy(s3.guards[1].is_hunting(), "a guard nearby is called over")
+	# Reaching a dark garden ends the chase.
+	s3.david.position = s3.shadows[2].get_center()
+	P.run_for(s3, 1.2)
+	t.falsy(s3.guards[1].is_hunting(), "in a dark garden they lose him")
+	t.eq((p3[1]["ids"] as Array).slice(-2), [&"c3-2w-tut-alarm", &"c3-2w-tut"], "...and the prompt names the goal again")
+	t.eq(StageDef.from_dict(_raw("3-2-window"), RunModel.Mode.NORMAL).on_lose_for(&"hearts-zero")["target"], "restart-stage", "out of hearts replays the escape")
 	# In a dark garden the lantern does not find him.
 	var p2: Array = _window()
 	var s2: StageStealth = p2[0]
@@ -139,7 +162,7 @@ func _window_seen_and_shadow(t: TestRunner) -> void:
 		gg.speed = 0.0
 	s2.guards[1].position = r.get_center() + Vector2(60, 0)
 	P.run_for(s2, 3.0)
-	t.eq(s2.pushbacks, 0, "hidden in a dark garden right beside a lantern")
+	t.eq(s2.alarms, 0, "hidden in a dark garden right beside a lantern")
 	t.truthy(s2.in_shadow(), "in_shadow is true there")
 
 
@@ -159,3 +182,10 @@ func _window_order(t: TestRunner) -> void:
 	var order: Array = ch["stages"] as Array
 	t.eq(order.find("3-2-window"), order.find("3-2-spear") + 1, "3.2b comes right after the spear")
 	t.eq(order.find("3-3-arrows"), order.find("3-2-window") + 1, "...and before Jonathan's arrows")
+
+
+func _raw(id: String) -> Dictionary:
+	for d in (BalanceData.read_json("res://data/stages/ch3.json")["stages"] as Array):
+		if (d as Dictionary)["id"] == id:
+			return d
+	return {}

@@ -11,14 +11,16 @@ extends StageBase
 ## that, the stage fails with `too-dark` (the mode decides; Shepherd and Lamb never fail). Events: `streak`
 ## plays once when `streakGoal` notes in a row were hit.
 ##
-## 3.2 spear dodge (`params.spearDodge`): while the harp plays, Saul throws spears. David stands in one
-## of the lanes (D-pad left / right steps between them). A spear is aimed at David's lane: the lane
-## glows for `glowSec`, then the spear flies for `spearFlightSec` (feel, or `spearDodge.flightSec`)
-## and lands. Out of the lane = a dodge; in it = a hit (`take_hit`). `firstSpearSec` and `intervalSec`
-## time the spears; `count` dodges win (the win kind `count-reached`, key `dodges`). `count` 0 or
+## 3.2 spear dodge (`params.spearDodge`): two parts, never at once. First David plays the harp (OK) for
+## `firstSpearSec`. Then the music stops: Saul stands up (`turnSec`, his line plays), the notes are gone,
+## David is on his feet, and OK does nothing. David stands in one of the lanes (D-pad left / right steps
+## between them). A spear is aimed at David's lane: the lane glows for `glowSec`, then the spear flies from
+## Saul's hand for `spearFlightSec` (feel, or `spearDodge.flightSec`) and lands. Prompts: params `harpLine`
+## and `dodgeLine`. Out of the lane = a dodge; in it = a hit (`take_hit`). `intervalSec` is the
+## pause between spears; `count` dodges win (the win kind `count-reached`, key `dodges`). `count` 0 or
 ## enemies off (Lamb) = no spears and the stage wins when `durationSec` ends. `spear-hits` in `lose`
 ## ends the stage after that many hits (`fail` is vetoed in Shepherd and Lamb, and absent from Shepherd
-## data). Events: `spear-N` at the Nth glow (`spear-1` is Saul's line) and `win`.
+## data). Events: `spear-1` (Saul's line) when he stands up, `spear-N` at the Nth glow after that, and `win`.
 ##
 ## 4.5 arrow mode (`params.inputs` "arrows"): the same note pipeline, but each note is an arrow (up,
 ## down, left or right) and OK does nothing. Pressing the matching D-pad direction while an arrow is
@@ -34,8 +36,10 @@ const LINE_X: float = 620.0
 const LINE_Y: float = 540.0
 const LANE_MAX: int = 3
 const LANE_Y: float = 840.0
-const LANE_TOP_Y: float = 90.0
-const LANE_SIZE: Vector2 = Vector2(300, 440)
+## Saul's hand by his throne, and where on David's body a spear is aimed.
+const SAUL_HAND: Vector2 = Vector2(1400, 500)
+const AIM_UP: float = 70.0
+const LANE_SIZE: Vector2 = Vector2(320, 110)
 const DAVID_SCENE: PackedScene = preload("res://actors/actor-david.tscn")
 const SPAWN_X: float = 1560.0
 const TRACK_X0: float = 480.0
@@ -58,7 +62,7 @@ var brightness: float = 0.0
 var shown_brightness: float = 0.0
 var miss_streak: int = 0
 ## Spear dodge state (3.2).
-enum Spear { OFF, WAIT, GLOW, FLY }
+enum Spear { OFF, HARP, TURN, WAIT, GLOW, FLY }
 var dodges: int = 0
 var spear_hits: int = 0
 var spears_thrown: int = 0
@@ -89,10 +93,12 @@ var _hit_limit: int = 0
 var _glow_sec: float = 0.0
 var _flight_sec: float = 0.0
 var _interval_sec: float = 0.0
+var _harp_sec: float = 0.0
 var _spear_timer: float = 0.0
 var _lane_count: int = 0
 var _lane_x: PackedFloat32Array = PackedFloat32Array()
-var _lane_glow: Array[ColorRect] = []
+var _lane_glow: Array[Polygon2D] = []
+var _turn_sec: float = 0.0
 var _david: ActorDavid = null
 var _spear: ActorSpear = null
 ## Without spears (Lamb) Saul's scripted line still plays once, at the first spear time.
@@ -234,6 +240,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 func _on_begin() -> void:
 	_gated = _arrows and wait_for_lines
 	_handle_rest(play_event(&"enter"))
+	show_prompt("harpLine")
 	_apply_backdrop()
 
 
@@ -257,7 +264,8 @@ func tick(delta: float) -> void:
 	if _gated:
 		return
 	elapsed += delta
-	_spawn_timer -= delta
+	if harp_time():
+		_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		_spawn_timer += _spawn_gap * _next_gap()
 		_spawn_note()
@@ -299,7 +307,7 @@ func tick(delta: float) -> void:
 	else:
 		room.shown = shown_brightness
 		room.approach = near_k
-		room.progress = done_k
+		room.progress = done_k if _david == null else clampf(elapsed / maxf(_harp_sec, 0.001), 0.0, 1.0)
 		room.step(delta)
 	_apply_backdrop()
 	if elapsed >= duration:
@@ -325,7 +333,7 @@ func on_action_tap() -> void:
 
 
 func _try_hit() -> void:
-	if _arrows or _finished or room == null:
+	if _arrows or _finished or room == null or not harp_time():
 		return
 	var best: int = -1
 	var best_d: float = _window_px
@@ -355,6 +363,8 @@ func _try_hit() -> void:
 
 ## The host line queue ran dry: the arrows may start (arrow mode only; the other modes never wait).
 func on_lines_drained() -> void:
+	if not def.param_string("harpLine").is_empty():
+		restore_prompt()
 	_gated = false
 
 
@@ -471,26 +481,44 @@ func _setup_spears() -> void:
 	_glow_sec = float(cfg.get("glowSec", 0.0)) + maxf(float(get_feature(&"enemyTelegraphSec", 0.0)), 0.0)
 	_flight_sec = float(cfg.get("flightSec", BalanceData.feel("spearFlightSec")))
 	_interval_sec = float(cfg.get("intervalSec", 0.0))
-	_spear_timer = float(cfg.get("firstSpearSec", _interval_sec))
-	spear_phase = Spear.WAIT
+	_harp_sec = float(cfg.get("firstSpearSec", _interval_sec))
+	_turn_sec = float(cfg.get("turnSec", 0.0))
+	_spear_timer = _harp_sec
+	spear_phase = Spear.HARP
 	var offset: float = BalanceData.feel("spearLaneOffsetPx")
 	_lane_x.resize(_lane_count)
 	for i in _lane_count:
 		_lane_x[i] = StageUtil.SCREEN.x * 0.5 + (float(i) / float(_lane_count - 1) - 0.5) * offset * 2.0
-		var g: ColorRect = ColorRect.new()
-		g.color = Color(1.0, 0.35, 0.25, 0.0)
-		g.size = LANE_SIZE
-		g.position = Vector2(_lane_x[i] - LANE_SIZE.x * 0.5, LANE_Y - LANE_SIZE.y + 120.0)
-		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		world.add_child(g)
+		var g: Polygon2D = StageUtil.make_disc(world, Vector2(_lane_x[i], LANE_Y), LANE_SIZE.x * 0.5, Color(1.0, 0.25, 0.15, 0.0))
+		g.scale.y = LANE_SIZE.y / LANE_SIZE.x
 		_lane_glow.append(g)
 	_david = DAVID_SCENE.instantiate() as ActorDavid
+	_david.costume = &"court"
 	_david.position = Vector2(_lane_x[0], LANE_Y)
+	_david.visible = false
 	world.add_child(_david)
 	_spear = ActorSpear.new()
-	_spear.rotation = -PI * 0.5
 	_spear.visible = false
 	world.add_child(_spear)
+
+
+## True while David plays: always, except after Saul has stood up in 3.2.
+func harp_time() -> bool:
+	return spear_phase == Spear.OFF or spear_phase == Spear.HARP
+
+
+## The music stops: no more notes, David puts the harp down and stands, Saul reaches for his spear.
+func _start_turn() -> void:
+	spear_phase = Spear.TURN
+	_spear_timer = _turn_sec
+	for i in NOTE_POOL:
+		if _note_on[i] != 0:
+			_retire(i)
+	room.dodging = true
+	_david.visible = true
+	_david.set_facing(Vector2.RIGHT)
+	_handle_rest(play_event(&"spear-1"))
+	show_prompt("dodgeLine")
 
 
 ## True when this stage throws spears (Normal and Shepherd 3.2; never in Lamb).
@@ -500,7 +528,7 @@ func spears_enabled() -> bool:
 
 ## D-pad left (-1) or right (+1): David steps to the next lane. No-op without spears.
 func step_lane(dir: int) -> void:
-	if _finished or _david == null:
+	if _finished or _david == null or harp_time():
 		return
 	lane = clampi(lane + dir, 0, _lane_count - 1)
 	_david.position.x = _lane_x[lane]
@@ -515,45 +543,65 @@ func _spear_step(delta: float) -> void:
 		return
 	_spear_timer -= delta
 	match spear_phase:
-		Spear.WAIT:
+		Spear.HARP:
+			if _spear_timer <= 0.0:
+				_start_turn()
+		Spear.TURN, Spear.WAIT:
 			if _spear_timer <= 0.0:
 				_start_glow()
 		Spear.GLOW:
 			var k: float = clampf(1.0 - _spear_timer / maxf(_glow_sec, 0.01), 0.0, 1.0)
-			_lane_glow[spear_lane].color.a = 0.15 + 0.4 * k
+			_lane_glow[spear_lane].color.a = 0.35 + 0.4 * k
+			room.throwing = k
 			if _spear_timer <= 0.0:
 				spear_phase = Spear.FLY
 				_spear_timer = _flight_sec
-				_spear.position = Vector2(_lane_x[spear_lane], LANE_TOP_Y)
+				room.throwing = 0.0
+				room.armed = false
+				_spear.position = SAUL_HAND
+				# The spear is drawn pointing left.
+				_spear.rotation = SAUL_HAND.angle_to_point(_spear_aim()) + PI
 				_spear.visible = true
 				request_sfx(&"bounce")
 		Spear.FLY:
 			var f: float = clampf(1.0 - _spear_timer / maxf(_flight_sec, 0.01), 0.0, 1.0)
-			_spear.position.y = lerpf(LANE_TOP_Y, LANE_Y, f)
+			_spear.position = SAUL_HAND.lerp(_spear_aim(), f)
 			if _spear_timer <= 0.0:
 				_land_spear()
 
 
+func _spear_aim() -> Vector2:
+	return Vector2(_lane_x[spear_lane], LANE_Y - AIM_UP)
+
+
 func _start_glow() -> void:
 	spears_thrown += 1
+	room.armed = true
+	_spear.visible = false
 	spear_lane = lane
 	spear_phase = Spear.GLOW
+	_david.set_flash(false)
 	_spear_timer = _glow_sec
-	_lane_glow[spear_lane].color.a = 0.15
-	_handle_rest(play_event(StringName("spear-%d" % spears_thrown)))
+	_lane_glow[spear_lane].color.a = 0.35
+	if spears_thrown > 1:
+		_handle_rest(play_event(StringName("spear-%d" % spears_thrown)))
 
 
 func _land_spear() -> void:
-	_spear.visible = false
+	# A spear that missed stays stuck where it landed until the next one.
+	_spear.visible = lane != spear_lane
+	_spear.position = Vector2(_lane_x[spear_lane], LANE_Y)
 	_lane_glow[spear_lane].color.a = 0.0
 	spear_phase = Spear.WAIT
 	_spear_timer = _interval_sec
 	if lane == spear_lane:
 		spear_hits += 1
+		_david.set_flash(true)
 		take_hit(1)
 		if _hit_limit > 0 and spear_hits >= _hit_limit:
 			fail(&"spear-hits")
 		return
+	_david.set_flash(false)
 	dodges += 1
 	request_sfx(&"pickup")
 	if dodges >= _dodge_goal and def.win_kind() == &"count-reached":

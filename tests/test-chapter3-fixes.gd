@@ -1,26 +1,21 @@
 extends RefCounted
 ## Chapter 3 fix round: Watchful Eyes in every Chapter 3 stage, food in 3.9, the 3.9 hearts-zero restart and
-## the softer raiders, the camp (idle David cannot win, a day-3 replay is always winnable), the En-gedi
-## prompt, the 3.3 OK glyph, the scatter signal through the host, the HUD pulse.
+## the softer raiders, the En-gedi prompt, the 3.3 OK glyph, the scatter signal through the host, the HUD pulse.
 
 const U := preload("res://tests/ch3-camp-util.gd")
 const S := preload("res://tests/ch3-stages-util.gd")
-const EXPOSED: Vector2 = Vector2(1040, 660)
 
 var _made: Array[Node] = []
 
 
 func run(t: TestRunner) -> void:
 	_watchful_ziklag(t)
-	_watchful_camp_patrol(t)
 	_watchful_sleepers(t)
 	_watchful_spear(t)
 	_food_in_ziklag(t)
 	_gift_reaches_ziklag_in_the_flow(t)
 	_ziklag_hearts_zero_restarts_the_stage(t)
 	_raiders_are_gentler(t)
-	_idle_vs_engaged_camp(t)
-	_day_three_is_always_winnable(t)
 	_en_gedi_prompt(t)
 	_arrow_ok_glyph(t)
 	_scatter_through_the_host(t)
@@ -95,34 +90,6 @@ func _watchful_ziklag(t: TestRunner) -> void:
 		for i in s2.families.size():
 			s2.free_family(i)
 		t.eq(pair[1]["won"], 1, "Ziklag is won (%s)" % blessing)
-
-
-func _watchful_camp_patrol(t: TestRunner) -> void:
-	var out: Array = []
-	for blessing in ["", "watchful-eyes"]:
-		var rm: RunModel = RunModel.new()
-		rm.followers = 200
-		var s: StageSurvivalCamp = StageSurvivalCamp.new()
-		_made.append(s)
-		U.build(s, U.stage_def("3-5-day-2", RunModel.Mode.NORMAL), RunModel.Mode.NORMAL, blessing, rm)
-		s.begin()
-		s.david.position = StageSurvivalCamp.CAVE_CENTER
-		s._patrol_timer = 3.0
-		var warned_at: float = -1.0
-		var el: float = 0.0
-		while el < 8.0 and s.patrol_phase == ActorCampPatrol.Phase.AWAY:
-			s.tick(U.STEP)
-			el += U.STEP
-			if warned_at < 0.0 and s.patrol_warning():
-				warned_at = el
-				t.truthy(s._patrol.visible, "the marker is on the field before the patrol walks in")
-				t.eq(s.patrol_phase, ActorCampPatrol.Phase.AWAY, "...and the patrol has not come in yet")
-		out.append([warned_at > 0.0, snappedf(el, 0.1), s._patrol.lane_y])
-		t.falsy(s.patrol_warning(), "the marker is gone once the patrol walks in")
-	t.eq(out[0][0], false, "no warning marker without the Blessing")
-	t.eq(out[1][0], true, "Watchful Eyes shows the marker before the patrol arrives")
-	t.eq(out[0][1], out[1][1], "the patrol arrives at the same time with or without it")
-	t.eq(out[0][2], out[1][2], "...on the same row")
 
 
 func _watchful_sleepers(t: TestRunner) -> void:
@@ -319,119 +286,6 @@ func _raiders_are_gentler(t: TestRunner) -> void:
 		t.truthy(int(rec["hits"]) >= 1, "seed %d: the raiders do come for him" % seed_value)
 
 
-# --- Camp (R3-4, R3-5) ---
-
-## Plays one camp day. Bot: welcome every group (`welcome`), optionally with `meals` ready for each group,
-## and scatter the camp at the listed seconds. Returns the recorder.
-func _day(rs: Node, welcome: bool, meals: int = 0, scatter_at: Array = []) -> Dictionary:
-	var def: StageDef = rs.get("current_stage")
-	var model: RunModel = rs.get("model")
-	var s: StageSurvivalCamp = StageSurvivalCamp.new()
-	_made.append(s)
-	var rec: Dictionary = {"won": 0, "failed": 0, "reason": &""}
-	s.stage_won.connect(func() -> void: rec["won"] = int(rec["won"]) + 1)
-	s.stage_failed.connect(func(r: StringName) -> void:
-		rec["failed"] = int(rec["failed"]) + 1
-		rec["reason"] = r)
-	s.follower_added.connect(rs.add_followers)
-	s.followers_scattered.connect(rs.lose_followers)
-	s.setup(def, model, rs.get("mods"))
-	s.begin()
-	var el: float = 0.0
-	while el < 200.0 and not s.is_finished():
-		s.tick(U.STEP)
-		el += U.STEP
-		if welcome:
-			if meals > 0:
-				s.food = meals
-				s.water = meals
-			s.on_action_tap()
-		for at in scatter_at:
-			if absf(el - float(at)) < U.STEP * 0.5:
-				s._scatter()
-	return rec
-
-
-func _next(rs: Node) -> void:
-	rs.call("advance")
-	if rs.get("awaiting_blessing"):
-		rs.call("skip_blessing")
-
-
-func _idle_vs_engaged_camp(t: TestRunner) -> void:
-	var results: Dictionary = {}
-	for bot in ["idle", "welcome", "meals"]:
-		var rs: Node = U.new_run_state()
-		rs.call("start_chapter", 3, RunModel.Mode.NORMAL)
-		U.go_to(rs, "3-5-day-1")
-		var rec: Dictionary = {}
-		for day in 3:
-			rec = _day(rs, bot != "idle", 1 if bot == "meals" else 0)
-			if day < 2:
-				_next(rs)
-		results[bot] = [(rs.get("model") as RunModel).followers, rec]
-		rs.free()
-	var idle_men: int = results["idle"][0]
-	t.truthy(idle_men < 400, "an idle David ends below 400 in Normal (%d)" % idle_men)
-	t.eq(int((results["idle"][1] as Dictionary)["won"]), 0, "...so day 3 is not won")
-	t.eq((results["idle"][1] as Dictionary)["reason"], &"men-below-goal-at-end", "...it asks for a replay")
-	var welcome_men: int = results["welcome"][0]
-	t.truthy(welcome_men >= 400, "welcoming every group reaches 400 (%d)" % welcome_men)
-	t.eq(int((results["welcome"][1] as Dictionary)["won"]), 1, "...and wins day 3")
-	t.truthy(int(results["meals"][0]) > welcome_men, "a meal for each group adds more men (%d)" % int(results["meals"][0]))
-	t.truthy(idle_men <= 360 and welcome_men - idle_men >= 50, "idle ends well short of the goal (%d vs %d)" % [idle_men, welcome_men])
-	# An idle group joins with only unwelcomedJoinFraction of its men and no meal bonus.
-	var def: StageDef = U.stage_def("3-5-day-1", RunModel.Mode.NORMAL)
-	t.near(def.param_float("unwelcomedJoinFraction"), 0.5, "unwelcomedJoinFraction is data (0.5)")
-	# Shepherd and Lamb still end at 400 (topUpTo).
-	for mode in [RunModel.Mode.SHEPHERD, RunModel.Mode.LAMB]:
-		var rs3: Node = U.new_run_state()
-		rs3.call("start_chapter", 3, mode)
-		U.go_to(rs3, "3-5-day-1")
-		var last: Dictionary = {}
-		for day in 3:
-			last = _day(rs3, false)
-			if day < 2:
-				_next(rs3)
-		t.eq(int(last["won"]), 1, "%s: idle David still finishes day 3" % RunModel.mode_key(mode))
-		t.eq((rs3.get("model") as RunModel).followers, 400, "%s: topped up to 400" % RunModel.mode_key(mode))
-		rs3.free()
-
-
-func _day_three_is_always_winnable(t: TestRunner) -> void:
-	# Scattered twice on day 1 and twice on day 2, then once on day 3: the first day 3 fails, the replay wins.
-	var rs: Node = U.new_run_state()
-	rs.call("start_chapter", 3, RunModel.Mode.NORMAL)
-	U.go_to(rs, "3-5-day-1")
-	var model: RunModel = rs.get("model")
-	var r1: Dictionary = _day(rs, true, 0, [60.0, 80.0])
-	t.eq(int(r1["won"]), 1, "day 1 is won after two scatters")
-	_next(rs)
-	var r2: Dictionary = _day(rs, true, 0, [60.0, 80.0])
-	t.eq(int(r2["won"]), 1, "day 2 is won after two scatters")
-	_next(rs)
-	t.eq(U.cur(rs), "3-5-day-3", "day 3 follows")
-	var before: int = model.followers
-	var min_start: int = (rs.get("current_stage") as StageDef).param_int("minMenAtDayStart")
-	t.truthy(min_start >= 200, "day 3 starts with at least %d men" % min_start)
-	var r3: Dictionary = _day(rs, true, 0, [60.0])
-	t.eq(int(r3["failed"]), 1, "a scatter on day 3 can cost the day")
-	t.eq(rs.call("fail_stage", r3["reason"]), &"restart-stage", "...which replays day 3")
-	t.eq(model.followers, before, "...with the men carried in")
-	var r4: Dictionary = _day(rs, true)
-	t.eq(int(r4["won"]), 1, "the replay with normal play wins")
-	t.truthy(model.followers >= 400, "...with 400 men (%d)" % model.followers)
-	rs.free()
-	# The floor is data and rises day by day.
-	var floors: Array = []
-	for n in [1, 2, 3]:
-		floors.append(U.stage_def("3-5-day-%d" % n, RunModel.Mode.NORMAL).param_int("minMenAtDayStart"))
-	t.truthy(floors[0] <= floors[1] and floors[1] < floors[2], "minMenAtDayStart rises: %s" % str(floors))
-	var per_day: int = U.stage_def("3-5-day-3", RunModel.Mode.NORMAL).param_int("followersPerDay")
-	t.truthy(floors[2] + per_day >= 400, "...enough that a welcomed day 3 reaches the goal")
-	t.truthy(floors[1] + 2 * per_day >= 400, "...and day 2 already puts 400 in reach")
-
-
 # --- En-gedi and the 3.3 arrow (D-1) ---
 
 func _en_gedi_prompt(t: TestRunner) -> void:
@@ -490,14 +344,14 @@ func _arrow_ok_glyph(t: TestRunner) -> void:
 
 func _scatter_through_the_host(t: TestRunner) -> void:
 	RunState.start_chapter(3, RunModel.Mode.NORMAL)
-	U.go_to(RunState, "3-5-day-2")
-	RunState.set_followers(200)
+	U.go_to(RunState, "3-5-day-3")
+	RunState.set_followers(300)
 	var host: StageHost = StageHost.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(host)
 	host.load_stage(RunState.current_stage)
 	var s: StageSurvivalCamp = host._stage as StageSurvivalCamp
 	var start: int = RunState.model.followers
-	s._scatter()
+	s._scatter(s.soldiers[0])
 	t.eq(RunState.model.followers, start - int(round(float(start) * 0.15)), "followers_scattered reaches RunState through the host")
 	host.clear_stage()
 	host.free()
