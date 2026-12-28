@@ -30,6 +30,8 @@ const CHARGE_SPEED: float = 420.0
 const FLEE_SPEED: float = 620.0
 const HOLD_MAX_SEC: float = 25.0
 const DEFAULT_COOLDOWN_SEC: float = 1.5
+## OK this soon after the marching ends is a late press, not a false start.
+const LATE_GRACE_SEC: float = 1.5
 const MARCH_CUE: StringName = &"marching"
 
 var phase: Phase = Phase.WAIT
@@ -294,6 +296,7 @@ func _end_window() -> void:
 	misses += 1
 	phase = Phase.WAIT
 	_ok_badge.visible = false
+	_cooldown_left = maxf(_cooldown_left, LATE_GRACE_SEC)
 	_apply_visuals(play_event(&"missed"))
 	_wait_left = delay_range.x
 	_wind_left = WIND_PERIOD_SEC

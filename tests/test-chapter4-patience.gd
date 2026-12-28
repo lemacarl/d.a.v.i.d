@@ -109,7 +109,7 @@ func _window_per_mode(t: TestRunner) -> void:
 		U.run_for(s2, 4.0)
 		t.eq(pair[1]["won"], 1, "%s: OK inside the window wins" % RunModel.mode_key(mode))
 		t.eq(_count(pair[1]["ids"], NOT_YET), 0, "%s: no 'Not yet!' for the right press" % RunModel.mode_key(mode))
-		# OK just after the window is late: no win, the line, and the rustle comes again.
+		# OK just after the window is late: no win, no scolding, and the rustle comes again.
 		var pair3: Array = _make(mode)
 		var s3: StagePatience = pair3[0]
 		s3.begin()
@@ -119,7 +119,10 @@ func _window_per_mode(t: TestRunner) -> void:
 		s3.on_action_tap()
 		t.eq(pair3[1]["won"], 0, "%s: a late OK does not win" % RunModel.mode_key(mode))
 		t.eq(pair3[1]["failed"], 0, "%s: a late OK does not fail" % RunModel.mode_key(mode))
-		t.eq(_count(pair3[1]["ids"], NOT_YET), 1, "%s: a late OK is just 'Not yet!'" % RunModel.mode_key(mode))
+		t.eq(_count(pair3[1]["ids"], NOT_YET), 0, "%s: a late OK leaves the 'That was the sign' line on screen" % RunModel.mode_key(mode))
+		U.run_for(s3, StagePatience.LATE_GRACE_SEC + 0.2)
+		s3.on_action_tap()
+		t.eq(_count(pair3[1]["ids"], NOT_YET), 1, "%s: after that, OK too soon is 'Not yet!' again" % RunModel.mode_key(mode))
 	t.truthy(expect[RunModel.Mode.SHEPHERD] > expect[RunModel.Mode.NORMAL], "Shepherd's window is wider")
 
 

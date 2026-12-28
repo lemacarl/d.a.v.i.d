@@ -542,6 +542,7 @@ func _update_guards(delta: float) -> void:
 				if _gtimer[k] <= 0.0:
 					_gstate[k] = GuardState.FALL
 					guards[k].throwing = false
+					marks[_gtile[k]].modulate.a = 1.0
 					rocks[k].position = tile_center(rock_cells[_gtile[k]]) + Vector2(0.0, -_fall_px)
 					rocks[k].visible = true
 			GuardState.FALL:

@@ -274,6 +274,9 @@ func _hints(t: TestRunner) -> void:
 	s._gtimer[0] = 0.0
 	U.run_for(s, 0.3)
 	t.truthy(s.marks[s.guard_tile(0)].modulate.a > 0.0, "the tile turns red when a rock is coming")
+	while s.guard_state(0) != StageMaze.GuardState.FALL:
+		s.tick(U.STEP)
+	t.eq(s.marks[s.guard_tile(0)].modulate.a, 1.0, "the tile stays fully red while the rock falls")
 	t.eq(ids.count(&"c4-3-rock"), 1, "the first rock is explained")
 	for i in s.guards.size():
 		for j in i:

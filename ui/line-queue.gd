@@ -26,7 +26,7 @@ var _pending: Array[Dictionary] = []
 var _remaining: float = 0.0
 var _active: bool = false
 var _sticky: bool = false
-## Data id of the line on screen.
+## Data id of the last line shown (a sticky line stays on screen after its hold).
 var _current: StringName = &""
 var _after: Callable = Callable()
 
@@ -90,11 +90,12 @@ func when_drained(cb: Callable) -> void:
 
 
 ## Withdraws a prompt that no longer applies: it never starts if it still waits, and it makes way on the
-## next tick if it is on screen. Returns true when it was on screen.
+## next tick if it is showing. Returns true when it was the last line shown, so the host can clear it.
 func drop(line_id: StringName) -> bool:
 	_pending = _pending.filter(func(e: Dictionary) -> bool: return e.get("id", &"") != line_id)
-	if not _active or _current != line_id:
+	if _current != line_id:
 		return false
+	_current = &""
 	_remaining = 0.0
 	return true
 
@@ -104,6 +105,7 @@ func clear() -> void:
 	_pending.clear()
 	_active = false
 	_sticky = false
+	_current = &""
 	_remaining = 0.0
 	_after = Callable()
 

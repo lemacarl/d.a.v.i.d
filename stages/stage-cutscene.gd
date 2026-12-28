@@ -43,9 +43,9 @@ const ARROW_FROM: Vector2 = Vector2(420, 640)
 const ARROW_TO: Vector2 = Vector2(1620, 600)
 const ARROW_ARC: float = 220.0
 const BOY_POS: Vector2 = Vector2(1060, 640)
-const QUIET_POS: Vector2 = Vector2(960, 560)
-## David stands just below the harp glow, clear of the subtitle box.
-const QUIET_DAVID_POS: Vector2 = Vector2(960, 740)
+const QUIET_POS: Vector2 = Vector2(1000, 660)
+## David stands beside the harp glow, clear of the subtitle box.
+const QUIET_DAVID_POS: Vector2 = Vector2(850, 740)
 const OK_GLYPH_POS: Vector2 = Vector2(960, 880)
 ## The throw tutorial: seconds the scene stays after the throw, and after the stone lands.
 const AFTER_THROW_SEC: float = 1.5
@@ -516,7 +516,7 @@ func _start_quiet(beat: Dictionary) -> void:
 	_quiet_ok_after = float(beat.get("okAfterSec", -1.0))
 	_quiet.visible = true
 	david.position = QUIET_DAVID_POS
-	david.set_facing(Vector2.DOWN)
+	david.set_facing(Vector2.RIGHT)
 	david.visible = true
 	_show_line(beat, false)
 	var music: String = str(beat.get("music", ""))
