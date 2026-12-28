@@ -351,7 +351,8 @@ Grey sky. A messenger runs up to David.
 Narrator: Saul and Jonathan died in a battle on Mount Gilboa.
 David: How are the mighty fallen! (2 Sam 1:19)
 David: Jonathan, my brother. You were so kind to me.
-David plays a slow song on the harp. No input needed; a 20-second quiet moment.
+David plays a slow song on the harp. A 12-second quiet moment that OK can end early.
+UI: David plays a slow song for Jonathan. Press OK to go on.
 
 ### 4.2 Cutscene — crowned at Hebron
 Narrator: The men of Judah anointed David king at Hebron. (2 Sam 2:4)
@@ -361,7 +362,9 @@ Elders: We are your bone and your flesh. You will lead us.
 ### 4.3 Stage 1 — taking Jerusalem
 A city on a hill with high walls. Jebusite guards laugh from the top.
 Guards: You'll never get in here! (2 Sam 5:6)
-Maze stage: find the hidden water shaft under the city (2 Sam 5:8). Guards on the walls drop rocks onto marked tiles; hidden arrows on the ground point toward the tunnel. Reaching the shaft and climbing it opens the gate for David's men.
+Maze stage: find the hidden water shaft under the city (2 Sam 5:8). Guards on the walls drop rocks onto marked tiles; hidden arrows on the ground point toward the tunnel. Reaching the shaft and climbing it opens the gate for David's men. The whole trail of arrows lights up at the start, when OK is pressed, and when David is lost.
+UI: Find the secret way in! Follow the gold arrows to the water shaft.
+The first rock — David's men: Red square? A rock is falling! Step off it.
 Narrator: David took the stronghold of Zion. It became the city of David. (2 Sam 5:7)
 
 ### 4.4 Stage 2 — the sound in the treetops
@@ -371,15 +374,16 @@ Gold light: When you hear marching in the treetops, then go. (2 Sam 5:23–24)
 Patience stage: the trees sway on screen and the speaker plays wind. Pressing OK too early does nothing but make David's men say "Not yet!" When the treetops rustle with a marching sound, press OK and David's army charges; the Philistines flee. A good stage for the 4-year-old.
 
 Gusts of wind bend all the trees while David waits, but the treetops do not glow and there is no marching. Pressing OK too soon (in a gust or in the calm) is a false start: the men lurch forward and stop. Three false starts and the army has given itself away: the stage starts again (Normal and Hard only).
-UI: Wait for marching in the glowing treetops. Not the wind!
+UI: Wait until the treetops glow, then press OK! Not when it is only the wind.
 First gust — Narrator: Only the wind. The treetops do not glow. Wait...
+The marching ends without OK — UI: That was the sign! Next time the treetops glow, press OK.
 Three false starts — UI: Too soon! Wait for the LORD's sign.
 
 ### 4.4b Stage — water from Bethlehem
 Night. The Philistines hold Bethlehem (2 Sam 23:13–17). The player is one of David's three mighty men: follow the dark path past the sleeping Philistine camp to the well by the gate, take the water jug, and carry it all the way back. Waking a soldier sends the mighty man back to the start, and if he was carrying the jug it is dropped back at the well. Thorns block the path (Goliath's Sword cuts them).
 Narrator: The Philistines held Bethlehem, and David was in his stronghold. (2 Sam 23:14)
 David: Oh, for a drink from the well of Bethlehem by the gate! (2 Sam 23:15)
-UI: Three mighty men go! Fetch the water and carry it back.
+UI: Fetch the water and bring it back. Stay on the dark path. Don't wake the soldiers!
 The jug is taken — Mighty man: Got it! Now back to David, quietly.
 Back at the stronghold — Narrator: David would not drink it. He poured it out to the LORD. (2 Sam 23:16)
 David: These men risked their lives for this water.
@@ -388,6 +392,7 @@ David: These men risked their lives for this water.
 A joyful parade. Priests carry the ark of the covenant. Trumpets and singing.
 Narrator: David danced before the LORD with all his might. (2 Sam 6:14)
 The rhythm stage again, now a celebration: arrow prompts (up, down, left, right) make David dance, and every hit adds musicians and dancers to the parade. Misses never end the stage; all three boys can play it.
+Narrator: When an arrow reaches the gold circle, press that arrow on the remote.
 
 ### 4.6 Cutscene — God's promise
 Night. David in his palace. Nathan stands before him.
@@ -404,7 +409,7 @@ David: Don't be afraid. You will always eat at my table. (2 Sam 9:7)
 A long table in the palace. David, his men, Mephibosheth, everyone together.
 
 The search is a small puzzle. Four houses stand in Lo-debar, each with a coloured door; a fig tree and a well stand among them. The people of the town each give one clue, and David knocks on the door he thinks is right. A wrong door is only a polite "not here" (never a failure); after two wrong doors a soft arrow shows the way (in Lamb mode it shows from the start).
-UI: Talk to the people of Lo-debar. Then knock on the right door.
+UI: Walk to the people and press OK to talk. Then find the right door and press OK.
 Villager: Mephibosheth? He lives behind a blue door.
 Villager: His house is right beside the well.
 Villager: He hurt his feet when he was little. Be gentle with him. (2 Sam 4:4)

@@ -113,6 +113,8 @@ func load_stage(def: StageDef) -> void:
 	s.music_requested.connect(_on_music)
 	if s.has_signal(&"visual_requested"):
 		s.connect(&"visual_requested", _on_story_moment)
+	if s.has_signal(&"prompt_done"):
+		s.connect(&"prompt_done", _on_prompt_done)
 	s.gold_light_requested.connect(_lines.request_gold)
 	_slot.add_child(s)
 	s.setup(def, RunState.model, RunState.mods)
@@ -242,6 +244,12 @@ func _on_story_moment(id: StringName) -> void:
 	var cue: StringName = Audio.story_music(id)
 	if not String(cue).is_empty():
 		Audio.play_music(cue)
+
+
+## What a prompt asked for has happened: it leaves the screen (or the queue) at once.
+func _on_prompt_done(line_id: StringName) -> void:
+	if _lines.drop(line_id):
+		_subtitle.clear()
 
 
 func _on_hit_taken(_amount: int) -> void:

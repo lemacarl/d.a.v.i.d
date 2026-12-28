@@ -42,7 +42,7 @@ func _data(t: TestRunner) -> void:
 	t.truthy(d.param_bool("hitAddsDancers"), "a hit adds dancers")
 	t.truthy(d.param_int("maxDancers") > 0 and d.param_int("maxMusicians") > 0, "the figure caps are data")
 	t.truthy(d.param_float("notesPerMinute") > 0.0 and d.param_float("noteSpeed") > 0.0 and d.param_float("hitWindowSec") > 0.0, "the note numbers are data")
-	t.eq(d.beats(&"enter").size(), 1, "one entry beat")
+	t.eq(d.beats(&"enter").size(), 2, "two entry beats: the story line, then how to play")
 	t.eq(str((d.beats(&"enter")[0] as Dictionary)["line"]), "c4-5-narr", "the entry beat is David danced before the LORD")
 	t.truthy(d.blessing_after, "4.5 offers Blessings after it (4.7 is the last playable stage)")
 
@@ -141,7 +141,7 @@ func _misses_never_end(t: TestRunner) -> void:
 		t.truthy(s.misses > 20, "%s: the arrows were missed (%d)" % [k, s.misses])
 		t.truthy(absf(el - 60.0) < 0.3, "%s: it ends at 60 s (%.1f)" % [k, el])
 		t.eq(s.dancers + s.musicians, 0, "%s: nobody joined" % k)
-		t.eq(rec["ids"], [&"c4-5-narr"], "%s: only the narrator line" % k)
+		t.eq(rec["ids"], [&"c4-5-narr", &"c4-5-how"], "%s: only the narrator lines" % k)
 		# Half skill: still a win.
 		var half: Array = _make(mode)
 		(half[0] as StageRhythm).begin()
@@ -162,7 +162,7 @@ func _all_modes_and_blessings(t: TestRunner) -> void:
 			t.eq(int(rec["won"]), 1, "%s: 4.5 won" % tg)
 			t.eq(int(rec["failed"]), 0, "%s: never fails" % tg)
 			t.eq(int(rec["hits"]), 0, "%s: no hit taken" % tg)
-			t.eq(rec["ids"], [&"c4-5-narr"], "%s: the story line never changes" % tg)
+			t.eq(rec["ids"], [&"c4-5-narr", &"c4-5-how"], "%s: the story lines never changes" % tg)
 
 
 func _directions(t: TestRunner) -> void:

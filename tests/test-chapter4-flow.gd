@@ -210,4 +210,18 @@ func _host_music(t: TestRunner) -> void:
 	t.eq(Audio.current_music, &"slow-harp-song", "the host plays the quiet moment's cue")
 	host._on_music(&"")
 	t.eq(Audio.current_music, Audio.MUSIC_MAIN, "an empty cue puts the stage music back")
+	# OK ends the quiet moment: its prompt goes at once, on screen or still waiting, and the stage moves on.
+	for early in [false, true]:
+		host._lines.clear()
+		if early:
+			host._lines.push(&"narrator", "A line still being read.")
+		host._on_line(&"ui", "Press OK to go on.", "", &"c4-1-quiet")
+		host._on_prompt_done(&"c4-1-quiet")
+		host._lines.tick(10.0 if early else 0.01)
+		t.truthy(host._lines.is_idle(), "the finished prompt holds nothing up (still waiting: %s)" % early)
+	host._lines.clear()
+	host._on_line(&"ui", "Press OK to go on.", "", &"c4-1-quiet")
+	host._lines.tick(10.0)
+	host._on_prompt_done(&"c4-1-quiet")
+	t.falsy(host._subtitle.visible, "a sticky prompt that outlived its hold time goes too")
 	host.free()
