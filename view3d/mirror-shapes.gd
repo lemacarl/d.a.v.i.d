@@ -369,8 +369,7 @@ class VillagerHouse extends Mirror3D:
 		var hv: ActorVillagerHouse = src as ActorVillagerHouse
 		_plain = Kit3D.part(n, Kit3D.box_mesh(), hv.door, Vector3(0, 55.0 * m, 100.0 * m + 0.02), Vector3(70.0 * m, 110.0 * m, 0.03))
 		_dark = Kit3D.part(n, Kit3D.box_mesh(), hv.door.darkened(0.6), Vector3(0, 55.0 * m, 100.0 * m + 0.025), Vector3(70.0 * m, 110.0 * m, 0.035))
-		_door = Kit3D.part(n, Kit3D.box_mesh(), Color(1.0, 0.88, 0.45), Vector3(0, 55.0 * m, 100.0 * m + 0.03), Vector3(70.0 * m, 110.0 * m, 0.04))
-		_door.material_override = Kit3D.mat(Color(1.0, 0.88, 0.45))
+		_door = Kit3D.bright_box(n, Color(1.0, 0.88, 0.45), Vector3(0, 55.0 * m, 100.0 * m + 0.03), Vector3(70.0 * m, 110.0 * m, 0.04))
 		n.position.z = -100.0 * m
 		var root: Node3D = Node3D.new()
 		root.add_child(n)

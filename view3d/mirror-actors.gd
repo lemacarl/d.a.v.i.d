@@ -582,6 +582,8 @@ class Newcomers extends Mirror3D:
 
 
 class Hazard extends Mirror3D:
+	const ROCK_MIDDLE: float = 0.31
+	const WHEEL: float = 0.3
 	var _wheels: Array[Node3D] = []
 	var _rock: Node3D = null
 
@@ -599,8 +601,12 @@ class Hazard extends Mirror3D:
 				n.add_child(g)
 				face_motion = true
 			&"rolling-rock":
-				_rock = Kit3D.boulder(0.9 * k(), Color(0.55, 0.53, 0.55))
-				_rock.position.y = 0.0
+				# It turns about its middle, so the stone hangs below a pivot at half its height.
+				_rock = Node3D.new()
+				_rock.position.y = ROCK_MIDDLE * k()
+				var stone: Node3D = Kit3D.boulder(0.9 * k(), Color(0.55, 0.53, 0.55))
+				stone.position.y = -ROCK_MIDDLE * k()
+				_rock.add_child(stone)
 				n.add_child(_rock)
 				Kit3D.blob_shadow(n, 0.45 * k())
 			_:
@@ -608,16 +614,22 @@ class Hazard extends Mirror3D:
 				n.add_child(c)
 				for w in c.get_children():
 					if w.name.begins_with("Wheel"):
-						_wheels.append(w as Node3D)
+						_wheels.append(w.get_child(0) as Node3D)
 				Kit3D.blob_shadow(n, 0.8 * k())
 		return n
 
 	func update(_d: float) -> void:
 		var h: ActorHazard = src as ActorHazard
+		if h.kind == &"goat":
+			return
+		# Carts and rocks stand along their line, and roll as far as they travel.
+		yaw = view.yaw_for(h.origin, h.axis) + (0.0 if _rock != null else PI * 0.5)
+		node.rotation.y = yaw
+		var rolled: float = (h.position - h.origin).dot(h.axis) * view.m_ref
 		if _rock != null:
-			_rock.rotation.z = -h.rotation * 2.0
+			_rock.rotation.x = rolled / (ROCK_MIDDLE * k())
 		for w in _wheels:
-			w.rotation.y = view.clock * 3.0
+			w.rotation.y = rolled / (WHEEL * k())
 
 
 class Guard extends Mirror3D:

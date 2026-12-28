@@ -49,17 +49,6 @@ static func sphere_mesh() -> Mesh:
 		return s)
 
 
-static func hemi_mesh() -> Mesh:
-	return _mesh("hemi", func() -> Mesh:
-		var s: SphereMesh = SphereMesh.new()
-		s.radius = 0.5
-		s.height = 0.5
-		s.is_hemisphere = true
-		s.radial_segments = 12
-		s.rings = 4
-		return s)
-
-
 static func box_mesh() -> Mesh:
 	return _mesh("box", func() -> Mesh:
 		var b: BoxMesh = BoxMesh.new()
@@ -87,28 +76,6 @@ static func cone_mesh() -> Mesh:
 		c.height = 1.0
 		c.radial_segments = 10
 		c.rings = 1
-		return c)
-
-
-## A robe: wide at the hem, narrow at the shoulders.
-static func robe_mesh() -> Mesh:
-	return _mesh("robe", func() -> Mesh:
-		var c: CylinderMesh = CylinderMesh.new()
-		c.top_radius = 0.28
-		c.bottom_radius = 0.5
-		c.height = 1.0
-		c.radial_segments = 10
-		c.rings = 1
-		return c)
-
-
-static func capsule_mesh() -> Mesh:
-	return _mesh("capsule", func() -> Mesh:
-		var c: CapsuleMesh = CapsuleMesh.new()
-		c.radius = 0.25
-		c.height = 1.0
-		c.radial_segments = 8
-		c.rings = 2
 		return c)
 
 
@@ -156,22 +123,29 @@ static func part(parent: Node3D, mesh: Mesh, c: Color, pos: Vector3, size: Vecto
 	return m
 
 
+## A box that shines by itself (windows, a lit doorway). It has no outline: `mat` on an inked mesh would
+## show the outline's black over the paint.
+static func bright_box(parent: Node3D, c: Color, pos: Vector3, size: Vector3) -> MeshInstance3D:
+	var m: MeshInstance3D = MeshInstance3D.new()
+	m.mesh = box_mesh()
+	m.material_override = mat(c)
+	m.position = pos
+	m.scale = size
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(m)
+	return m
+
+
 static func _draw_part(p: Ink3D.Pen, kind: String, s: Vector3) -> void:
 	match kind:
 		"sphere":
 			p.ball("c", Vector3.ZERO, s, 12)
-		"hemi":
-			p.loft("c", [[Vector3.ZERO, s.x * 0.5, s.z * 0.5], [Vector3(0, s.y * 0.2, 0), s.x * 0.46, s.z * 0.46], [Vector3(0, s.y * 0.38, 0), s.x * 0.32, s.z * 0.32], [Vector3(0, s.y * 0.5, 0), 0.001, 0.001]], 12)
 		"box":
 			p.box("c", Vector3.ZERO, s)
 		"prism":
 			p.box("c", Vector3.ZERO, s, Vector3.ZERO, true, Vector2(0.02, 1.0))
 		"cone":
 			p.loft("c", [[Vector3(0, -s.y * 0.5, 0), s.x * 0.5, s.z * 0.5], [Vector3(0, s.y * 0.5, 0), 0.001, 0.001]], 10)
-		"robe":
-			p.loft("c", [[Vector3(0, -s.y * 0.5, 0), s.x * 0.5, s.z * 0.5, 0.06], [Vector3(0, s.y * 0.5, 0), s.x * 0.28, s.z * 0.28]], 20, 5)
-		"capsule":
-			p.loft("c", [[Vector3(0, -s.y * 0.5, 0), 0.001, 0.001], [Vector3(0, -s.y * 0.4, 0), s.x * 0.2, s.z * 0.2], [Vector3(0, s.y * 0.4, 0), s.x * 0.2, s.z * 0.2], [Vector3(0, s.y * 0.5, 0), 0.001, 0.001]], 8)
 		"torus":
 			p.hoop("c", Vector3.ZERO, Vector2(s.x, s.z) * 0.45, maxf(s.x * 0.05, 0.01))
 		_:
@@ -913,7 +887,8 @@ static func _draw_jar(p: Ink3D.Pen) -> void:
 		_strut(p, "band", Vector3(x * 0.3, 0.86, 0), Vector3(x * 0.32, 0.6, 0), 0.03)
 
 
-## An ox cart loaded with straw, 1.4 long: returns its root; children named Wheel* turn about y.
+## An ox cart loaded with straw, 1.4 long: returns its root; the first child of each Wheel* turns about y.
+## The pole points to -x.
 static func cart(size: float) -> Node3D:
 	var n: Node3D = Node3D.new()
 	_limb(n, "cart", _draw_cart, {}, size)

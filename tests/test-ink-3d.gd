@@ -7,6 +7,7 @@ func run(t: TestRunner) -> void:
 	_people_have_limbs(t)
 	_shapes_wind_outward(t)
 	_crowds_share_meshes(t)
+	_legs_ignore_the_robe(t)
 
 
 func _people_have_limbs(t: TestRunner) -> void:
@@ -62,5 +63,16 @@ func _crowds_share_meshes(t: TestRunner) -> void:
 	var ma: Mesh = (a.get_node("Body").get_child(0) as MeshInstance3D).mesh
 	var mb: Mesh = (b.get_node("Body").get_child(0) as MeshInstance3D).mesh
 	t.truthy(ma == mb, "people dressed alike share one mesh at any height")
+	a.free()
+	b.free()
+
+
+func _legs_ignore_the_robe(t: TestRunner) -> void:
+	var a: Node3D = Kit3D.person({"robe": Color(0.3, 0.4, 0.5), "spear": true})
+	var b: Node3D = Kit3D.person({"robe": Color(0.6, 0.2, 0.1), "spear": true})
+	var same: Callable = func(path: String) -> bool:
+		return (a.get_node(path).get_child(0) as MeshInstance3D).mesh == (b.get_node(path).get_child(0) as MeshInstance3D).mesh
+	t.truthy(same.call("Body/LegL"), "a robe's colour makes no new legs")
+	t.falsy(same.call("Body"), "robes of two colours are two meshes")
 	a.free()
 	b.free()

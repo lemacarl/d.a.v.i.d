@@ -137,15 +137,16 @@ static var fine: bool = true
 ## The mesh called `key`: `maker` draws its shape into a Pen the first time, and `paint` maps the shape's
 ## paint names to colours. Shapes and painted meshes are kept, so a crowd shares them.
 static func mesh(key: String, maker: Callable, paint: Dictionary = {}) -> ArrayMesh:
-	var full: String = key
-	for k in paint:
-		full += "|" + (paint[k] as Color).to_html(false)
-	if _meshes.has(full):
-		return _meshes[full]
 	if not _shapes.has(key):
 		var pen: Pen = Pen.new()
 		maker.call(pen)
 		_shapes[key] = pen
+	# Only the paints this shape uses tell two meshes apart: people in different robes share their legs.
+	var full: String = key
+	for k in (_shapes[key] as Pen).paints:
+		full += "|" + (paint.get(k, Color.MAGENTA) as Color).to_html(false)
+	if _meshes.has(full):
+		return _meshes[full]
 	var m: ArrayMesh = (_shapes[key] as Pen).painted(paint)
 	_meshes[full] = m
 	return m
@@ -177,6 +178,8 @@ class Pen extends RefCounted:
 	var _idx: PackedInt32Array = PackedInt32Array()
 	var _runs: Array = []
 	var _shadow_mesh: ArrayMesh = null
+	## The paint names this shape looks up, in the order first used.
+	var paints: Array[StringName] = []
 	## A simpler shape that throws the shadow, when the drawn one has more detail than a shadow needs.
 	var cast: Pen = null
 	## Everything drawn is first placed by this (to put a whole arm or head on a body).
@@ -458,6 +461,8 @@ class Pen extends RefCounted:
 		for i in idx.size():
 			_idx[first + i] = idx[i] + base
 		_runs.append([paint, v.size()])
+		if not paint is Color and not paints.has(StringName(paint)):
+			paints.append(StringName(paint))
 
 	func _shell(v: PackedVector3Array, n: PackedVector3Array, idx: PackedInt32Array, xf: Transform3D) -> void:
 		var base: int = _sv.size()

@@ -462,10 +462,9 @@ static func wall_point(view: View3D, p: Vector2, z: float) -> Vector3:
 static func on_wall(view: View3D, parent: Node3D, z: float, r: Rect2, c: Color, depth: float, bright: bool = false) -> MeshInstance3D:
 	var a: Vector3 = wall_point(view, r.position, z)
 	var b: Vector3 = wall_point(view, r.end, z)
-	var m: MeshInstance3D = Kit3D.part(parent, Kit3D.box_mesh(), c, (a + b) * 0.5 + Vector3(0, 0, depth * 0.5), Vector3(absf(b.x - a.x), absf(b.y - a.y), depth))
-	if bright:
-		m.material_override = Kit3D.mat(c)
-	return m
+	var at: Vector3 = (a + b) * 0.5 + Vector3(0, 0, depth * 0.5)
+	var size: Vector3 = Vector3(absf(b.x - a.x), absf(b.y - a.y), depth)
+	return Kit3D.bright_box(parent, c, at, size) if bright else Kit3D.part(parent, Kit3D.box_mesh(), c, at, size)
 
 
 ## Low grass tufts scattered over a canvas rectangle (cosmetic, a few centimetres high).
