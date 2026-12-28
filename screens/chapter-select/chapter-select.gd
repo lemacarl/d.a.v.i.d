@@ -15,6 +15,7 @@ var _mode_buttons: Array[Button] = []
 
 func _ready() -> void:
 	add_child(MenuBackdrop.new(0.55))
+	Audio.play_music(Audio.MUSIC_MAIN)
 	var safe: SafeArea = SafeArea.new()
 	add_child(safe)
 	var center: CenterContainer = CenterContainer.new()

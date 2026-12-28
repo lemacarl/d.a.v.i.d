@@ -4,12 +4,16 @@ extends StagePlayBase
 ## (the goal) is the cell farthest from the start, so every maze is solvable. Guards stand on the top wall
 ## and drop rocks on marked tiles of the route: the tile flashes (telegraph, longer with Watchful Eyes), then
 ## a rock falls at `rockSpeed` px/s and a rock that lands on David's tile costs `rockHitHearts`. Lamb
-## (`rockDropEnabled` false, or enemies off) has the guards but no rocks. Hidden arrows on the floor fade in
-## near David and point along the way to the shaft. A guard is passed when David gets beyond its last marked
+## (`rockDropEnabled` false, or enemies off) has the guards but no rocks. A tile is only marked while a rock
+## is on its way, so red always means "step off". Arrows on the floor point along the way to the shaft: the
+## whole trail lights up from David to the shaft when the stage starts, when OK is pressed, and when David has
+## not come closer for `hintAfterSec`; otherwise only the arrows near David show. A bobbing marker hangs over
+## the shaft all the time. A guard is passed when David gets beyond its last marked
 ## tile without one of its rocks having hit him: `report_spared()`, once per guard. Reaching the shaft wins.
 ## Params: gridCols, gridRows (or grid{w,h}), mazeSeed, walkSpeed, goal, hintArrows, rockDropEnabled,
 ## rockTiles{count} (or a number), rockDropIntervalSec, rockSpeed, rockHitHearts, guardCount,
-## rockTelegraphSec, rockFallPx. Events: `enter`, `win`. All nodes are made in setup and reused.
+## rockTelegraphSec, rockFallPx, hintAfterSec. Events: `enter`, `rock-warning` (the first marked tile), `hint`
+## (OK, or David is lost), `win`. All nodes are made in setup and reused.
 
 const TILE: float = 80.0
 ## Half the size of David's collision box (the corridor is one tile wide).
@@ -25,7 +29,13 @@ const DEFAULT_FALL_PX: float = 260.0
 const DEFAULT_TELEGRAPH_SEC: float = 1.2
 const DEFAULT_INTERVAL_SEC: float = 3.0
 const LAND_SEC: float = 0.5
-const REVEAL_PX: float = 230.0
+const REVEAL_PX: float = 300.0
+## The trail of arrows: it runs out to the shaft, stays, then fades.
+const TRAIL_RUN_SEC: float = 1.6
+const TRAIL_HOLD_SEC: float = 4.0
+const TRAIL_FADE_SEC: float = 1.0
+const DEFAULT_HINT_AFTER_SEC: float = 12.0
+const GUARD_GAP_PX: float = 100.0
 const GOAL_REACH: float = 34.0
 const HOLD_MAX_SEC: float = 25.0
 const ORIGIN_Y: float = 150.0
@@ -67,6 +77,13 @@ var _interval: float = DEFAULT_INTERVAL_SEC
 var _hit_hearts: int = 1
 var _lines_ready: bool = true
 var _hold_clock: float = 0.0
+## Seconds since the arrow trail started (-1: not showing).
+var _trail_clock: float = -1.0
+var _lost_clock: float = 0.0
+var _hint_after: float = DEFAULT_HINT_AFTER_SEC
+var _rock_told: bool = false
+var _goal_halo: Polygon2D = null
+var _goal_marker: Polygon2D = null
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -87,6 +104,10 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	rock_hits = 0
 	progress = 0
 	_hold_clock = 0.0
+	_trail_clock = -1.0
+	_lost_clock = 0.0
+	_hint_after = def.param_float("hintAfterSec", DEFAULT_HINT_AFTER_SEC)
+	_rock_told = false
 	_lines_ready = true
 	solution.clear()
 	rock_cells.clear()
@@ -106,6 +127,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	world.add_child(_board)
 	_build_marks()
 	_build_arrows()
+	_build_goal_marker()
 	_build_guards()
 	david.position = tile_center(start_cell)
 	world.move_child(david, -1)
@@ -118,6 +140,13 @@ func _on_begin() -> void:
 	# The host sets wait_for_lines after setup, just before begin.
 	_lines_ready = not wait_for_lines
 	_apply_visuals(play_event(&"enter"))
+	_trail_clock = 0.0
+
+
+## OK shows the way again (there is nothing else to press here).
+func on_action_tap() -> void:
+	if not _finished:
+		_show_hint()
 
 
 func on_lines_drained() -> void:
@@ -288,10 +317,11 @@ func _build_marks() -> void:
 		var idx: int = 3 + int(floorf(span * (float(i) + 0.5) / float(n)))
 		rock_cells.append(solution[idx])
 		var m: Polygon2D = Polygon2D.new()
-		m.polygon = PackedVector2Array([Vector2(0, -26), Vector2(26, 0), Vector2(0, 26), Vector2(-26, 0)])
-		m.color = Color(0.85, 0.22, 0.18, 0.9)
+		var half: float = TILE * 0.44
+		m.polygon = PackedVector2Array([Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)])
+		m.color = Color(0.95, 0.16, 0.12, 0.8)
 		m.position = tile_center(solution[idx])
-		m.modulate.a = 0.3
+		m.modulate.a = 0.0
 		m.visible = drops_enabled
 		world.add_child(m)
 		marks.append(m)
@@ -306,13 +336,32 @@ func _build_arrows() -> void:
 	while i < solution.size() - 1 and arrows.size() < ARROW_MAX:
 		var a: Polygon2D = Polygon2D.new()
 		a.polygon = shape
-		a.color = Color(1.0, 0.88, 0.45, 0.9)
+		a.color = Color(1.0, 0.88, 0.3)
 		a.position = tile_center(solution[i])
 		a.rotation = Vector2(solution[i + 1] - solution[i]).angle()
 		a.modulate.a = 0.0
+		# A dark edge keeps the arrow readable on the pale floor.
+		var edge: Polygon2D = Polygon2D.new()
+		edge.polygon = shape
+		edge.scale = Vector2(1.4, 1.5)
+		edge.color = Color(0.2, 0.12, 0.05, 0.9)
+		edge.show_behind_parent = true
+		a.add_child(edge)
 		world.add_child(a)
 		arrows.append(a)
 		i += step
+
+
+## A glow on the shaft and a marker bobbing above it, so the goal is seen from anywhere in the tunnels.
+func _build_goal_marker() -> void:
+	var at: Vector2 = tile_center(goal_cell)
+	_goal_halo = StageUtil.make_disc(world, at, TILE * 0.8, Color(1.0, 0.88, 0.35, 0.4))
+	_goal_marker = Polygon2D.new()
+	_goal_marker.polygon = PackedVector2Array([Vector2(-14, -48), Vector2(14, -48), Vector2(14, -20), Vector2(34, -20), Vector2(0, 16), Vector2(-34, -20), Vector2(-14, -20)])
+	_goal_marker.color = Color(1.0, 0.86, 0.25)
+	_goal_marker.position = at + Vector2(0.0, -TILE * 0.7)
+	_goal_marker.z_index = 4
+	world.add_child(_goal_marker)
 
 
 func _build_guards() -> void:
@@ -347,7 +396,7 @@ func _build_guards() -> void:
 			sum += tile_center(rock_cells[j]).x
 			last = maxi(last, _prog[rock_cells[j].y * cols + rock_cells[j].x])
 		var gd: ActorGuard = ActorGuard.new()
-		gd.position = Vector2(sum / float(maxi(tiles.size(), 1)), _origin.y + TILE * 0.5)
+		gd.position = Vector2(_free_guard_x(sum / float(maxi(tiles.size(), 1))), _origin.y + TILE * 0.5)
 		world.add_child(gd)
 		guards.append(gd)
 		_guard_last_prog[k] = last
@@ -357,6 +406,23 @@ func _build_guards() -> void:
 		rk.z_index = 3
 		world.add_child(rk)
 		rocks.append(rk)
+
+
+## The spot on the wall nearest to `x` where no other guard stands yet.
+func _free_guard_x(x: float) -> float:
+	var left: float = _origin.x + TILE * 0.5
+	var right: float = _origin.x + (float(cols) - 0.5) * TILE
+	for i in GUARD_MAX * 2 + 1:
+		var step: float = GUARD_GAP_PX * float((i + 1) >> 1) * (1.0 if i % 2 == 1 else -1.0)
+		var at: float = x + step
+		if at < left or at > right:
+			continue
+		var free: bool = true
+		for g in guards:
+			free = free and absf(g.position.x - at) >= GUARD_GAP_PX * 0.9
+		if free:
+			return at
+	return x
 
 
 # ---- Play --------------------------------------------------------------------------------------------
@@ -397,10 +463,15 @@ func _free_at(p: Vector2) -> bool:
 
 func _step(delta: float) -> void:
 	var here: Vector2i = cell_of(david.position)
+	var before: int = progress
 	if is_floor(here):
 		progress = maxi(progress, _prog[here.y * cols + here.x])
 	_pass_guards()
-	_update_arrows()
+	# The wait for a lost player starts once the opening lines have been read.
+	_lost_clock = 0.0 if progress > before or not _lines_ready else _lost_clock + delta
+	if _hint_after > 0.0 and _lost_clock >= _hint_after:
+		_show_hint()
+	_update_arrows(delta)
 	if drops_enabled:
 		if not _lines_ready:
 			_hold_clock += delta
@@ -422,9 +493,37 @@ func _pass_guards() -> void:
 				report_spared()
 
 
-func _update_arrows() -> void:
-	for a in arrows:
-		a.modulate.a = clampf(1.0 - a.position.distance_to(david.position) / REVEAL_PX, 0.0, 1.0)
+## Lights the trail to the shaft and says the goal again.
+func _show_hint() -> void:
+	_lost_clock = 0.0
+	if _trail_clock >= 0.0:
+		return
+	_trail_clock = 0.0
+	_apply_visuals(play_event(&"hint"))
+
+
+## How brightly the trail lights arrow `i` (0 when the trail is not showing).
+func _trail_alpha(i: int) -> float:
+	if _trail_clock < 0.0:
+		return 0.0
+	var lit_at: float = TRAIL_RUN_SEC * float(i + 1) / float(maxi(arrows.size(), 1))
+	var fade: float = 1.0 - (_trail_clock - TRAIL_RUN_SEC - TRAIL_HOLD_SEC) / TRAIL_FADE_SEC
+	return clampf(minf((_trail_clock - lit_at) / 0.2, fade), 0.0, 1.0)
+
+
+func _update_arrows(delta: float) -> void:
+	if _trail_clock >= 0.0:
+		_trail_clock += delta
+		if not _lines_ready:
+			# The trail stays while the opening lines are read.
+			_trail_clock = minf(_trail_clock, TRAIL_RUN_SEC + TRAIL_HOLD_SEC)
+		elif _trail_clock >= TRAIL_RUN_SEC + TRAIL_HOLD_SEC + TRAIL_FADE_SEC:
+			_trail_clock = -1.0
+	for i in arrows.size():
+		var near: float = clampf(1.0 - arrows[i].position.distance_to(david.position) / REVEAL_PX, 0.0, 1.0)
+		arrows[i].modulate.a = maxf(near, _trail_alpha(i))
+	_goal_marker.position.y = tile_center(goal_cell).y - TILE * 0.7 + 10.0 * sin(elapsed * 4.0)
+	_goal_halo.modulate.a = 0.7 + 0.3 * sin(elapsed * 4.0)
 
 
 func _update_guards(delta: float) -> void:
@@ -443,6 +542,7 @@ func _update_guards(delta: float) -> void:
 				if _gtimer[k] <= 0.0:
 					_gstate[k] = GuardState.FALL
 					guards[k].throwing = false
+					marks[_gtile[k]].modulate.a = 1.0
 					rocks[k].position = tile_center(rock_cells[_gtile[k]]) + Vector2(0.0, -_fall_px)
 					rocks[k].visible = true
 			GuardState.FALL:
@@ -467,12 +567,15 @@ func _start_warn(k: int, tiles: Array[int]) -> void:
 	_gstate[k] = GuardState.WARN
 	_gtimer[k] = _telegraph
 	guards[k].throwing = true
+	if not _rock_told:
+		_rock_told = true
+		_apply_visuals(play_event(&"rock-warning"))
 
 
 func _land(k: int) -> void:
 	_gstate[k] = GuardState.LAND
 	_gtimer[k] = LAND_SEC
-	marks[_gtile[k]].modulate.a = 0.3
+	marks[_gtile[k]].modulate.a = 0.0
 	rocks_landed += 1
 	request_sfx(&"thud")
 	var rect: Rect2 = Rect2(tile_center(rock_cells[_gtile[k]]) - Vector2(TILE, TILE) * 0.5, Vector2(TILE, TILE)).grow(-4.0)

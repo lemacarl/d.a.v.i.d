@@ -136,7 +136,7 @@
     {
       "id": "c4-7-tut",
       "speaker": "ui",
-      "text": "Talk to the people of Lo-debar. Then knock on the right door."
+      "text": "Walk to the people and press OK to talk. Then find the right door and press OK."
     },
     {
       "id": "c4-7-clue-blue",
@@ -184,7 +184,7 @@
     {
       "id": "c4-4w-tut",
       "speaker": "ui",
-      "text": "Three mighty men go! Fetch the water and carry it back."
+      "text": "Fetch the water and bring it back. Stay on the dark path. Don't wake the soldiers!"
     },
     {
       "id": "c4-4w-got-it",
@@ -205,7 +205,7 @@
     {
       "id": "c4-4-tut",
       "speaker": "ui",
-      "text": "Wait for marching in the glowing treetops. Not the wind!"
+      "text": "Wait until the treetops glow, then press OK! Not when it is only the wind."
     },
     {
       "id": "c4-4-gust",
@@ -216,6 +216,31 @@
       "id": "c4-4-again",
       "speaker": "ui",
       "text": "Too soon! Wait for the LORD's sign."
+    },
+    {
+      "id": "c4-3-tut",
+      "speaker": "ui",
+      "text": "Find the secret way in! Follow the gold arrows to the water shaft."
+    },
+    {
+      "id": "c4-3-rock",
+      "speaker": "david-men",
+      "text": "Red square? A rock is falling! Step off it."
+    },
+    {
+      "id": "c4-1-quiet",
+      "speaker": "ui",
+      "text": "David plays a slow song for Jonathan. Press OK to go on."
+    },
+    {
+      "id": "c4-4-missed",
+      "speaker": "ui",
+      "text": "That was the sign! Next time the treetops glow, press OK."
+    },
+    {
+      "id": "c4-5-how",
+      "speaker": "narrator",
+      "text": "When an arrow reaches the gold circle, press that arrow on the remote."
     }
   ]
 }

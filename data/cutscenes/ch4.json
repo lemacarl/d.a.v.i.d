@@ -26,8 +26,10 @@
         },
         {
           "type": "quiet-moment",
-          "seconds": 20,
-          "music": "slow-harp-song"
+          "seconds": 12,
+          "okAfterSec": 1.5,
+          "music": "slow-harp-song",
+          "line": "c4-1-quiet"
         }
       ]
     },

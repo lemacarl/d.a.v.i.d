@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_false_starts(t)
 	_well_layout(t)
 	_well_round_trip(t)
+	_well_past_thorns(t)
 	_well_drop_on_wake(t)
 	_well_modes(t)
 	for n in _made:
@@ -44,9 +45,22 @@ func _gusts(t: TestRunner) -> void:
 	t.truthy((rec["ids"] as Array).has(&"c4-4-gust"), "the narrator says it is only the wind")
 	t.eq(s.rustles, 1, "the real sign still comes")
 	t.truthy(s.trees[0].lit, "and the treetops glow")
+	t.truthy(s._ok_badge.visible, "an OK badge says this is the moment")
+	P.run_for(s, s.window_sec + 0.2)
+	t.falsy(s._ok_badge.visible, "the badge goes with the sign")
+	t.truthy((rec["ids"] as Array).has(&"c4-4-missed"), "a missed sign is explained")
+	s.on_action_press()
+	t.eq(s.false_starts, 0, "OK just after the sign is late, not a false start")
+	t.eq((rec["ids"] as Array).back(), &"c4-4-missed", "...and does not talk over the explanation")
+	while s.rustles < 2:
+		s.tick(P.STEP)
 	s.on_action_press()
 	P.run_for(s, 5.0)
 	t.eq(rec["won"], 1, "OK on the marching wins")
+	var hard: StagePatience = _rephaim(RunModel.Mode.HARD)[0]
+	while hard.rustles == 0:
+		hard.tick(P.STEP)
+	t.falsy(hard._ok_badge.visible, "no badge in Hard")
 
 
 func _false_starts(t: TestRunner) -> void:
@@ -93,6 +107,8 @@ func _well_layout(t: TestRunner) -> void:
 	t.truthy(s.goal_rect.has_point(s.path_points[0]), "the goal is home, at the start of the path")
 	t.eq(s.david.costume, &"mighty", "the player is one of the mighty men")
 	t.eq(s.sleepers.size(), 8, "eight sleeping Philistines")
+	for sl in s.sleepers:
+		t.truthy(s.path_distance(sl.position) > sl.wake_px, "the middle of the path wakes nobody")
 	t.eq(pair[1]["ids"], [&"c4-4w-narr", &"c4-4w-david-thirst", &"c4-4w-tut"], "the stronghold, David's wish, the prompt")
 
 
@@ -114,6 +130,26 @@ func _well_round_trip(t: TestRunner) -> void:
 		P.walk_to(s, p)
 	t.eq(rec["won"], 1, "carrying it home wins")
 	t.eq((rec["ids"] as Array).slice(-2), [&"c4-4w-narr-pour", &"c4-4w-david-pour"], "David pours it out")
+
+
+## The whole trip with the thorns in place, one D-pad direction at a time, in every mode.
+func _well_past_thorns(t: TestRunner) -> void:
+	for mode in P.modes():
+		var pair: Array = _well(mode)
+		var s: StageStealth = pair[0]
+		var back: PackedVector2Array = s.path_points.duplicate()
+		back.reverse()
+		for p in s.path_points.slice(1) + back:
+			var axis: int = Vector2.AXIS_X if absf(p.x - s.david.position.x) > absf(p.y - s.david.position.y) else Vector2.AXIS_Y
+			var clock: float = 0.0
+			while not s.is_finished() and clock < 10.0 and absf(p[axis] - s.david.position[axis]) > 15.0:
+				s.input_dir = Vector2.ZERO
+				s.input_dir[axis] = signf(p[axis] - s.david.position[axis])
+				s.tick(P.STEP)
+				clock += P.STEP
+			t.truthy(clock < 10.0, "%s: holding one direction never gets stuck on thorns" % RunModel.mode_key(mode))
+		t.eq(pair[1]["won"], 1, "%s: the trip is won with the thorns there" % RunModel.mode_key(mode))
+		t.eq(s.pushbacks, 0, "%s: staying on the path wakes nobody" % RunModel.mode_key(mode))
 
 
 func _well_drop_on_wake(t: TestRunner) -> void:

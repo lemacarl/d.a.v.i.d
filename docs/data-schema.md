@@ -46,7 +46,7 @@ A **beat list** is an ordered array used by cutscenes and by stage `events`.
 | `gold-light` | `line`, `seconds` | screen fills with soft gold for `seconds` (the stage passes it to the overlay with the signal); `line` has speaker `caption` in Chapter 1 (script "Caption:"); text + reference shown |
 | `tutorial` | `line`, `until` | prompt shown until event (`david-moved`, `sheep-returned`, `stone-thrown`) |
 | `interactive` | `kind`, `target`, `then` | `watch-then-ok` (3.3): player watches `target`, then presses OK |
-| `quiet-moment` | `seconds`, `music` | no input (4.1) |
+| `quiet-moment` | `seconds`, `music`, `line`, `okAfterSec` | David plays; the `line` prompt shows and OK goes on after `okAfterSec` (4.1) |
 | `sfx` / `music` | `cue` | sound cue id. In a cutscene the `sfx` cues `slow-motion` and `screen-shake` also start the effect (optional `scale`/`amount`, `seconds`; 0 or absent = `feel` defaults) |
 | `shake` | `amount?`, `seconds?` | cutscene only: bounded screen shake in px (clamped to `feel.shakeMaxPx`); runs while the following beats play |
 | `slow-motion` | `scale?`, `seconds?` | cutscene only: `Engine.time_scale` eases to `scale`, holds `seconds` of real time, eases back (always restored on exit) |
@@ -125,8 +125,8 @@ File `data/stages/chN.json`: `{ "schemaVersion": 1, "stages": [ ...stage ] }`.
 | `rhythm` | `durationSec` (one source; no `win.seconds`), `inputs` (`ok` or `arrows`), `notesPerMinute`, `noteSpeed`, `hitWindowSec`, `missEndsStage:false`, `spearDodge{count,glowSec,lanes}` (3.2), `hitAddsDancers` (4.5) |
 | `stealth` | `actors`, `hidingSpots{kind,count}`, `sightSec`, `onSeen` (`pushback`/`reset-position`/`return-to-path-start`), `actions` (3.6 `ok: cut-corner-of-robe`: the stage's only action; there is no attack key), `pickups{kind}` (2.5) or `pickups{items}` (3.8), `darkPath{widthPx}`, `sleepers`, `obstacles`; 3.6 events: `enter`, `in-reach` (the `ui` prompt line shown above Saul while David can cut), `spare`, `win`; collect variant (2.5): `walkSpeed`, `stoneSpots.count` (the one source of the number of stones to collect; `pickups` only names the kind), `scouts{count,speed,sightRangePx}` (a mode block writes the mode speed, the stage does not apply `enemy-speed` again) |
 | `survival-camp` | `day`, `dayDurationSec`, `minMenAtDayStart` (the day starts with at least this many men; topped up, so a day-3 replay is winnable), `goalMen`, `followersPerDay`, `arrivalsPerDay`, `mealBonusMen`, `unwelcomedJoinFraction` (share of a group's men that join when nobody welcomes them; no meal bonus), `patrol{enabled,intervalSec,scatterFraction,noticeSec,speed,sightPx,turnX,pauseSec}`, `foodWaterTasks`, `foodSpots`, `waterSpots`, `hidingSpots{count}` |
-| `maze` | `grid{w,h}`, `rockTiles`, `rockDropEnabled`, `rockSpeed`, `hintArrows`, `goal` |
-| `patience` | `rustleDelaySecRange`, `rustleWindowSec`, `earlyLine` |
+| `maze` | `grid{w,h}`, `rockTiles`, `rockDropEnabled`, `rockSpeed`, `hintArrows`, `hintAfterSec` (no progress for this long lights the arrow trail again; 0 = never), `goal`; events `rock-warning` (first marked tile), `hint` (OK or lost) |
+| `patience` | `rustleDelaySecRange`, `rustleWindowSec`, `earlyLine`; event `missed` (the window passed without OK) |
 | `search` | `villagers`, `hints`, `goal` |
 | `delivery` | `timeLimitSec` (Normal only), `loavesStart`, `loavesFloor`, `lossPerDrop`, `halfwayAt`, `walkSpeed`, `hazards[{kind,speed,count}]` (kinds `cart`, `goat`, `rolling-rock`); `win.minLoaves` |
 
@@ -171,10 +171,16 @@ Other data files read by the UI: `recurring-lines.json` `screens.modes.items` (`
   "buses": { "Music": { "baseDb": -10.0 }, "Narration": { "baseDb": 0.0 }, "Sfx": { "baseDb": -6.0 } },
   "duckDb": -9.0,
   "narration": { "dir": "res://audio/narration/", "ext": "ogg", "bus": "Narration" },
-  "cues": { "music-main": { "paths": ["res://audio/music/a-new-town.mp3"], "bus": "Music", "loop": true },
+  "musicFadeSec": 1.2,
+  "stageMusic": { "1-2-night-1": "music-night", "...": "..." },
+  "stageTypeMusic": { "stealth": "music-sneak", "...": "..." },
+  "storyMusic": { "philistines-run-israel-cheers": "music-dance" },
+  "cues": { "music-main": { "paths": ["res://audio/music/title.ogg"], "bus": "Music", "loop": true },
             "stone-hit": { "paths": ["res://audio/effects/impactWood-medium-000.ogg", "..."], "bus": "Sfx", "loop": false } } }
 ```
 Cues used by code: `music-main`, `sheep-baa`, `stone-throw`, `stone-hit`, `hurt`, `harp`, `win`. A cue may list several `paths` (one is picked at random); `.ogg` and `.mp3` both load. Narration for a line id plays `<dir><line-id>.<ext>` when that file exists (see `docs/narration-sheet-ch1.md`).
+
+Music: `stageMusic` names the track of each stage by id; a stage without an entry uses `stageTypeMusic` for its type, then `music-main`. `storyMusic` changes the track when a line id or a cutscene `visual` cue is shown. A stage can ask for a track itself with `music_requested(cue)` (`music-chase` while guards run after David) and go back to its own with an empty cue. Tracks crossfade over `musicFadeSec` (a cue may set its own `fadeSec`), and stages that share a track play on without a restart. The tracks are composed in `tools/make-music.py`.
 
 Mode semantics (human decisions):
 - **Normal**: as written. Timeouts (`timeLimitSec`) restart the stage.
@@ -431,11 +437,11 @@ Notation: `p.` = `params`, `w` = `win`, `l` = `lose`, `onLose` default is `chapt
 ### Chapter 4 (restartStage `4-3-jerusalem`)
 | Script | Stage id | Type | Normal | S | L |
 |---|---|---|---|---|---|
-| 4.1 | `4-1-sad-news` | cutscene | beats include `quiet-moment` seconds 20, music `slow-harp-song` | same | same |
+| 4.1 | `4-1-sad-news` | cutscene | beats include `quiet-moment` seconds 12, okAfterSec 1.5, line `c4-1-quiet`, music `slow-harp-song` | same | same |
 | 4.2 | `4-2-hebron` | cutscene | `c4-2-*` | same | same |
-| 4.3 | `4-3-jerusalem` | maze | p.grid 15x11 [A], rockTiles marked, rockDropEnabled true, hintArrows true, goal `water-shaft`; references [2 Sam 5:8]; events enter `c4-3-guards`, win `c4-3-narr`; w reach-goal `water-shaft`; l hearts-zero, `onLose` `restart-stage`; spare event when passing a guard unhit; B true | rockSpeed x0.6 | rockDropEnabled false |
-| 4.4 | `4-4-rephaim` | patience | p.rustleDelaySecRange [8,14] [A], rustleWindowSec 1.5, earlyLine `c4-4-not-yet`; events enter `c4-4-david`, `c4-4-lord`; w timing-hit `rustle` / rustleWindowSec; l []; B true | window 3.0 | same as S |
-| 4.5 | `4-5-ark` | rhythm | p.durationSec 60, inputs arrows, hitAddsDancers true, missEndsStage false; event enter `c4-5-narr`; w duration-elapsed 60; l []; B true | same | same |
+| 4.3 | `4-3-jerusalem` | maze | p.grid 19x9 [A] (ends above the subtitle box), rockTiles marked, rockDropEnabled true, hintArrows true, goal `water-shaft`; references [2 Sam 5:8]; events enter `c4-3-guards`, `c4-3-tut`, rock-warning `c4-3-rock`, hint `c4-3-tut`, win `c4-3-narr`; w reach-goal `water-shaft`; l hearts-zero, `onLose` `restart-stage`; spare event when passing a guard unhit; B true | rockSpeed x0.6 | rockDropEnabled false |
+| 4.4 | `4-4-rephaim` | patience | p.rustleDelaySecRange [8,14] [A], rustleWindowSec 1.5, earlyLine `c4-4-not-yet`; events enter `c4-4-david`, `c4-4-lord`, `c4-4-tut`, gust `c4-4-gust`, missed `c4-4-missed`; w timing-hit `rustle` / rustleWindowSec; l too-early; B true | window 3.0 | same as S |
+| 4.5 | `4-5-ark` | rhythm | p.durationSec 60, inputs arrows, hitAddsDancers true, missEndsStage false; event enter `c4-5-narr`, `c4-5-how`; w duration-elapsed 60; l []; B true | same | same |
 | 4.6 | `4-6-promise` | cutscene | `c4-6-*`; gold-light `c4-6-lord` | same | same |
 | 4.7 | `4-7-lo-debar` | search | p.villagers 4 [A], hints chain, goal `mephibosheth-house`; events enter `c4-7-david-ask`, win `c4-7-meph`, `c4-7-david-table`, visual `long-table-palace`; w reach-goal; l []; B false | same | same |
 | 4.8 | `4-8-ending` | cutscene | `c4-8-*`; final visual cue `bethlehem-night-star`; end-card `c4-8-card-end`; next null | same | same |
