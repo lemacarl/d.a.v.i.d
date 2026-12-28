@@ -51,6 +51,7 @@ pen hatching in the shade, drawn creases, and an ink outline.
 |---|---|
 | `view3d/view-3d.gd` | Camera, light, environment, the mapping, mirror discovery |
 | `view3d/ink-3d.gd`, `view3d/ink*.gdshader` | The drawn look: materials, light, the mesh-drawing Pen |
+| `view3d/shader-warmup.gd` | Compiles every kind of 3D material behind the title, so the first stage opens without a freeze. A new kind of material (shader, transparency, blend or cull mode) needs a line here |
 | `view3d/kit-3d.gd` | People, animals and props, drawn with the Pen |
 | `view3d/mirror-3d.gd` | Base stand-in (placement, blink when hurt, walk bob, heading) |
 | `view3d/mirror-actors.gd` | Stand-ins for every field actor |

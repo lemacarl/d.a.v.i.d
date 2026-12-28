@@ -371,6 +371,7 @@ static func look(view: View3D, mood: StringName) -> void:
 ## A lamp that lights the ink materials (at most Ink3D.MAX_LAMPS show at once).
 static func lamp() -> OmniLight3D:
 	var l: OmniLight3D = OmniLight3D.new()
+	l.light_cull_mask = 0 # the engine would only compile extra shaders for it: the ink ones read the lamps from Ink3D
 	l.add_to_group(View3D.LAMPS)
 	return l
 
@@ -403,15 +404,19 @@ static func sky(view: View3D, parent: Node3D, top: Color, low: Color) -> void:
 	var m: MeshInstance3D = MeshInstance3D.new()
 	m.name = "Sky"
 	m.mesh = st.commit()
+	m.material_override = sky_material()
+	parent.add_child(m)
+	if top.get_luminance() > 0.4:
+		clouds(view, m, low.lightened(0.55))
+
+
+static func sky_material() -> StandardMaterial3D:
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.disable_fog = true
-	m.material_override = mat
-	parent.add_child(m)
-	if top.get_luminance() > 0.4:
-		clouds(view, m, low.lightened(0.55))
+	return mat
 
 
 ## A few drawn clouds, high and small.

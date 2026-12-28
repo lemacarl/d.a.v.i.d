@@ -110,11 +110,7 @@ class Patch extends Mirror3D:
 					var fr: MeshInstance3D = Kit3D.part(fb, Kit3D.sphere_mesh(), Color(0.85, 0.3, 0.3) if i % 2 == 0 else Color(0.95, 0.75, 0.25), Vector3(cos(a) * width_m * 0.3, width_m * 0.35, sin(a) * width_m * 0.3), Vector3.ONE * width_m * 0.12)
 					fr.name = "Fruit%d" % i
 			&"water-pool":
-				node.add_child(Kit3D.ground_poly(MirrorShapes.rect_ground(view, r.grow(-6.0)), Color(0.3, 0.55, 0.85), 0.03, &"water"))
-				for i in 3:
-					var rk: Node3D = Kit3D.boulder(width_m * 0.22, Color(0.55, 0.55, 0.58))
-					rk.position = view.ground(Vector2(r.position.x + r.size.x * (0.1 + 0.4 * float(i)), r.end.y))
-					node.add_child(rk)
+				_pool(r, width_m)
 			&"cave":
 				_cave(r, c)
 			&"ledge":
@@ -143,10 +139,32 @@ class Patch extends Mirror3D:
 			_:
 				node.add_child(Kit3D.ground_poly(MirrorShapes.rect_ground(view, r), c, 0.005 + 0.002 * float(src.get_index() % 5)))
 
+	## A spring: an uneven round pool with a dark bank and stones along it.
+	func _pool(r: Rect2, width_m: float) -> void:
+		for edge in [[1.0, Color(0.2, 0.17, 0.14), 0.025, &"plain"], [0.9, Color(0.3, 0.55, 0.85), 0.03, &"water"]]:
+			var rim: PackedVector3Array = PackedVector3Array()
+			for i in 20:
+				var a: float = TAU * float(i) / 20.0
+				var k: float = float(edge[0]) * (0.94 + 0.06 * sin(a * 3.0 + 1.0))
+				rim.append(view.ground(r.get_center() + Vector2(cos(a), sin(a)) * r.size * 0.5 * k))
+			node.add_child(Kit3D.ground_poly(rim, edge[1], edge[2], edge[3]))
+		for i in 7:
+			var a: float = TAU * (float(i) + 0.3) / 7.0
+			var rk: Node3D = Kit3D.boulder(width_m * (0.15 + 0.03 * float(i * 2 % 3)), Color(0.55, 0.52, 0.48))
+			rk.position = view.ground(r.get_center() + Vector2(cos(a), sin(a)) * r.size * 0.5)
+			node.add_child(rk)
+
 	func _cave(r: Rect2, c: Color) -> void:
 		# A rock cliff with the cave mouth (the rect) dark inside it.
-		var fp: PackedVector3Array = MirrorShapes.rect_ground(view, r)
-		node.add_child(Kit3D.ground_poly(fp, c, 0.02))
+		# The mouth is an arch: straight sides under a round top, with a pen line round it.
+		for edge in [[10.0, Color(0.09, 0.07, 0.07), 0.015], [0.0, c, 0.02]]:
+			var e: Rect2 = r.grow(edge[0])
+			var top: float = minf(e.size.y * 0.5, e.size.x * 0.5)
+			var mouth: PackedVector3Array = PackedVector3Array([view.ground(e.end), view.ground(Vector2(e.position.x, e.end.y))])
+			for i in 13:
+				var a: float = PI * float(i) / 12.0
+				mouth.append(view.ground(Vector2(e.get_center().x - cos(a) * e.size.x * 0.5, e.position.y + top - sin(a) * top)))
+			node.add_child(Kit3D.ground_poly(mouth, edge[1], edge[2], &"plain"))
 		var back: Rect2 = Rect2(r.position.x - 60.0, r.position.y - 30.0, r.size.x + 120.0, 40.0)
 		node.add_child(MirrorShapes.prisms([MirrorShapes.rect_ground(view, back)], 2.2, Color(0.4, 0.34, 0.3), Color(0.5, 0.43, 0.36)))
 		var arch: Node3D = Kit3D.boulder(1.0, Color(0.42, 0.36, 0.32))

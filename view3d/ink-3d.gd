@@ -256,17 +256,28 @@ class Pen extends RefCounted:
 		# Rings may run either way along the axis: keep the painted side outward.
 		var axis: Vector3 = Vector3(rings[rows - 1][0]) - Vector3(rings[0][0])
 		var flip: bool = (axis.z if along_z else axis.y) > 0.0
+		idx.resize((rows - 1) * segs * 6)
+		var at_idx: int = 0
 		for i in rows - 1:
 			for k in segs:
 				var a: int = i * cols + k
 				var b: int = a + cols
-				var tris: Array = [a, b, a + 1, a + 1, b, b + 1] if along_z != flip else [a, a + 1, b, a + 1, b + 1, b]
-				idx.append_array(PackedInt32Array(tris))
+				var one: int = b if along_z != flip else a + 1
+				var two: int = a + 1 if along_z != flip else b
+				idx[at_idx] = a
+				idx[at_idx + 1] = one
+				idx[at_idx + 2] = two
+				idx[at_idx + 3] = a + 1
+				idx[at_idx + 4] = b if along_z != flip else b + 1
+				idx[at_idx + 5] = b + 1 if along_z != flip else b
+				at_idx += 6
 				var fn: Vector3 = (v[b + 1] - v[a]).cross(v[b] - v[a + 1])
 				if along_z == flip:
 					fn = -fn
-				for q in [a, a + 1, b, b + 1]:
-					n[q] += fn
+				n[a] += fn
+				n[a + 1] += fn
+				n[b] += fn
+				n[b + 1] += fn
 		for i in rows:
 			# The seam (when closed) is one line of points stored twice.
 			if (float(rings[i][4]) if rings[i].size() > 4 else 0.0) == 0.0:
@@ -421,8 +432,10 @@ class Pen extends RefCounted:
 		_n.append_array(Transform3D(full.basis, Vector3.ZERO) * n)
 		_uv.append_array(uv)
 		_uv2.append_array(uv2)
-		for i in idx:
-			_idx.append(i + base)
+		var first: int = _idx.size()
+		_idx.resize(first + idx.size())
+		for i in idx.size():
+			_idx[first + i] = idx[i] + base
 		_runs.append([paint, v.size()])
 
 	func _shell(v: PackedVector3Array, n: PackedVector3Array, idx: PackedInt32Array, xf: Transform3D) -> void:
@@ -430,7 +443,9 @@ class Pen extends RefCounted:
 		var full: Transform3D = at * xf
 		_sv.append_array(full * v)
 		_sn.append_array(Transform3D(full.basis, Vector3.ZERO) * n)
+		var first: int = _sidx.size()
+		_sidx.resize(first + idx.size())
 		for i in range(0, idx.size(), 3):
-			_sidx.append(idx[i] + base)
-			_sidx.append(idx[i + 2] + base)
-			_sidx.append(idx[i + 1] + base)
+			_sidx[first + i] = idx[i] + base
+			_sidx[first + i + 1] = idx[i + 2] + base
+			_sidx[first + i + 2] = idx[i + 1] + base
