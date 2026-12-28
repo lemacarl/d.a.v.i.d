@@ -171,10 +171,16 @@ Other data files read by the UI: `recurring-lines.json` `screens.modes.items` (`
   "buses": { "Music": { "baseDb": -10.0 }, "Narration": { "baseDb": 0.0 }, "Sfx": { "baseDb": -6.0 } },
   "duckDb": -9.0,
   "narration": { "dir": "res://audio/narration/", "ext": "ogg", "bus": "Narration" },
-  "cues": { "music-main": { "paths": ["res://audio/music/a-new-town.mp3"], "bus": "Music", "loop": true },
+  "musicFadeSec": 1.2,
+  "stageMusic": { "1-2-night-1": "music-night", "...": "..." },
+  "stageTypeMusic": { "stealth": "music-sneak", "...": "..." },
+  "storyMusic": { "philistines-run-israel-cheers": "music-dance" },
+  "cues": { "music-main": { "paths": ["res://audio/music/title.ogg"], "bus": "Music", "loop": true },
             "stone-hit": { "paths": ["res://audio/effects/impactWood-medium-000.ogg", "..."], "bus": "Sfx", "loop": false } } }
 ```
 Cues used by code: `music-main`, `sheep-baa`, `stone-throw`, `stone-hit`, `hurt`, `harp`, `win`. A cue may list several `paths` (one is picked at random); `.ogg` and `.mp3` both load. Narration for a line id plays `<dir><line-id>.<ext>` when that file exists (see `docs/narration-sheet-ch1.md`).
+
+Music: `stageMusic` names the track of each stage by id; a stage without an entry uses `stageTypeMusic` for its type, then `music-main`. `storyMusic` changes the track when a line id or a cutscene `visual` cue is shown. A stage can ask for a track itself with `music_requested(cue)` (`music-chase` while guards run after David) and go back to its own with an empty cue. Tracks crossfade over `musicFadeSec` (a cue may set its own `fadeSec`), and stages that share a track play on without a restart. The tracks are composed in `tools/make-music.py`.
 
 Mode semantics (human decisions):
 - **Normal**: as written. Timeouts (`timeLimitSec`) restart the stage.

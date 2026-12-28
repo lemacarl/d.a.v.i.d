@@ -11,10 +11,11 @@ extends StagePlayBase
 ## (`arrowHintPerStage`) shows a faint trail behind the arrow: drawing only, never read by the beat.
 ## `unlock` {id} and `grant` {resource, amount} are reported through `grant_requested` (the host applies them).
 ##
-## Chapter 4: `quiet-moment` {seconds, music, line, okAfterSec} (4.1): David stands in a soft harp glow while
-## the song plays. The `line` prompt says what is happening and that OK goes on; OK works after `okAfterSec`
-## (without it there is no skip), and the time also runs out by itself. The D-pad does nothing. Its `music` cue goes to the host through
-## `music_requested`; an empty cue asks the host for the main music again when the moment ends. The 4.8 final shot is the `visual` cue `bethlehem-night-star` (hills at
+## Chapter 4: `quiet-moment` {seconds, music, line, okAfterSec} (4.1): David stands beside a soft harp glow
+## while the song plays. The `line` prompt says what is happening and that OK goes on; OK works after
+## `okAfterSec` (without it there is no skip), and the time also runs out by itself. The D-pad does nothing.
+## Its `music` cue goes to the host through `music_requested`; an empty cue asks the host for the stage's own
+## music again when the moment ends. The 4.8 final shot is the `visual` cue `bethlehem-night-star` (hills at
 ## night, resting sheep, a star) and stays behind the `end-card`; the 4.6 gold light and the 4.8 caption
 ## use the existing `gold-light` and `caption` beats (the host line queue gates the stage win).
 
@@ -23,8 +24,6 @@ enum SlowPhase { NONE, IN, HOLD, OUT }
 
 ## A `visual` beat was shown (tests and tools watch this; the stage itself draws it).
 signal visual_requested(cue: StringName)
-## A music cue for the host to play; an empty cue means the main music again.
-signal music_requested(cue: StringName)
 ## The prompt with this line id no longer applies (OK ended the quiet moment): the host takes it away.
 signal prompt_done(line_id: StringName)
 

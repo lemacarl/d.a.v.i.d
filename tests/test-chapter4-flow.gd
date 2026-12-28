@@ -209,7 +209,7 @@ func _host_music(t: TestRunner) -> void:
 	host._on_music(&"slow-harp-song")
 	t.eq(Audio.current_music, &"slow-harp-song", "the host plays the quiet moment's cue")
 	host._on_music(&"")
-	t.eq(Audio.current_music, Audio.MUSIC_MAIN, "an empty cue puts the main music back")
+	t.eq(Audio.current_music, Audio.MUSIC_MAIN, "an empty cue puts the stage music back")
 	# OK ends the quiet moment: its prompt goes at once, on screen or still waiting, and the stage moves on.
 	for early in [false, true]:
 		host._lines.clear()

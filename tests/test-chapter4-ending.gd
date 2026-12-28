@@ -62,7 +62,7 @@ func _quiet_moment(t: TestRunner) -> void:
 			s.input_dir = Vector2.RIGHT
 		t.truthy(absf(quiet - 12.0) < 0.35, "%s: the quiet moment ends by itself after 12 s (%.1f)" % [k, quiet])
 		t.eq(s.beat_index, beat + 1, "%s: the D-pad never skipped it, the next beat is the one after" % k)
-		t.eq(music, [&"slow-harp-song", &""], "%s: the main music is asked back when it ends" % k)
+		t.eq(music, [&"slow-harp-song", &""], "%s: the stage music is asked back when it ends" % k)
 		H.play_cutscene(s)
 		t.eq(int(rec["won"]), 1, "%s: 4.1 is won once" % k)
 		t.eq(int(rec["failed"]), 0, "%s: 4.1 cannot fail" % k)

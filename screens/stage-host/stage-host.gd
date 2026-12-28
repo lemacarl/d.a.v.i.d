@@ -8,6 +8,7 @@ const STAGE_PATH: String = "res://stage-scenes/stage-%s.tscn"
 var _stage: StageBase = null
 ## The 3D view of the current stage (camera, light, scenery and a 3D stand-in for each actor).
 var _view: View3D = null
+var _stage_music: StringName = Audio.MUSIC_MAIN
 var _slot: Node2D
 var _hud: Hud
 var _subtitle: SubtitleBox
@@ -67,15 +68,16 @@ func _ready() -> void:
 	_lines.line_started.connect(_on_line_started)
 	_lines.caption_started.connect(_on_caption_started)
 	_lines.narration_started.connect(Audio.narrate)
+	_lines.narration_started.connect(_on_story_moment)
 	_lines.drained.connect(_on_lines_drained)
 	_lines.gold_started.connect(_gold.show_light)
-	Audio.play_music(Audio.MUSIC_MAIN)
 	RunState.tired.connect(_on_tired)
 
 
 func load_stage(def: StageDef) -> void:
 	clear_stage()
-	Audio.play_music(Audio.MUSIC_MAIN)
+	_stage_music = Audio.stage_music(def.id, def.type)
+	Audio.play_music(_stage_music)
 	_gold.dismiss()
 	_subtitle.clear()
 	_caption.clear()
@@ -108,8 +110,9 @@ func load_stage(def: StageDef) -> void:
 	s.stone_spent.connect(RunState.spend_stone)
 	s.counter_changed.connect(_hud.set_counter)
 	s.line_requested.connect(_on_line)
-	if s.has_signal(&"music_requested"):
-		s.connect(&"music_requested", _on_music)
+	s.music_requested.connect(_on_music)
+	if s.has_signal(&"visual_requested"):
+		s.connect(&"visual_requested", _on_story_moment)
 	if s.has_signal(&"prompt_done"):
 		s.connect(&"prompt_done", _on_prompt_done)
 	s.gold_light_requested.connect(_lines.request_gold)
@@ -231,9 +234,16 @@ func _on_caption_started(text: String, reference: String, hold: float) -> void:
 	_caption.show_line(text, reference, hold)
 
 
-## A cutscene music cue (4.1 slow harp); an empty cue puts the main music back.
+## A music cue from the stage (4.1 slow harp, a chase); an empty cue puts the stage's own music back.
 func _on_music(cue: StringName) -> void:
-	Audio.play_music(Audio.MUSIC_MAIN if String(cue).is_empty() else cue)
+	Audio.play_music(_stage_music if String(cue).is_empty() else cue)
+
+
+## A line or a cutscene picture came up: a few of them change the music (`storyMusic` in data/audio.json).
+func _on_story_moment(id: StringName) -> void:
+	var cue: StringName = Audio.story_music(id)
+	if not String(cue).is_empty():
+		Audio.play_music(cue)
 
 
 ## What a prompt asked for has happened: it leaves the screen (or the queue) at once.

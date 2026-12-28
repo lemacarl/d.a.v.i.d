@@ -66,9 +66,9 @@ The game is fully offline: the exported app requests no permissions (no INTERNET
 | `autoload/` | RunState, SaveData, Settings, Audio singletons |
 | `model/`, `modifiers/` | Run model and Blessing / mode modifiers |
 | `data/` | All story, stage, balance, audio and Blessing data (JSON) |
-| `audio/` | Music and sound effects (CC0); narration goes in `audio/narration/` |
+| `audio/` | Music (one track per kind of scene, made by `tools/make-music.py`) and sound effects (CC0); narration goes in `audio/narration/` |
 | `tests/` | Headless test suite and data fidelity check |
-| `tools/` | Icon generator |
+| `tools/` | Icon generator, music generator |
 | `docs/` | Design and engineering documents |
 
 ## Documents
@@ -82,4 +82,4 @@ The game is fully offline: the exported app requests no permissions (no INTERNET
 
 ## Credits and licences
 
-See [CREDITS.md](CREDITS.md). Godot Engine is MIT licensed; music and effects are CC0.
+See [CREDITS.md](CREDITS.md). Godot Engine is MIT licensed; the music is original and the effects are CC0.
