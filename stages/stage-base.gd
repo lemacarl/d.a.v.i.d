@@ -19,6 +19,8 @@ signal line_requested(speaker: StringName, text: String, reference: String, line
 signal gold_light_requested(text: String, reference: String, seconds: float)
 ## A sound cue id from data/audio.json. The host plays it; a stage never plays sound itself.
 signal sfx_requested(cue: StringName)
+## A music cue for the host to play now (guards give chase); an empty cue means the stage's own music again.
+signal music_requested(cue: StringName)
 ## One stone was picked up (the host adds it to RunModel.stones, the single source).
 signal stone_collected
 ## One carried stone was used on a miss (the host spends it from RunModel.stones).

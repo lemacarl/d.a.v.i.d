@@ -13,7 +13,7 @@ extends StagePlayBase
 ##
 ## Chapter 4: `quiet-moment` {seconds, music} (4.1) waits the full time with no input: OK and the D-pad do
 ## nothing, no skip is offered, Back still pauses (the host). Its `music` cue goes to the host through
-## `music_requested`; an empty cue asks the host for the main music again when the moment ends. A soft
+## `music_requested`; an empty cue asks the host for the stage's own music again when the moment ends. A soft
 ## harp glow stands in for art. The 4.8 final shot is the `visual` cue `bethlehem-night-star` (hills at
 ## night, resting sheep, a star) and stays behind the `end-card`; the 4.6 gold light and the 4.8 caption
 ## use the existing `gold-light` and `caption` beats (the host line queue gates the stage win).
@@ -23,8 +23,6 @@ enum SlowPhase { NONE, IN, HOLD, OUT }
 
 ## A `visual` beat was shown (tests and tools watch this; the stage itself draws it).
 signal visual_requested(cue: StringName)
-## A music cue for the host to play; an empty cue means the main music again.
-signal music_requested(cue: StringName)
 
 ## Placeholder scenes owned by this stage (visual cue id -> [kind, action]).
 const LOCAL_CUE_SCENES: Dictionary = {
