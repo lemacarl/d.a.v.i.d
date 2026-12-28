@@ -20,12 +20,31 @@ static func dizzy(parent: Node3D, height: float) -> Node3D:
 	return n
 
 
+## A spear jab: the spear arm swings level and drives the point forward (0 = held upright).
+static func thrust_spear(root: Node3D, k: float, height: float) -> void:
+	var arm: Node3D = root.get_node_or_null("Body/ArmR") as Node3D
+	if arm == null:
+		return
+	var s: float = clampf(k * 1.6, 0.0, 1.0)
+	arm.rotation.x = s * PI * 0.5
+	arm.position.z = s * height * 0.08
+
+
 class David extends Mirror3D:
 	func build() -> Node3D:
 		if (src as ActorDavid).costume == &"mighty":
 			var m: Node3D = Kit3D.person({"height": 1.05 * k(), "robe": Color(0.3, 0.5, 0.35), "armor": Color(0.62, 0.55, 0.38), "hat": &"helmet", "beard": Color(0.25, 0.16, 0.1), "spear": true})
 			Kit3D.blob_shadow(m, 0.3 * k())
 			return m
+		if (src as ActorDavid).costume == &"fugitive":
+			# On the run from Saul: a dark cloak and a spear, no shepherd's staff.
+			var fu: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.2, 0.34, 0.62), "armor": Color(0.42, 0.3, 0.2), "hair": Color(0.45, 0.22, 0.1), "spear": true, "sash": Color(0.75, 0.6, 0.3)})
+			Kit3D.blob_shadow(fu, 0.3 * k())
+			return fu
+		if (src as ActorDavid).costume == &"court":
+			var co: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.25, 0.42, 0.78), "hair": Color(0.45, 0.22, 0.1), "sash": Color(0.85, 0.7, 0.35)})
+			Kit3D.blob_shadow(co, 0.3 * k())
+			return co
 		var n: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.25, 0.42, 0.78), "hair": Color(0.45, 0.22, 0.1), "staff": true, "sling": true, "sash": Color(0.85, 0.7, 0.35)})
 		Kit3D.blob_shadow(n, 0.3 * k())
 		return n
@@ -34,6 +53,8 @@ class David extends Mirror3D:
 		var f: Vector2 = (src as ActorDavid).facing
 		if speed_px < 5.0 and f.length_squared() > 0.01:
 			yaw = lerp_angle(yaw, view.yaw_for(feet(), f), 0.2)
+		if (src as ActorDavid).has_spear():
+			MirrorActors.thrust_spear(node, (src as ActorDavid).thrust, 1.0 * k())
 
 
 class Person extends Mirror3D:
@@ -396,6 +417,34 @@ class Scout extends Mirror3D:
 		return n
 
 
+## A soldier who hunts David (3.2b, 3.5): he faces where he looks, thrusts his spear, and sits dizzy.
+class Soldier extends Scout:
+	var _dizzy: Node3D = null
+
+	func _init(s: CanvasItem, v: View3D) -> void:
+		super(s, v)
+		face_motion = false
+
+	func build() -> Node3D:
+		var n: Node3D = super()
+		_dizzy = MirrorActors.dizzy(n, 0.95 * k())
+		return n
+
+	func update(_d: float) -> void:
+		var s: ActorSoldier = src as ActorSoldier
+		yaw = lerp_angle(yaw, view.yaw_for(feet(), s.away if s.state == ActorSoldier.State.FLEE else s.heading), 0.25)
+		node.rotation.y = yaw
+		var down: bool = s.state == ActorSoldier.State.DOWN
+		_dizzy.visible = down
+		_dizzy.rotation.y = view.clock * 4.0
+		_body.rotation.x = -0.5 if down else 0.0
+		_body.scale.y = 0.72 if down else 1.0
+		var wind: float = 0.0
+		if s.state == ActorSoldier.State.WINDUP:
+			wind = 0.35
+		MirrorActors.thrust_spear(node, maxf(s.thrust, wind), 1.0 * k())
+
+
 class GlowStone extends Mirror3D:
 	func _init(s: CanvasItem, v: View3D) -> void:
 		super(s, v)
@@ -500,32 +549,6 @@ class Thorn extends Mirror3D:
 		return n
 
 
-class CampMan extends Mirror3D:
-	var _food: MeshInstance3D = null
-	var _water: Node3D = null
-
-	func _init(s: CanvasItem, v: View3D) -> void:
-		super(s, v)
-		hide_2d = false
-
-	func build() -> Node3D:
-		var tone: int = absi(src.get_instance_id()) % 3
-		var cloaks: Array[Color] = [Color(0.6, 0.45, 0.25), Color(0.5, 0.42, 0.3), Color(0.55, 0.4, 0.32)]
-		var n: Node3D = Kit3D.person({"height": 0.95 * k(), "robe": cloaks[tone], "beard": Color(0.2, 0.14, 0.1), "hat": &"wrap" if tone == 1 else &""})
-		Kit3D.blob_shadow(n, 0.28 * k())
-		_food = Kit3D.part(n, Kit3D.sphere_mesh(), Color(0.4, 0.75, 0.35), Vector3(0.25, 0.4, 0.1) * k(), Vector3.ONE * 0.22 * k())
-		_water = Kit3D.jar(0.3 * k(), Color(0.35, 0.55, 0.85))
-		_water.position = Vector3(0.25, 0.25, 0.1) * k()
-		n.add_child(_water)
-		return n
-
-	func update(_d: float) -> void:
-		var m: ActorCampMan = src as ActorCampMan
-		var carrying: bool = m.state == ActorCampMan.State.WORK or m.state == ActorCampMan.State.BACK
-		_food.visible = carrying and m.kind == &"food"
-		_water.visible = carrying and m.kind != &"food"
-
-
 class Follower extends Mirror3D:
 	func _init(s: CanvasItem, v: View3D) -> void:
 		super(s, v)
@@ -556,27 +579,6 @@ class Newcomers extends Mirror3D:
 			body.add_child(p)
 		Kit3D.blob_shadow(n, 0.55 * k())
 		return n
-
-
-class Patrol extends Mirror3D:
-	func _init(s: CanvasItem, v: View3D) -> void:
-		super(s, v)
-		hide_2d = false
-
-	func build() -> Node3D:
-		var n: Node3D = Node3D.new()
-		var body: Node3D = Node3D.new()
-		body.name = "Body"
-		n.add_child(body)
-		for i in 2:
-			var p: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.55, 0.15, 0.15), "hat": &"helmet", "hat_color": Color(0.72, 0.72, 0.78), "spear": true, "shield": true})
-			p.position = Vector3(float(i) * 0.45 * k(), 0, float(i) * -0.15 * k())
-			body.add_child(p)
-		Kit3D.blob_shadow(n, 0.5 * k())
-		return n
-
-	func update(_d: float) -> void:
-		node.visible = node.visible and (src as ActorCampPatrol).is_present()
 
 
 class Hazard extends Mirror3D:
@@ -698,6 +700,11 @@ class Figure extends Mirror3D:
 		if f.beard:
 			o["beard"] = f.beard_color
 		var n: Node3D = Kit3D.person(o)
+		if f.bow:
+			for i in 7:
+				var a: float = lerpf(-1.1, 1.1, float(i) / 6.0)
+				Kit3D.part(n.get_node("Body"), Kit3D.cyl_mesh(), Kit3D.WOOD, Vector3(h * 0.2 + cos(a) * h * 0.16, h * 0.42 + sin(a) * h * 0.26, h * 0.12), Vector3(h * 0.025, h * 0.1, h * 0.025), Vector3(0, 0, a * 0.9))
+			Kit3D.part(n.get_node("Body"), Kit3D.cyl_mesh(), Color(0.95, 0.92, 0.8), Vector3(h * 0.265, h * 0.42, h * 0.12), Vector3(h * 0.008, h * 0.46, h * 0.008))
 		if f.horn:
 			_horn = Node3D.new()
 			Kit3D.part(_horn, Kit3D.cone_mesh(), Color(0.93, 0.82, 0.55), Vector3(0, h * 0.15, 0), Vector3(h * 0.07, h * 0.3, h * 0.07), Vector3(PI, 0, 0))

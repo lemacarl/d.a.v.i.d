@@ -13,7 +13,10 @@ extends StagePlayBase
 ## `layout` "streets" (3.2b, out through Michal's window): a town at night. Guards with lanterns walk the
 ## streets (`guards` [{y, left, right, speed, sightPx}], fractions of the field); a guard sees David inside
 ## his lantern light unless David stands in a dark patch (`shadows` [{rect [fx, fy, fw, fh]}]). Seen for
-## `noticeSec` sends David back to the window (never a fail). Reaching the town gate (`gate` rect) wins.
+## `noticeSec`, he and the guards near him run at David (`chaseSpeed`) and strike with their spears: each hit
+## costs a heart (`hearts-zero` in `lose`). A strike pushes him back the way he came. David hides, or uses his own spear (OK, `spear`),
+## which sits a guard down for a while. Reaching the town gate (`gate` rect) wins. `alarmLine` is the
+## prompt shown at the first alarm.
 ##
 ## Camp extras (4.4b, the well of Bethlehem): `pathFractions` replaces the dark path; `saul` false leaves
 ## Saul out; `itemsAt` [0..1 along the path] places the items; `returnToStart` puts the goal back at the
@@ -35,6 +38,7 @@ const STONE_DEPTH: Array[float] = [0.5, 0.85, 1.15, 0.65, 1.0, 0.75, 1.3, 0.55]
 
 enum Kind { COLLECT, ROBE, CAMP, STREETS }
 
+const WAKE_PX: float = 200.0
 const SLEEPER_MAX: int = 10
 const THORN_MAX: int = 4
 const PILLAR_MAX: int = 6
@@ -118,7 +122,12 @@ var _prompt: Label = null
 var _prompt_text: String = ""
 var _current: float = 0.0
 ## STREETS: lantern guards, dark patches and the gate.
-var guards: Array[ActorScout] = []
+var guards: Array[ActorSoldier] = []
+## Times a guard has called the others onto David (3.2b).
+var alarms: int = 0
+## The guards only look once the entry lines were read.
+var _guards_awake: bool = true
+var _gate_marker: ActorGoalMarker = null
 var shadows: Array[Rect2] = []
 var gate_rect: Rect2 = Rect2()
 var _return_home: bool = false
@@ -128,6 +137,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	super(stage_def, run_model, stack)
 	collected = 0
 	guards.clear()
+	alarms = 0
+	_guards_awake = true
 	shadows.clear()
 	_return_home = false
 	seen_time = 0.0
@@ -351,6 +362,7 @@ func _on_begin() -> void:
 		_apply_visuals(play_event(&"enter"))
 		return
 	_hint_gate = not wait_for_lines
+	_guards_awake = not wait_for_lines
 	if kind == Kind.CAMP:
 		_eat_food()
 	_apply_visuals(play_event(&"enter"))
@@ -358,6 +370,9 @@ func _on_begin() -> void:
 
 func on_lines_drained() -> void:
 	_hint_gate = true
+	_guards_awake = true
+	if kind == Kind.STREETS:
+		restore_prompt()
 
 
 ## Food for this stage (the scripted grant from 3.7 plus Gift of Abigail) restores hearts David
@@ -593,7 +608,6 @@ func _setup_camp() -> void:
 		for f in PATH_FRACTIONS:
 			path_points.append(FIELD.position + FIELD.size * f)
 	_return_home = def.param_bool("returnToStart", false)
-	david.costume = StringName(def.param_string("costume", ""))
 	_start = path_points[0]
 	david.position = _start
 	_hint_points = path_points
@@ -876,19 +890,23 @@ func _setup_streets() -> void:
 	_start = FIELD.position + FIELD.size * (Vector2(float(st[0]), float(st[1])) if st.size() >= 2 else Vector2(0.05, 0.9))
 	david.position = _start
 	_hint_points = PackedVector2Array([_start, gate_rect.get_center()])
+	_gate_marker = ActorGoalMarker.new()
+	_gate_marker.position = Vector2(gate_rect.get_center().x, gate_rect.position.y + 20.0)
+	world.add_child(_gate_marker)
 	if enemies_enabled():
 		for gd in def.param_array("guards"):
 			var c: Dictionary = BalanceData.as_dict(gd)
-			var gs: ActorScout = ActorScout.new()
+			var gs: ActorSoldier = ActorSoldier.new()
 			gs.lantern = true
+			gs.sight_px = float(c.get("sightPx", 220.0))
+			gs.speed = get_modifier(&"enemy-speed", float(c.get("speed", 90.0)))
+			gs.chase_speed = get_modifier(&"enemy-speed", def.param_float("chaseSpeed", 215.0))
 			var y: float = FIELD.position.y + FIELD.size.y * float(c.get("y", 0.5))
-			var l: float = FIELD.position.x + FIELD.size.x * float(c.get("left", 0.1))
-			var r2: float = FIELD.position.x + FIELD.size.x * float(c.get("right", 0.9))
-			gs.configure(float(c.get("sightPx", 220.0)), l, r2, get_modifier(&"enemy-speed", float(c.get("speed", 90.0))), lerpf(l, r2, float(c.get("from", 0.5))), y)
-			gs.dir = 1.0 if guards.size() % 2 == 0 else -1.0
+			var l: Vector2 = Vector2(FIELD.position.x + FIELD.size.x * float(c.get("left", 0.1)), y)
+			var r2: Vector2 = Vector2(FIELD.position.x + FIELD.size.x * float(c.get("right", 0.9)), y)
+			gs.start_route(PackedVector2Array([l, r2]), float(c.get("from", 0.5)))
 			world.add_child(gs)
 			guards.append(gs)
-			scouts.append(gs)
 	world.move_child(david, -1)
 
 
@@ -900,24 +918,62 @@ func in_shadow() -> bool:
 	return false
 
 
+## Guards walk their streets. One who sees David in his lantern light for `noticeSec` calls out and comes
+## for him with his spear, and so do the guards close by (`soldierCallPx`). David can hide in a
+## dark garden until they give up, or sit one down with his own spear.
 func _streets_step(delta: float) -> void:
+	var hidden: bool = in_shadow()
+	# Setting off before the lines are read wakes the guards too.
+	_guards_awake = _guards_awake or david.position.distance_to(_start) > WAKE_PX
+	var hunted: bool = false
 	for gs in guards:
-		gs.advance(delta)
-	var seen: bool = false
-	if _hit_cd <= 0.0 and not in_shadow():
-		for gs in guards:
-			var sees: bool = gs.position.distance_to(david.position) <= gs.sight_px
-			gs.alert = sees
-			seen = seen or sees
-	else:
-		for gs in guards:
-			gs.alert = false
-	if seen:
-		seen_time += delta
-		if seen_time >= _notice_threshold():
-			_pushed_back()
-	else:
-		seen_time = maxf(seen_time - delta, 0.0)
+		var range_px: float = gs.sight_px * (2.2 if gs.is_hunting() else 1.0)
+		var sees: bool = _guards_awake and not hidden and gs.position.distance_to(david.position) <= range_px
+		match gs.hunt(delta, david.position, sees, _notice_threshold() + _telegraph_sec, FIELD):
+			&"alarm":
+				_raise_alarm(gs)
+			&"strike":
+				_soldier_strikes(gs)
+		hunted = hunted or gs.is_hunting()
+	_set_chase_music(hunted)
 	if gate_rect.grow(2.0).has_point(david.position):
+		for gs in guards:
+			gs.notice = 0.0
+		_prompt_line = {}
+		_set_chase_music(false)
 		_apply_visuals(play_event(&"win"))
 		win()
+
+
+## Back toward the window: being struck is never a short cut to the gate.
+func _knock_direction(_s: ActorSoldier) -> Vector2:
+	return david.position.direction_to(_start)
+
+
+func _raise_alarm(by: ActorSoldier) -> void:
+	alarms += 1
+	request_sfx(&"thud")
+	for gs in guards:
+		if gs != by and gs.position.distance_to(by.position) <= BalanceData.feel("soldierCallPx"):
+			gs.raise_alarm()
+	if alarms == 1:
+		show_prompt("alarmLine")
+
+
+func _spear_enemies() -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	for gs in guards:
+		if gs.can_be_hit():
+			out.append(gs)
+	return out
+
+
+func _on_spear_hit(target: Node2D) -> void:
+	(target as ActorSoldier).knock_down(get_modifier(&"stun-time", BalanceData.feel("soldierDizzySec")))
+
+
+## Song of Courage: guards near David lose their nerve and sit down for a while.
+func _frighten(radius: float, sec: float) -> void:
+	for gs in guards:
+		if gs.can_be_hit() and gs.position.distance_to(david.position) <= radius:
+			gs.knock_down(sec)

@@ -35,9 +35,12 @@
             "left",
             "right"
           ],
-          "firstSpearSec": 15,
-          "intervalSec": 20
-        }
+          "firstSpearSec": 18,
+          "intervalSec": 1.8,
+          "turnSec": 5
+        },
+        "harpLine": "c3-2-tut-harp",
+        "dodgeLine": "c3-2-tut-dodge"
       },
       "events": {
         "spear-1": [
@@ -79,7 +82,7 @@
         },
         "lamb": {
           "params": {
-            "durationSec": 60,
+            "durationSec": 30,
             "spearDodge": {
               "count": 0
             }
@@ -101,12 +104,11 @@
       "title": "Out through the window",
       "params": {
         "layout": "streets",
-        "walkSpeed": 280,
-        "onSeen": "reset-position",
-        "noticeSec": 1.0,
+        "walkSpeed": 220,
+        "noticeSec": 0.4,
         "start": [
           0.04,
-          0.92
+          0.85
         ],
         "gate": [
           0.91,
@@ -120,7 +122,7 @@
             "left": 0.05,
             "right": 0.95,
             "speed": 120,
-            "sightPx": 200,
+            "sightPx": 230,
             "from": 0.2
           },
           {
@@ -128,7 +130,7 @@
             "left": 0.12,
             "right": 0.86,
             "speed": 150,
-            "sightPx": 190,
+            "sightPx": 220,
             "from": 0.7
           },
           {
@@ -136,15 +138,15 @@
             "left": 0.05,
             "right": 0.82,
             "speed": 125,
-            "sightPx": 200,
+            "sightPx": 230,
             "from": 0.4
           },
           {
-            "y": 0.58,
-            "left": 0.62,
-            "right": 0.9,
+            "y": 0.5,
+            "left": 0.7,
+            "right": 0.88,
             "speed": 90,
-            "sightPx": 170,
+            "sightPx": 200,
             "from": 0.1
           }
         ],
@@ -197,7 +199,12 @@
               0.12
             ]
           }
-        ]
+        ],
+        "costume": "fugitive",
+        "spear": true,
+        "chaseSpeed": 250,
+        "alarmLine": "c3-2w-tut-alarm",
+        "goalLine": "c3-2w-tut"
       },
       "events": {
         "enter": [
@@ -229,11 +236,20 @@
         "kind": "reach-exit",
         "exit": "town-gate"
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "hearts-zero",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "pool:david-falls"
+          }
+        }
+      ],
       "modes": {
         "shepherd": {
           "params": {
-            "noticeSec": 2.5
+            "noticeSec": 1.2,
+            "chaseSpeed": 200
           }
         },
         "lamb": {
@@ -253,7 +269,8 @@
       "title": "Jonathan's arrows",
       "params": {
         "cutsceneId": "3-3-arrows",
-        "lineSec": 4.0
+        "lineSec": 4.0,
+        "costume": "fugitive"
       },
       "lose": [],
       "blessingAfter": false,
@@ -281,30 +298,55 @@
       "title": "The cave of Adullam, day 1",
       "params": {
         "day": 1,
-        "dayDurationSec": 90,
+        "task": "gather",
+        "goalLine": "c3-5-tut-gather",
+        "alarmLine": "c3-5-tut-alarm",
         "minMenAtDayStart": 0,
-        "goalMen": 400,
-        "followersPerDay": 135,
-        "arrivalsPerDay": 3,
-        "mealBonusMen": 6,
-        "unwelcomedJoinFraction": 0.5,
-        "patrol": {
-          "enabled": true,
-          "intervalSec": 25,
-          "scatterFraction": 0.15,
-          "noticeSec": 4,
-          "speed": 70,
-          "sightPx": 430,
-          "turnX": 760,
-          "pauseSec": 2
-        },
-        "foodWaterTasks": true,
+        "menAtDayEnd": 135,
+        "costume": "fugitive",
+        "spear": true,
         "walkSpeed": 300,
-        "menWalkSpeed": 200,
-        "foodSpots": 4,
-        "waterSpots": 4,
+        "chaseSpeed": 255,
+        "noticeSec": 0.8,
+        "goal": 6,
+        "carryMax": 2,
+        "foodSpots": 3,
+        "waterSpots": 3,
+        "spotSec": 12,
+        "soldiers": [
+          {
+            "route": [
+              [
+                0.45,
+                0.12
+              ],
+              [
+                0.45,
+                0.88
+              ]
+            ],
+            "speed": 95,
+            "sightPx": 250,
+            "from": 0.1
+          },
+          {
+            "route": [
+              [
+                0.92,
+                0.5
+              ],
+              [
+                0.62,
+                0.5
+              ]
+            ],
+            "speed": 85,
+            "sightPx": 250,
+            "from": 0.2
+          }
+        ],
         "hidingSpots": {
-          "count": 3
+          "count": 5
         }
       },
       "events": {
@@ -326,24 +368,22 @@
         ]
       },
       "win": {
-        "kind": "duration-elapsed"
+        "kind": "task-done"
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "hearts-zero",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "pool:david-falls"
+          }
+        }
+      ],
       "modes": {
         "shepherd": {
           "params": {
-            "patrol": {
-              "intervalSec": 40,
-              "noticeSec": 8,
-              "speed": 42
-            }
-          }
-        },
-        "lamb": {
-          "params": {
-            "patrol": {
-              "enabled": false
-            }
+            "noticeSec": 1.8,
+            "chaseSpeed": 215
           }
         }
       },
@@ -358,30 +398,70 @@
       "title": "The cave of Adullam, day 2",
       "params": {
         "day": 2,
-        "dayDurationSec": 90,
-        "minMenAtDayStart": 140,
-        "goalMen": 400,
-        "followersPerDay": 135,
-        "arrivalsPerDay": 3,
-        "mealBonusMen": 6,
-        "unwelcomedJoinFraction": 0.5,
-        "patrol": {
-          "enabled": true,
-          "intervalSec": 25,
-          "scatterFraction": 0.15,
-          "noticeSec": 4,
-          "speed": 70,
-          "sightPx": 430,
-          "turnX": 760,
-          "pauseSec": 2
-        },
-        "foodWaterTasks": true,
+        "task": "welcome",
+        "goalLine": "c3-5-tut-welcome",
+        "alarmLine": "c3-5-tut-alarm",
+        "minMenAtDayStart": 135,
+        "menAtDayEnd": 270,
+        "costume": "fugitive",
+        "spear": true,
         "walkSpeed": 300,
-        "menWalkSpeed": 200,
-        "foodSpots": 4,
-        "waterSpots": 4,
+        "chaseSpeed": 255,
+        "noticeSec": 0.8,
+        "goal": 5,
+        "soldiers": [
+          {
+            "route": [
+              [
+                0.35,
+                0.5
+              ],
+              [
+                0.62,
+                0.1
+              ],
+              [
+                0.62,
+                0.86
+              ]
+            ],
+            "speed": 100,
+            "sightPx": 250,
+            "from": 0.6
+          },
+          {
+            "route": [
+              [
+                0.95,
+                0.55
+              ],
+              [
+                0.5,
+                0.55
+              ]
+            ],
+            "speed": 90,
+            "sightPx": 250,
+            "from": 0.3
+          },
+          {
+            "route": [
+              [
+                0.78,
+                0.92
+              ],
+              [
+                0.78,
+                0.12
+              ]
+            ],
+            "speed": 100,
+            "sightPx": 250,
+            "from": 0.4
+          }
+        ],
         "hidingSpots": {
-          "count": 3
+          "count": 5
         }
       },
       "events": {
@@ -397,24 +477,22 @@
         ]
       },
       "win": {
-        "kind": "duration-elapsed"
+        "kind": "task-done"
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "hearts-zero",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "pool:david-falls"
+          }
+        }
+      ],
       "modes": {
         "shepherd": {
           "params": {
-            "patrol": {
-              "intervalSec": 40,
-              "noticeSec": 8,
-              "speed": 42
-            }
-          }
-        },
-        "lamb": {
-          "params": {
-            "patrol": {
-              "enabled": false
-            }
+            "noticeSec": 1.8,
+            "chaseSpeed": 215
           }
         }
       },
@@ -429,31 +507,28 @@
       "title": "The cave of Adullam, day 3",
       "params": {
         "day": 3,
-        "dayDurationSec": 90,
-        "minMenAtDayStart": 280,
-        "goalMen": 400,
-        "followersPerDay": 135,
-        "arrivalsPerDay": 3,
-        "mealBonusMen": 6,
-        "unwelcomedJoinFraction": 0.5,
-        "patrol": {
-          "enabled": true,
-          "intervalSec": 25,
-          "scatterFraction": 0.15,
-          "noticeSec": 4,
-          "speed": 70,
-          "sightPx": 430,
-          "turnX": 760,
-          "pauseSec": 2
-        },
-        "foodWaterTasks": true,
+        "task": "guard",
+        "goalLine": "c3-5-tut-guard",
+        "minMenAtDayStart": 270,
+        "menAtDayEnd": 400,
+        "costume": "fugitive",
+        "spear": true,
         "walkSpeed": 300,
-        "menWalkSpeed": 200,
-        "foodSpots": 4,
-        "waterSpots": 4,
+        "chaseSpeed": 215,
+        "waves": [
+          2,
+          3,
+          3
+        ],
+        "wavePauseSec": 2.5,
+        "courage": 2,
+        "soldierSpeed": 105,
+        "turnOnDavidPx": 330,
+        "scatterFraction": 0.15,
         "hidingSpots": {
-          "count": 3
-        }
+          "count": 5
+        },
+        "attackersMax": 2
       },
       "events": {
         "new-follower": [
@@ -474,46 +549,28 @@
         ]
       },
       "win": {
-        "kind": "count-at-end",
-        "key": "men",
-        "min": 400
+        "kind": "task-done"
       },
       "lose": [
         {
-          "cond": "men-below-goal-at-end"
+          "cond": "hearts-zero",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "pool:david-falls"
+          }
         }
       ],
-      "onLose": {
-        "target": "restart-stage",
-        "message": "pool:david-falls"
-      },
       "modes": {
         "shepherd": {
           "params": {
-            "patrol": {
-              "intervalSec": 40,
-              "noticeSec": 8,
-              "speed": 42
-            }
-          },
-          "win": {
-            "kind": "count-at-end",
-            "key": "men",
-            "min": 400,
-            "topUpTo": 400
+            "courage": 1
           }
         },
         "lamb": {
           "params": {
-            "patrol": {
-              "enabled": false
-            }
-          },
-          "win": {
-            "kind": "count-at-end",
-            "key": "men",
-            "min": 400,
-            "topUpTo": 400
+            "task": "welcome",
+            "goalLine": "c3-5-tut-welcome",
+            "goal": 4
           }
         }
       },
@@ -543,7 +600,8 @@
         "hidingSpots": {
           "count": 4
         },
-        "saulSightRangePx": 320
+        "saulSightRangePx": 320,
+        "costume": "fugitive"
       },
       "events": {
         "enter": [
@@ -637,7 +695,8 @@
             "kind": "thorns",
             "count": 2
           }
-        ]
+        ],
+        "costume": "fugitive"
       },
       "events": {
         "reach-saul": [
@@ -706,7 +765,10 @@
             "kind": "ropes",
             "count": 4
           }
-        ]
+        ],
+        "costume": "fugitive",
+        "spear": true,
+        "goalLine": "c3-9-tut"
       },
       "events": {
         "enter": [
@@ -776,7 +838,8 @@
         },
         "lamb": {
           "params": {
-            "raiders": 0
+            "raiders": 0,
+            "goalLine": "c3-9-tut-lamb"
           }
         }
       },

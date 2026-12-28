@@ -298,6 +298,7 @@ func _ok_stages_unchanged(t: TestRunner) -> void:
 	sp.begin()
 	t.falsy(sp.arrows_enabled(), "3.2 is not in arrow mode")
 	t.truthy(sp.spears_enabled(), "3.2 still throws spears")
+	U.run_for(sp, sp.def.param_float("spearDodge.firstSpearSec") + 0.5)
 	sp.step_lane(1)
 	t.eq(sp.lane, 1, "3.2 left/right still steps the lane")
 	t.falsy(sp.press_arrow(&"left"), "press_arrow is a no-op outside 4.5")

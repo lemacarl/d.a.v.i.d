@@ -188,9 +188,9 @@ func _raiders(t: TestRunner) -> void:
 	var d0: float = r.position.distance_to(s.david.position)
 	U.run_for(s, 2.0)
 	t.truthy(r.position.distance_to(s.david.position) < d0 - 200.0, "a raider chases David")
-	# A stone sends a raider running away, without gore: he leaves the field and does not hurt.
+	# David's spear sends a raider running away, without gore: he leaves the field and does not hurt.
 	var hits_before: int = rec["hits"]
-	r.position = s.david.position + Vector2(300.0, 0.0)
+	r.position = s.david.position + Vector2(150.0, 0.0)
 	r.state = ActorRaider.State.CHASE
 	r.visible = true
 	var thrown: Array = [0]
@@ -200,12 +200,9 @@ func _raiders(t: TestRunner) -> void:
 			rr.state = ActorRaider.State.GONE
 			rr.visible = false
 	s.on_action_tap()
-	t.eq(thrown[0], 1, "OK with no family close throws a stone at the nearest raider")
-	var guard: int = 0
-	while r.state == ActorRaider.State.CHASE and guard < 30:
-		s.tick(U.STEP)
-		guard += 1
-	t.eq(r.state, ActorRaider.State.AWAY, "a stone hit sends the raider running away")
+	t.eq(s.spear_hits_landed, 1, "OK with no family close uses the spear on the nearest raider")
+	t.eq(thrown[0], 0, "...and David throws no stone")
+	t.eq(r.state, ActorRaider.State.AWAY, "a spear hit sends the raider running away")
 	t.eq(s.repelled, 1, "one raider repelled")
 	U.run_for(s, 3.0)
 	t.eq(r.state, ActorRaider.State.GONE, "the raider leaves the field")
@@ -360,16 +357,16 @@ func _mighty_men(t: TestRunner) -> void:
 	s.begin()
 	t.eq(s.companion_count(), 1, "Mighty Men: one companion walks with David")
 	t.eq(pair[1]["failed"], 0, "Mighty Men: the stage begins with the companion")
-	# The companion's stone follows David's throw at the raider (the same hit handler).
+	# The companion's stone follows David's jab at the raider (the same hit handler).
 	var r: ActorRaider = s.raiders[0]
 	for o in s.raiders:
 		if o != r:
 			o.state = ActorRaider.State.GONE
 			o.visible = false
-	r.position = s.david.position + Vector2(300.0, 0.0)
+	r.position = s.david.position + Vector2(150.0, 0.0)
 	s.on_action_tap()
 	U.run_for(s, 2.0)
-	t.eq(s.repelled, 1, "Mighty Men: the raider is repelled once, not once per stone")
+	t.eq(s.repelled, 1, "Mighty Men: the raider is repelled once, not once more for the stone")
 	_free_all(s)
 	t.eq(pair[1]["won"], 1, "Mighty Men: the rescue is still won")
 	t.eq(pair[1]["followers"], 8, "Mighty Men: the freed families add exactly their own followers")

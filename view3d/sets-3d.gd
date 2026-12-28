@@ -189,7 +189,7 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 			priest.position = view.ground(Vector2(760, 780))
 			priest.rotation.y = 0.6
 			d.add_child(priest)
-			_add_david(view, d, Vector2(1160, 800), -0.6)
+			_add_david(view, d, Vector2(1160, 800), -0.6, true)
 		&"hebron":
 			look(view, &"day")
 			city(view, d, 560.0)
@@ -257,8 +257,8 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 			look(view, &"day")
 
 
-static func _add_david(view: View3D, d: Node3D, at: Vector2, turn: float) -> void:
-	var david: Node3D = Kit3D.person({"height": 1.0, "robe": Color(0.25, 0.4, 0.75), "staff": true, "sling": true})
+static func _add_david(view: View3D, d: Node3D, at: Vector2, turn: float, fugitive: bool = false) -> void:
+	var david: Node3D = Kit3D.person({"height": 1.0, "robe": Color(0.25, 0.4, 0.75), "staff": true, "sling": true} if not fugitive else {"height": 1.0, "robe": Color(0.2, 0.34, 0.62), "armor": Color(0.42, 0.3, 0.2), "spear": true})
 	david.position = view.ground(at)
 	david.rotation.y = turn
 	d.add_child(david)

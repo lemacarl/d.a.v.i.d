@@ -100,7 +100,7 @@ File `data/stages/chN.json`: `{ "schemaVersion": 1, "stages": [ ...stage ] }`.
 | `reach-goal` | `goal`, `requireItems` |
 | `interact-once` | `target` |
 | `count-reached` | `key`, `target` |
-| `count-at-end` | `key`, `min`, `topUpTo?` |
+| `task-done` | (3.5: the day's `task` is finished) |
 | `all-freed` | `key` |
 | `duration-elapsed` | `seconds` |
 | `gather-sheep` | `count` (Lamb replacements) |
@@ -113,7 +113,6 @@ File `data/stages/chN.json`: `{ "schemaVersion": 1, "stages": [ ...stage ] }`.
 | `stones-out` | no stones left, fight not won |
 | `timeout` | `timeLimitSec` elapsed |
 | `spear-hits` | `count` hits |
-| `men-below-goal-at-end` | `key`, `min` |
 
 ### 3.2 Params by type (Normal defaults; global defaults in `balance.json`)
 
@@ -124,7 +123,7 @@ File `data/stages/chN.json`: `{ "schemaVersion": 1, "stages": [ ...stage ] }`.
 | `boss` | `variant` (`chase-hits` lion, `charge-lanes` bear, `weak-point` Goliath, `rescue` Ziklag: `timeLimitSec`, `families`, `raiders`, `raiderSpeed`, `raiderStunSec` (or `raiderReturnSec`), `raiderStaggerSec`, `helperPerFamily`, `helperSpeed`, `obstacles`); lion/bear: `hitsToDrop` (lion), `hitsToFlee` (the total hit count; `win` is just `{kind: hits-total}`), `stunSec`, `contactDamage`; lion: `circleRadius`, `circleSpeed`; bear: `slipDoubleHit`, `lanes`, `windupSec`, `restSec`, `chargeSpeed`, `slipSec`, `rockEvery`; events `drop` (hitsToDrop reached), `flee` (hitsToFlee reached), `win`; Goliath (weak-point, 2.6): `walkSpeed`, `stones{source,refillOnMiss}` (`source: carry` = the stones carried from 2.5), `phase1{shieldBearer,spearLanes,spearSpeed,spearIntervalSec}` (`spearLanes 0` = no spears), `phase2{laughSec,glowSec}` (laugh then a glow of `glowSec` at the end of `laughSec`; OK in the glow always wins, a press that began in the glow counts even when released after it; an OK press otherwise is a miss), `win.windowKey`/`win.target` are informational; the stage holds phase timers until the host line queue has shown the `enter` lines and the first laugh (`StageBase.on_lines_drained`); rescue: `timeLimitSec`, `families`, `raiders`, `helperPerFamily` |
 | `rhythm` | `durationSec` (one source; no `win.seconds`), `inputs` (`ok` or `arrows`), `notesPerMinute`, `noteSpeed`, `hitWindowSec`, `missEndsStage:false`, `spearDodge{count,glowSec,lanes}` (3.2), `hitAddsDancers` (4.5) |
 | `stealth` | `actors`, `hidingSpots{kind,count}`, `sightSec`, `onSeen` (`pushback`/`reset-position`/`return-to-path-start`), `actions` (3.6 `ok: cut-corner-of-robe`: the stage's only action; there is no attack key), `pickups{kind}` (2.5) or `pickups{items}` (3.8), `darkPath{widthPx}`, `sleepers`, `obstacles`; 3.6 events: `enter`, `in-reach` (the `ui` prompt line shown above Saul while David can cut), `spare`, `win`; collect variant (2.5): `walkSpeed`, `stoneSpots.count` (the one source of the number of stones to collect; `pickups` only names the kind), `scouts{count,speed,sightRangePx}` (a mode block writes the mode speed, the stage does not apply `enemy-speed` again) |
-| `survival-camp` | `day`, `dayDurationSec`, `minMenAtDayStart` (the day starts with at least this many men; topped up, so a day-3 replay is winnable), `goalMen`, `followersPerDay`, `arrivalsPerDay`, `mealBonusMen`, `unwelcomedJoinFraction` (share of a group's men that join when nobody welcomes them; no meal bonus), `patrol{enabled,intervalSec,scatterFraction,noticeSec,speed,sightPx,turnX,pauseSec}`, `foodWaterTasks`, `foodSpots`, `waterSpots`, `hidingSpots{count}` |
+| `survival-camp` | `day`, `task` (`gather`/`welcome`/`guard`), `goal`, `minMenAtDayStart`, `menAtDayEnd`, `goalLine`, `alarmLine`, `hidingSpots{count}`, `soldiers[{route,speed,sightPx,from}]`, `noticeSec` (days with `soldiers`), `chaseSpeed`, `spear`, `costume`; gather: `carryMax`, `foodSpots`, `waterSpots`, `spotSec`; guard: `waves`, `wavePauseSec`, `courage`, `soldierSpeed`, `turnOnDavidPx`, `attackersMax`, `scatterFraction` |
 | `maze` | `grid{w,h}`, `rockTiles`, `rockDropEnabled`, `rockSpeed`, `hintArrows`, `hintAfterSec` (no progress for this long lights the arrow trail again; 0 = never), `goal`; events `rock-warning` (first marked tile), `hint` (OK or lost) |
 | `patience` | `rustleDelaySecRange`, `rustleWindowSec`, `earlyLine`; event `missed` (the window passed without OK) |
 | `search` | `villagers`, `hints`, `goal` |
@@ -423,12 +422,12 @@ Notation: `p.` = `params`, `w` = `win`, `l` = `lose`, `onLose` default is `chapt
 | Script | Stage id | Type | Normal | S | L |
 |---|---|---|---|---|---|
 | 3.1 | `3-1-song` | cutscene | `c3-1-*` | same | same |
-| 3.2 | `3-2-spear` | rhythm | p.durationSec 90 [A], inputs ok, spearDodge {count 3, glowSec 1.2 [A], lanes [left,right]}; events spear-1 `c3-2-saul`, win `c3-2-david`; w count-reached dodges 3; l spear-hits 3, `onLose` `restart-stage`; B true | glowSec x1.67; no lose | spearDodge removed; w duration-elapsed 60 |
+| 3.2 | `3-2-spear` | rhythm | p.durationSec 90 [A], inputs ok, spearDodge {count 3, firstSpearSec 18, turnSec 5, glowSec 1.2 [A], intervalSec 1.8, lanes [left,right]}: the song first, then the spears; prompts `c3-2-tut-harp`, `c3-2-tut-dodge`; events spear-1 `c3-2-saul`, win `c3-2-david`; w count-reached dodges 3; l spear-hits 3, `onLose` `restart-stage`; B true | glowSec x1.67; no lose | spearDodge removed; w duration-elapsed 30 |
 | 3.3 | `3-3-arrows` | cutscene | beats include `interactive` kind `watch-then-ok` target `arrow-landing`; B false | same | same |
 | 3.4 | `3-4-nob` | cutscene | beats end with `unlock` id `goliaths-sword` | same | same |
-| 3.5 d1 | `3-5-day-1` | survival-camp | p.day 1, dayDurationSec 90 [A], minMenAtDayStart 0 / 140 / 280 (days 1 / 2 / 3) [A], goalMen 400, followersPerDay 135 [A], unwelcomedJoinFraction 0.5 [A], patrol {intervalSec 25, scatterFraction 0.15, noticeSec 4} [A], foodWaterTasks true; events enter `c3-5-narr-cave`, new-follower `c3-5-follower` + `c3-5-david-come`; w duration-elapsed; B true | patrol slower, noticeSec x2 | patrol removed |
-| 3.5 d2 | `3-5-day-2` | survival-camp | p.day 2; as d1; B true | same | same |
-| 3.5 d3 | `3-5-day-3` | survival-camp | p.day 3; w count-at-end men min 400; l men-below-goal-at-end, `onLose` `restart-stage`; win event `c3-5-day3-end`; B true | w topUpTo 400 | w topUpTo 400 |
+| 3.5 d1 | `3-5-day-1` | survival-camp | p.task gather, goal 6, 0 to 135 men, two soldiers; prompts `c3-5-tut-gather`, `c3-5-tut-alarm`; events enter `c3-5-narr-cave`, new-follower `c3-5-follower` + `c3-5-david-come`; w task-done; l hearts-zero, `restart-stage`; B true | soldiers slower to notice | no soldiers |
+| 3.5 d2 | `3-5-day-2` | survival-camp | p.task welcome, goal 5, 135 to 270 men, three soldiers; prompt `c3-5-tut-welcome`; w, l as d1; B true | same | same |
+| 3.5 d3 | `3-5-day-3` | survival-camp | p.task guard, waves [2,3,3], courage 2, 270 to 400 men; prompt `c3-5-tut-guard`; w, l as d1; win event `c3-5-day3-end`; B true | courage 1 | task welcome, goal 4 |
 | 3.6 | `3-6-en-gedi` | stealth | p.actions {ok: cut-corner-of-robe}, onSeen `reset-position`; events enter `c3-6-men`, win `c3-6-david`, `c3-6-saul`; w interact-once `saul-robe`; spare event on win; l []; B true | notice time x2 | no sight |
 | 3.7 | `3-7-abigail` | cutscene | beats end with `grant` resource food amount 3 [A] appliesTo next-stage | same | same |
 | 3.8 | `3-8-camp` | stealth | p.pickups [spear, water-jug], darkPath, sleepers, noticeSec 2 [A], onSeen `return-to-path-start`; events `c3-8-abishai`, `c3-8-david-no`, win `c3-8-david-hill`; w reach-goal `far-hill` requireItems both; spare event on pickup; l []; B true | notice x2 | soldiers do not wake |
@@ -490,6 +489,7 @@ Notation: `p.` = `params`, `w` = `win`, `l` = `lose`, `onLose` default is `chapt
 | `c3-5-follower` | new-follower | I'm in debt and in trouble. Can I follow you? | |
 | `c3-5-david-come` | david | Come. We will trust the LORD together. | |
 | `c3-5-day3-end` | narrator | About four hundred men followed David. | |
+| `c3-5-tut-gather` / `-welcome` / `-guard` / `-alarm` | ui | The day's job, and what to do when a soldier has seen David (texts in script-source 3.5). | |
 | `c3-6-men` | david-men | This is your chance! The LORD gave him to you! (direction: whispering) | |
 | `c3-6-david` | david | My lord the king! I would not harm the LORD's anointed. (direction: later, calling out) | 1 Sam 24:6, 8–11 |
 | `c3-6-saul` | saul | You are more righteous than I. | 1 Sam 24:17 |
@@ -530,7 +530,7 @@ Notation: `p.` = `params`, `w` = `win`, `l` = `lose`, `onLose` default is `chapt
 | `c4-8-caption` | caption | The Lord God shall give unto him the throne of his father David… and of his kingdom there shall be no end. | Luke 1:32–33 |
 | `c4-8-card-end` | ui | The End. Thank you for playing Shepherd King. | |
 
-Chapter pools and unlocks: ch2 `unlock.requires.chapterComplete` 1; ch3 requires 2; ch4 requires 3; `anyMode` true. Pools: ch2 `[smooth-stones, quick-feet, song-of-courage, watchful-eyes, still-waters, strength-of-the-lord]`; ch3 `[smooth-stones, shepherds-staff, quick-feet, song-of-courage, watchful-eyes, still-waters, hidden-in-the-rock, faithful-friend, goliaths-sword, mighty-men, gift-of-abigail, mercy]`; ch4 `[smooth-stones, quick-feet, song-of-courage, watchful-eyes, still-waters, goliaths-sword, mighty-men, mercy]`.
+Chapter pools and unlocks: ch2 `unlock.requires.chapterComplete` 1; ch3 requires 2; ch4 requires 3; `anyMode` true. Pools: ch2 `[smooth-stones, quick-feet, song-of-courage, watchful-eyes, still-waters, strength-of-the-lord]`; ch3 `[shepherds-staff, quick-feet, song-of-courage, watchful-eyes, still-waters, hidden-in-the-rock, faithful-friend, goliaths-sword, mighty-men, gift-of-abigail, mercy]`; ch4 `[smooth-stones, quick-feet, song-of-courage, watchful-eyes, still-waters, goliaths-sword, mighty-men, mercy]`.
 
 ## 8. Blessing mapping (13 cards in the script; Normal / Shepherd / Lamb)
 
@@ -565,7 +565,7 @@ Engine handling per mode: Normal applies all modifiers; Shepherd applies all (ca
 | boss (rescue, Ziklag) | `timeLimitSec` 180, timeout restarts stage | limit ignored, slower raiders | raiders removed, `all-freed` win |
 | rhythm | `missEndsStage` false everywhere; 3.2 adds `spearDodge` + `spear-hits` lose | longer `glowSec` | `spearDodge` removed, `duration-elapsed` |
 | stealth | `onSeen` per stage | longer `sightSec`, slower scouts/patrols | no sight |
-| survival-camp | day 3 `count-at-end` 400, scatter | patrol slower, `topUpTo` 400 | patrol removed, `topUpTo` 400 |
+| survival-camp | soldiers attack; out of hearts replays the day | soldiers slower to notice, one jab drives them off | no soldiers, day 3 is `welcome` |
 | maze | `rockDropEnabled`, hearts lose | `rockSpeed` x0.6 | `rockDropEnabled` false |
 | patience | `rustleWindowSec` 1.5 | 3.0 | 3.0 |
 | search | no enemies | same | same |

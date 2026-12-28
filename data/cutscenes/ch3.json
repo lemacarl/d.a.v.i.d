@@ -42,10 +42,6 @@
           "line": "c3-3-jonathan-1"
         },
         {
-          "type": "dialogue",
-          "line": "c3-3-tut-hide"
-        },
-        {
           "type": "interactive",
           "kind": "hide-from-boy",
           "spots": [
@@ -77,7 +73,9 @@
               "type": "dialogue",
               "line": "c3-3-jonathan-3"
             }
-          ]
+          ],
+          "okLine": "c3-3-tut-run",
+          "hideLine": "c3-3-tut-hide"
         }
       ]
     },

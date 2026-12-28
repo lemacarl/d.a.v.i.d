@@ -25,7 +25,6 @@
   "restartStage": "3-2-spear",
   "resetBlessingsOnStart": true,
   "blessingPool": [
-    "smooth-stones",
     "shepherds-staff",
     "quick-feet",
     "song-of-courage",

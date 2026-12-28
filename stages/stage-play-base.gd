@@ -42,6 +42,14 @@ var _blank_throws: bool = false
 ## finds nothing in reach.
 var sling_range: float = 0.0
 var reach_ring: ActorReachRing = null
+## The spear (params `spear`, Chapter 3): OK jabs at the nearest enemy within `spearReachPx` instead of
+## throwing a stone. A gold ring marks the enemy the spear can reach.
+var spear_on: bool = false
+var spear_reach: float = 0.0
+var spear_hits_landed: int = 0
+var _spear_cooldown: float = 0.0
+var _spear_ring: ActorReachRing = null
+var _chase_music: bool = false
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -73,12 +81,25 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	backdrop = StageUtil.make_backdrop(world)
 	david = DAVID_SCENE.instantiate() as ActorDavid
 	david.position = FIELD.get_center() + Vector2(0, FIELD.size.y * 0.25)
+	david.costume = StringName(def.param_string("costume", ""))
 	world.add_child(david)
 	# No ring in Lamb mode: there is nothing to throw at.
 	if sling_range > 0.0 and enemies_enabled():
 		reach_ring = ActorReachRing.new()
 		reach_ring.radius = sling_range
 		world.add_child(reach_ring)
+	spear_on = def.param_bool("spear", false)
+	spear_reach = def.param_float("spearReachPx", BalanceData.feel("spearReachPx"))
+	_spear_cooldown = BalanceData.feel("spearCooldownSec")
+	spear_hits_landed = 0
+	_chase_music = false
+	_spear_ring = null
+	if spear_on:
+		_spear_ring = ActorReachRing.new()
+		_spear_ring.solid = true
+		_spear_ring.radius = 52.0
+		_spear_ring.visible = false
+		world.add_child(_spear_ring)
 	for i in STONE_POOL:
 		var s: ActorStone = STONE_SCENE.instantiate() as ActorStone
 		s.visible = false
@@ -108,6 +129,7 @@ func tick(delta: float) -> void:
 	_update_companions(delta)
 	_update_stones(delta)
 	_step(delta)
+	_spear_frame(delta)
 
 
 ## Override: stage logic for one frame (not called after the stage finishes).
@@ -151,6 +173,9 @@ func _move_david(delta: float) -> void:
 func on_action_tap() -> void:
 	if _finished or _throw_cd > 0.0:
 		return
+	if spear_on:
+		jab()
+		return
 	var target: Node2D = _pick_target()
 	if target == null and not _blank_throws:
 		if reach_ring != null:
@@ -166,6 +191,84 @@ func on_action_tap() -> void:
 	_throw_cd = _throw_cooldown
 	report_stone_thrown()
 	_companion_throw(target, dir)
+
+
+# --- The spear (Chapter 3) ---
+
+## Override: the enemies David's spear can hit right now.
+func _spear_enemies() -> Array[Node2D]:
+	return []
+
+
+## Override: David's spear struck `target`.
+func _on_spear_hit(_target: Node2D) -> void:
+	pass
+
+
+## The nearest enemy within the spear's reach, or null.
+func spear_target() -> Node2D:
+	var best: Node2D = null
+	var best_d: float = spear_reach
+	for e in _spear_enemies():
+		var d: float = e.position.distance_to(david.position)
+		if d <= best_d:
+			best_d = d
+			best = e
+	return best
+
+
+## OK with the spear: David turns to the nearest enemy in reach and jabs. A jab at nothing is only a jab.
+func jab() -> void:
+	_throw_cd = _spear_cooldown
+	david.thrust = 1.0
+	var target: Node2D = spear_target()
+	if target == null:
+		request_sfx(&"stone-throw")
+		return
+	var dir: Vector2 = david.position.direction_to(target.position)
+	david.set_facing(dir)
+	spear_hits_landed += 1
+	_hit_feedback(target.position + Vector2(0, -40))
+	_on_spear_hit(target)
+	_companion_throw(target, dir)
+
+
+func _spear_frame(delta: float) -> void:
+	if not spear_on:
+		return
+	if david.thrust > 0.0:
+		david.thrust = maxf(0.0, david.thrust - delta * 4.0)
+		david.queue_redraw()
+	var target: Node2D = spear_target() if not _finished else null
+	_spear_ring.visible = target != null
+	if target != null:
+		_spear_ring.position = target.position
+
+
+## A soldier's spear came down: it costs a heart if David is still within its reach, and pushes him back.
+func _soldier_strikes(s: ActorSoldier) -> bool:
+	request_sfx(&"bounce")
+	if s.position.distance_to(david.position) > ActorSoldier.STRIKE_REACH or not _contact_hit(1):
+		return false
+	var push: Vector2 = _knock_direction(s) * BalanceData.feel("bumpKnockbackPx")
+	david.position = (david.position + push).clamp(FIELD.position, FIELD.end)
+	return true
+
+
+## Override: which way a soldier's strike pushes David.
+func _knock_direction(s: ActorSoldier) -> Vector2:
+	return s.position.direction_to(david.position)
+
+
+## Asks the host for the chase music while soldiers hunt David, and for the stage's own music after. When
+## they have lost him, the prompt names the goal again (`goalLine`) instead of the alarm (`alarmLine`).
+func _set_chase_music(on: bool) -> void:
+	if on == _chase_music:
+		return
+	_chase_music = on
+	music_requested.emit(&"music-chase" if on else &"")
+	if not on and not _finished and str(_prompt_line.get("id", "")) == def.param_string("alarmLine", "-"):
+		show_prompt("goalLine")
 
 
 ## True in Lamb mode, where OK in the field plays the harp instead of throwing a stone.

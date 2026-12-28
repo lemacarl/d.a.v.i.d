@@ -1,0 +1,205 @@
+class_name ActorSoldier
+extends ActorScout
+## One of Saul's soldiers who hunts David (3.2b streets, 3.5 cave of Adullam). He walks his route; when
+## he has seen David for long enough he calls out and runs at him, stops within reach, raises his spear
+## and strikes. He loses David when David hides, looks around, and walks back to his route. A hit from
+## David's spear sits him down, dizzy, or sends him running: nobody is badly hurt.
+## The stage says what he can see and applies the strike; this node only moves and keeps its state.
+
+enum State { PATROL, CHASE, WINDUP, REST, SEARCH, DOWN, BACK, FLEE, GONE }
+
+const STOP_AT: float = 95.0
+const STRIKE_REACH: float = 130.0
+const WINDUP_SEC: float = 0.8
+const WINDUP_PACE: float = 0.85
+const CLOSE_PX: float = 80.0
+const REST_SEC: float = 1.1
+const SEARCH_SEC: float = 1.6
+const FLEE_SPEED: float = 620.0
+
+var state: State = State.PATROL:
+	set(v):
+		if state != v:
+			state = v
+			queue_redraw()
+## Where he walks: points on the play plane, there and back. With fewer than two he stands guard.
+var route: PackedVector2Array = PackedVector2Array()
+var chase_speed: float = 215.0
+## Seconds out of sight before he gives up the chase.
+var lose_sec: float = 0.8
+## 0..1: how sure he is that he has seen David (the meter over his head).
+var notice: float = 0.0
+## 0..1: his own spear thrust (the 3D view moves the spear arm).
+var thrust: float = 0.0
+## Spear hits he takes before he gives up (3.5 day 3).
+var courage: int = 1
+var timer: float = 0.0
+var away: Vector2 = Vector2.RIGHT
+var heading: Vector2 = Vector2.LEFT
+var _leg: int = 1
+var _step: int = 1
+var _unseen: float = 0.0
+
+
+func start_route(points: PackedVector2Array, at: float = 0.0) -> void:
+	route = points
+	_leg = 1 if points.size() > 1 else 0
+	_step = 1
+	if points.size() > 1:
+		position = points[0].lerp(points[1], clampf(at, 0.0, 1.0))
+	elif points.size() == 1:
+		position = points[0]
+
+
+## He is after David right now (running, striking, or catching his breath).
+func is_hunting() -> bool:
+	return state == State.CHASE or state == State.WINDUP or state == State.REST
+
+
+## David's spear can reach him: he is on the field and on his feet.
+func can_be_hit() -> bool:
+	return visible and state != State.DOWN and state != State.FLEE and state != State.GONE
+
+
+## Starts the chase at once (he saw David, or a friend called him).
+func raise_alarm() -> void:
+	if can_be_hit() and not is_hunting():
+		notice = 1.0
+		_unseen = 0.0
+		state = State.CHASE
+
+
+## Knocked down, dizzy, for `sec` seconds; then he goes back to his route.
+func knock_down(sec: float) -> void:
+	state = State.DOWN
+	timer = sec
+	notice = 0.0
+	thrust = 0.0
+
+
+func run_away(from: Vector2) -> void:
+	var d: Vector2 = position - from
+	away = d.normalized() if d.length_squared() > 1.0 else Vector2.RIGHT
+	state = State.FLEE
+	notice = 0.0
+	thrust = 0.0
+
+
+## One frame. `sees`: he can see David now. Returns &"alarm" when the chase starts, &"strike" when his
+## spear comes down (the stage checks `STRIKE_REACH`), &"lost" when he gives up, else &"".
+func hunt(delta: float, target: Vector2, sees: bool, notice_sec: float, field: Rect2) -> StringName:
+	thrust = maxf(0.0, thrust - delta * 4.0)
+	var out: StringName = &""
+	match state:
+		State.PATROL, State.BACK:
+			if sees:
+				heading = position.direction_to(target)
+				notice = minf(1.0, notice + delta / maxf(notice_sec, 0.05))
+				if notice >= 1.0:
+					raise_alarm()
+					out = &"alarm"
+			else:
+				notice = maxf(0.0, notice - delta * 0.7)
+				_walk_route(delta)
+		State.CHASE:
+			_unseen = 0.0 if sees else _unseen + delta
+			if _unseen >= lose_sec:
+				state = State.SEARCH
+				timer = SEARCH_SEC
+				out = &"lost"
+			elif position.distance_to(target) <= STOP_AT and sees:
+				state = State.WINDUP
+				timer = WINDUP_SEC
+			elif sees:
+				_go(target, chase_speed * delta)
+		State.WINDUP:
+			# He keeps coming while he lifts the spear, so only a quick David outruns the strike.
+			heading = position.direction_to(target)
+			if position.distance_to(target) > CLOSE_PX:
+				position += heading * chase_speed * WINDUP_PACE * delta
+			timer -= delta
+			if timer <= 0.0:
+				thrust = 1.0
+				state = State.REST
+				timer = REST_SEC
+				out = &"strike"
+		State.REST:
+			timer -= delta
+			if timer <= 0.0:
+				_unseen = 0.0
+				state = State.CHASE
+		State.SEARCH:
+			timer -= delta
+			heading = heading.rotated(delta * 2.5)
+			notice = maxf(0.0, timer / SEARCH_SEC) * 0.6
+			if sees:
+				raise_alarm()
+				out = &"alarm"
+			elif timer <= 0.0:
+				notice = 0.0
+				state = State.BACK
+		State.DOWN:
+			timer -= delta
+			if timer <= 0.0:
+				state = State.BACK
+		State.FLEE:
+			position += away * FLEE_SPEED * delta
+			if not field.grow(160.0).has_point(position):
+				state = State.GONE
+				visible = false
+	alert = is_hunting()
+	queue_redraw()
+	return out
+
+
+func _walk_route(delta: float) -> void:
+	if route.is_empty():
+		return
+	if _go(route[_leg], speed * delta):
+		state = State.PATROL
+		if route.size() > 1:
+			if _leg + _step < 0 or _leg + _step >= route.size():
+				_step = -_step
+			_leg += _step
+
+
+func _go(to: Vector2, step: float) -> bool:
+	if position.distance_squared_to(to) > 1.0:
+		heading = position.direction_to(to)
+	position = position.move_toward(to, step)
+	return position.is_equal_approx(to)
+
+
+func _draw() -> void:
+	if state == State.DOWN or state == State.FLEE or state == State.GONE:
+		if not View3D.active:
+			draw_circle(Vector2.ZERO, radius, BODY)
+		return
+	var light: Color = Color(1.0, 0.8, 0.4) if lantern else Color(1.0, 0.45, 0.3)
+	if is_hunting():
+		light = Color(1.0, 0.25, 0.15)
+	if sight_px > 0.0 and not is_hunting():
+		draw_circle(Vector2.ZERO, sight_px, Color(light.r, light.g, light.b, 0.13 + 0.14 * notice))
+		draw_arc(Vector2.ZERO, sight_px, 0.0, TAU, 48, Color(light.r, light.g, light.b, 0.35), 3.0)
+	if state == State.WINDUP:
+		# The strike is coming: a red ring shows how far his spear reaches.
+		var k: float = clampf(1.0 - timer / WINDUP_SEC, 0.0, 1.0)
+		draw_circle(Vector2.ZERO, STRIKE_REACH * k, Color(1.0, 0.2, 0.1, 0.3))
+		draw_arc(Vector2.ZERO, STRIKE_REACH, 0.0, TAU, 40, Color(1.0, 0.3, 0.15, 0.9), 5.0)
+	if not View3D.active:
+		draw_rect(Rect2(-radius * 0.7, -radius * 0.2, radius * 1.4, radius * 1.3), BODY)
+		draw_circle(Vector2(0, -radius * 0.55), radius * 0.45, Color(0.87, 0.68, 0.5))
+	_draw_mark()
+
+
+## Over his head: a filling "!" while he is getting suspicious, bright red while he attacks.
+func _draw_mark() -> void:
+	if notice <= 0.02:
+		return
+	var hot: bool = is_hunting()
+	var top: Vector2 = Vector2(0, -radius * 5.4)
+	var c: Color = Color(1.0, 0.25, 0.15) if hot else Color(1.0, 0.85, 0.2)
+	draw_circle(top, 30.0, Color(0.1, 0.08, 0.1, 0.75))
+	draw_arc(top, 30.0, -PI * 0.5, -PI * 0.5 + TAU * notice, 32, c, 7.0)
+	draw_rect(Rect2(top.x - 4.0, top.y - 17.0, 8.0, 20.0), c)
+	draw_circle(top + Vector2(0, 12.0), 5.0, c)

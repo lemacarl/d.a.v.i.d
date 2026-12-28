@@ -24,6 +24,12 @@ var approach: float = 0.0
 var progress: float = 0.0
 var pluck: float = 0.0
 var clock: float = 0.0
+## 3.2: the song is over, David has left the harp and Saul is throwing. The highway is gone.
+var dodging: bool = false
+## 0..1: Saul raises his spear.
+var throwing: float = 0.0
+## 3.2: the spear is in Saul's hand (not flying or stuck in the floor).
+var armed: bool = true
 
 var _sp_pos: PackedVector2Array = PackedVector2Array()
 var _sp_vel: PackedVector2Array = PackedVector2Array()
@@ -72,17 +78,19 @@ func _draw() -> void:
 	var b: float = shown
 	if View3D.active:
 		# The 3D view builds the room, the lamps, David and Saul; the play markers stay here.
-		_draw_highway()
-		_draw_progress()
+		if not dodging:
+			_draw_highway()
+			_draw_progress()
 		_draw_sparks()
 		return
 	draw_rect(Rect2(0.0, FLOOR_Y, SCREEN.x, SCREEN.y - FLOOR_Y), Color(0.06, 0.045, 0.07).lerp(Color(0.34, 0.21, 0.13), b))
 	draw_rect(Rect2(70.0, 0.0, 60.0, FLOOR_Y), Color(0.1, 0.08, 0.13).lerp(Color(0.45, 0.3, 0.2), b))
 	draw_rect(Rect2(1790.0, 0.0, 60.0, FLOOR_Y), Color(0.1, 0.08, 0.13).lerp(Color(0.45, 0.3, 0.2), b))
 	_draw_lamps()
-	_draw_highway()
-	_draw_progress()
-	_draw_david()
+	if not dodging:
+		_draw_highway()
+		_draw_progress()
+		_draw_david()
 	_draw_saul()
 	_draw_sparks()
 
