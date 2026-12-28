@@ -144,13 +144,9 @@ func _outcome_matrix(t: TestRunner) -> void:
 				_made.append(s)
 				var rec: Dictionary = U.build(s, U.stage_def("3-5-day-%d" % day, mode), mode, b, rm)
 				s.begin()
-				var el: float = 0.0
-				while el < 200.0 and not s.is_finished():
-					s.tick(U.STEP)
-					s.on_action_tap()
-					el += U.STEP
+				U.play_camp(s)
 				wins += int(rec["won"])
-				ids.append_array(rec["ids"])
+				ids.append_array(U.story(rec["ids"]))
 			var tag: String = U.tag(mode, b)
 			t.eq(wins, 3, "%s: all three camp days are won" % tag)
 			if baseline.is_empty():

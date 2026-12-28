@@ -18,7 +18,7 @@ func run(t: TestRunner) -> void:
 	RunState.set_followers(0)
 
 
-## Plays the three days with a bot that only welcomes the groups (David stays in the shelter).
+## Plays the three days with a simple player.
 func _three_days(t: TestRunner) -> void:
 	for mode in U.modes():
 		var rm: RunModel = RunModel.new()
@@ -28,11 +28,7 @@ func _three_days(t: TestRunner) -> void:
 			_made.append(s)
 			last = U.build(s, U.stage_def("3-5-day-%d" % day, mode), mode, "", rm)
 			s.begin()
-			var el: float = 0.0
-			while el < 200.0 and not s.is_finished():
-				s.tick(U.STEP)
-				s.on_action_tap()
-				el += U.STEP
+			U.play_camp(s)
 			t.eq(int(last["won"]), 1, "%s: day %d is won" % [RunModel.mode_key(mode), day])
 		t.truthy(rm.followers >= 400, "%s: 400 men by the end of day 3 (%d)" % [RunModel.mode_key(mode), rm.followers])
 
@@ -48,7 +44,7 @@ func _restarts(t: TestRunner) -> void:
 	t.eq(U.cur(rs), "3-5-day-3", "day 3 follows day 2")
 	var model: RunModel = rs.get("model")
 	rs.call("add_followers", 100)
-	t.eq(rs.call("fail_stage", &"men-below-goal-at-end"), &"restart-stage", "Normal: too few men replays day 3")
+	t.eq(rs.call("fail_stage", &"hearts-zero"), &"restart-stage", "Normal: out of hearts replays day 3")
 	t.eq(U.cur(rs), "3-5-day-3", "...day 3 again")
 	t.eq(model.followers, 250, "...with the men the day began with")
 	rs.call("add_followers", 40)
@@ -59,7 +55,7 @@ func _restarts(t: TestRunner) -> void:
 		var rs2: Node = U.new_run_state()
 		rs2.call("start_chapter", 3, mode)
 		U.go_to(rs2, "3-5-day-3")
-		t.eq(rs2.call("fail_stage", &"men-below-goal-at-end"), &"ignored", "%s: the camp never fails" % RunModel.mode_key(mode))
+		t.eq(rs2.call("fail_stage", &"hearts-zero"), &"ignored", "%s: the camp never fails" % RunModel.mode_key(mode))
 		rs2.free()
 	# Scripted food survives a replay of the stage that takes it.
 	var rs3: Node = U.new_run_state()
@@ -127,9 +123,9 @@ func _through_host(t: TestRunner) -> void:
 	t.truthy(s != null, "the host builds the camp from its scene")
 	var el: float = 0.0
 	while el < 200.0 and not s.is_finished():
+		RunState.model.hearts = RunState.model.hearts_max
 		host._process(0.1)
-		s.tick(0.1)
-		s.on_action_tap()
+		U.camp_step(s)
 		el += 0.1
 	t.eq(RunState.model.followers, 135, "arrivals reach RunState.followers through the host")
 	host.clear_stage()

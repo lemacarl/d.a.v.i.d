@@ -6,7 +6,7 @@ extends StagePlayBase
 ## cuts the rope of the nearest roped family within `ropeRangePx`, from range; the Sword is a
 ## shortcut and the other families (and every family without the Sword) are freed by standing next
 ## to them.
-## Otherwise OK throws a stone at the nearest raider. Raiders chase David; a stone sends one running
+## Otherwise OK jabs David's spear at a raider within reach. Raiders chase David; a hit sends one running
 ## off (no gore) and he comes back after `raiderStunSec` (`raiderReturnSec` overrides; 0 = he stays
 ## away). A raider who touches David costs one heart (not during the `hearts.invulnerableSec` window)
 ## and is sent away the same way, so one raider never hurts twice in a row.
@@ -169,6 +169,7 @@ func _on_begin() -> void:
 	_eat_food()
 	spawn_companion_if_blessed()
 	_apply_visuals(play_event(&"enter"))
+	show_prompt("goalLine")
 
 
 ## Food for this stage (the scripted grant plus Gift of Abigail) heals the hearts David is missing.
@@ -186,6 +187,7 @@ func _eat_food() -> void:
 ## The host line queue showed the entry lines: the timer and the raiders start now.
 func on_lines_drained() -> void:
 	_gated = false
+	restore_prompt()
 
 
 func _step(delta: float) -> void:
@@ -317,8 +319,16 @@ func _nearest_raider(from: Vector2, limit: float) -> ActorRaider:
 	return best
 
 
-func _pick_target() -> Node2D:
-	return _nearest_raider(david.position, INF)
+func _spear_enemies() -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	for r in raiders:
+		if r.is_hostile() and r.visible:
+			out.append(r)
+	return out
+
+
+func _on_spear_hit(target: Node2D) -> void:
+	repel(target as ActorRaider)
 
 
 func _raiders_step(delta: float) -> void:

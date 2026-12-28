@@ -177,7 +177,7 @@ Stage types and the data parameters each reads (names are keys inside `params`; 
 | boss | `StageBoss` | boss_id, phases, hits_to_drop, hits_to_flee, glow_seconds, spear_lanes, stones_source, on_out_of_stones, rescue (families, time_limit, helper_per_family) |
 | rhythm | `StageRhythm` | duration, note_pattern, hit_window, prompt_mode (`ok` or `arrows`), spear_dodge (dodges_to_escape, glow_time), reward_per_hit |
 | stealth | `StageStealth` | patrol_paths, sight_time, hide_spots, goal, action (`collect`, `cut-robe`, `take-items`), reset_on_noticed, stones_to_collect |
-| survival-camp | `StageSurvivalCamp` | days, men_goal, gather_yield, patrol_interval, scatter_amount, follower_arrival |
+| survival-camp | `StageSurvivalCamp` | task (`gather`, `welcome`, `guard`), goal, soldiers, waves, men at day start and end |
 | maze | `StageMaze` | grid, tunnel_goal, rock_tiles, rock_interval, arrow_hints |
 | patience | `StagePatience` | rustle_delay_range, rustle_window, early_press_line |
 | search | `StageSearch` | villagers, hints, target_house |

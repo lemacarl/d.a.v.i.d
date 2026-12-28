@@ -87,3 +87,37 @@ static func go_to(rs: Node, stage_id: String) -> void:
 
 static func cur(rs: Node) -> String:
 	return String((rs.get("current_stage") as StageDef).id)
+
+
+## The story lines a stage played, without the `ui` prompts (those may differ by mode).
+static func story(ids: Array) -> Array:
+	return ids.filter(func(id: StringName) -> bool: return str(LineBook.line(id).get("speaker", "")) != "ui")
+
+
+## One frame of a simple player for a camp day (3.5): walks where the gold arrow points, or at the nearest
+## soldier on day 3, and presses OK when a soldier is within the spear's reach.
+static func camp_step(s: StageSurvivalCamp, delta: float = STEP) -> void:
+	var to: Vector2 = s.david.position
+	if s.task == StageSurvivalCamp.Task.GUARD:
+		var best: float = INF
+		for g in s.soldiers:
+			var d: float = g.position.distance_to(StageSurvivalCamp.MOUTH)
+			if g.can_be_hit() and d < best:
+				best = d
+				to = g.position
+	else:
+		to = s._marker.position + Vector2(0, 80)
+	var gap: Vector2 = to - s.david.position
+	s.input_dir = gap.normalized() if gap.length() > 40.0 else Vector2.ZERO
+	if s.spear_target() != null:
+		s.on_action_tap()
+	s.tick(delta)
+
+
+## Plays a camp day to its end (or `limit` seconds). Returns the seconds it took.
+static func play_camp(s: StageSurvivalCamp, limit: float = 200.0) -> float:
+	var el: float = 0.0
+	while el < limit and not s.is_finished():
+		camp_step(s)
+		el += STEP
+	return el

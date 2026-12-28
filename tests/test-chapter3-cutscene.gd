@@ -76,7 +76,7 @@ func _watch_then_ok(t: TestRunner) -> void:
 		guard2 += U.STEP
 	t.eq(int(rec["won"]), 1, "3.3 ends")
 	# Nobody moved behind the stone, so the boy nearly saw David (the reminder plays once).
-	t.eq(rec["ids"], [&"c3-3-jonathan-1", &"c3-3-tut-hide", &"c3-3-seen", &"c3-3-jonathan-2", &"c3-3-jonathan-3"], "Jonathan's lines in order")
+	t.eq(rec["ids"], [&"c3-3-jonathan-1", &"c3-3-tut-hide", &"c3-3-seen", &"c3-3-tut-run", &"c3-3-jonathan-2", &"c3-3-jonathan-3"], "Jonathan's lines in order")
 
 
 func _cannot_fail(t: TestRunner) -> void:

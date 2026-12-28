@@ -271,29 +271,34 @@ Saul (quietly): They give him more than me.
 Narrator: From that day, Saul watched David with jealous eyes.
 
 ### 3.2 Stage 1 — the spear in the palace
-The harp rhythm stage from Chapter 1 returns, but Saul now throws his spear. Keep playing notes (OK) and step left or right when the spear glows. Three dodges and David escapes through a window.
+Two parts, never at the same time. First David plays the harp for Saul (OK on the notes). Then the music stops, Saul stands up and throws his spear: David is on his feet and steps left or right out of the red circle. Three dodges and David escapes through a window. In Lamb mode there is only the song.
+UI (song): Play the harp for King Saul. Press OK when a note reaches the gold line.
+UI (spears): Saul throws his spear! Press left or right to get out of the red circle.
 
 Saul: I will pin David to the wall! (1 Sam 18:11)
 
 David (escaping): LORD, be my hiding place!
 
 ### 3.2b Stage — out through the window
-Night in the town. Saul's men watch David's house (1 Sam 19:11–12). Stealth stage: David slips from the window to the town gate. Guards carry lanterns along the streets; inside a lantern's light David is seen unless he stands in a dark garden. Seen for a moment, he is back under the window (never a failure). In Lamb mode there are no guards.
+Night in the town. Saul's men watch David's house (1 Sam 19:11–12). Stealth stage: David slips from the window to the town gate. Guards carry lanterns along the streets; inside a lantern's light David is seen unless he stands in a dark garden. Seen for a moment, the guard and those near him run at him and strike with their spears; each hit costs a heart. David outruns them, hides in a garden until they give up, or uses his own spear (OK), which sits a guard down, dizzy, for a while. From here on David is a fugitive, not a shepherd: he carries a spear and no staff or sling. In Lamb mode there are no guards.
 Narrator: Saul sent men to watch David's house all night. (1 Sam 19:11)
 Michal: Run tonight, David, or tomorrow they will kill you!
 Narrator: Michal let David down through a window, and he escaped. (1 Sam 19:12)
-UI: Stay out of the lantern light. Hide in the dark gardens.
+UI: Get to the town gate. Stay out of the lantern light, or hide in the dark gardens.
+UI (first alarm): They saw you! Run to a dark garden, or press OK to use your spear.
 At the gate — David: God is my refuge. He kept me safe tonight.
 Caption: "Thou hast been my defence and refuge in the day of my trouble." — Psalm 59:16
 
 ### 3.3 Cutscene — Jonathan's arrows
 A field with a big stone. Jonathan arrives with a boy and a bow.
 Jonathan: If I shoot past the boy, you must run away.
-Interactive: Jonathan shoots three practice arrows and the boy runs to fetch each one. The boy must not see David ("the lad knew not any thing", 1 Samuel 20:39): David moves to the other side of the big stone so it is always between them. If the boy comes close on David's side, that arrow is shot again.
-UI: Hide! Keep the big stone between you and the boy.
+Interactive: the boy runs out three times and Jonathan's arrow lands short of him each time, so there is no sign to run yet; the boy fetches each one. The boy must not see David ("the lad knew not any thing", 1 Samuel 20:39): David moves to the other side of the big stone so it is always between them. If the boy comes close on David's side, that arrow is shot again.
+A gold ring shows the side of the stone the boy cannot see.
+UI: Press left or right to hide behind the big stone. The boy must not see you.
 When the boy almost sees David — Jonathan: Shh! The boy must not see you. Again!
 Then the player watches where the last arrow lands. Arrow lands far past the boy:
 Jonathan: Is not the arrow beyond you? Hurry! (1 Sam 20:37–38)
+UI: The arrow is past the boy. That is the sign! Press OK to come out.
 David comes out. The two friends hug.
 Jonathan: Go in peace. The LORD is between you and me forever. (1 Sam 20:42)
 
@@ -306,7 +311,14 @@ Unlocks the Goliath's Sword Blessing (see Blessings).
 
 ### 3.5 Stages 2–4 — the cave of Adullam
 Narrator: David hid in a cave. People in trouble came to join him. (1 Sam 22:1–2)
-Survival loop, three days. Each day: send men out to gather food and water (OK on a man, then a direction), keep the camp hidden from Saul's patrols, and welcome new followers at the cave mouth. Goal: reach 400 men by the end of day 3. A patrol finding the camp scatters some men.
+Three days, one clear job each, no clock; a gold arrow shows where to go next. Saul's soldiers search the wilderness: one who sees David attacks him with his spear, and David hides in the bushes or the cave, runs, or uses his own spear (nobody is badly hurt). Men join as the work is done: about 400 by the end of day 3.
+Day 1, food and water: David carries food and water to the cave.
+UI: Day 1: Bring food and water to the cave. Follow the gold arrow.
+Day 2, people in trouble: they hide around the wilderness; David finds them and leads them to the cave. A soldier who comes close scares them back.
+UI: People in trouble need a home. Find them and lead them to the cave.
+Day 3, keep the cave safe: soldiers come in three waves and David drives them off. One who reaches the cave scatters some men. In Lamb mode there are no soldiers and day 3 is like day 2.
+UI: Saul's soldiers found the cave! Press OK near them to use your spear.
+UI (first alarm): A soldier saw you! Hide in the bushes, or press OK to use your spear.
 
 New follower: I'm in debt and in trouble. Can I follow you?
 
@@ -339,7 +351,8 @@ David's men return home. Smoke rises. The town is burned. Their families are gon
 Narrator: Raiders had taken all the wives and children away.
 Narrator: But David encouraged himself in the LORD his God. (1 Sam 30:6)
 David: Shall I chase them? Gold light: Pursue, for you will recover all. (1 Sam 30:8)
-Rescue stage, 3 minutes: the raiders' camp is spread over a wide field. Untie families (stand next to them and press OK); raiders chase David but run away when hit by a stone. Every family freed adds a follower who helps for the rest of the stage.
+Rescue stage, 3 minutes: the raiders' camp is spread over a wide field. Untie families (stand next to them and press OK); raiders chase David but run away when hit by his spear (OK) or by a helper's stone. Every family freed adds a follower who helps for the rest of the stage.
+UI: Stand next to a family and press OK to set them free. OK also uses your spear. (Lamb: only the first sentence.)
 Narrator (end): David got back everything. Nothing was missing. (1 Sam 30:19)
 Chapter complete: "Chapter 3 complete — The Fugitive. Next: The King."
 

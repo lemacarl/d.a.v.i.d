@@ -17,6 +17,7 @@ var beard_color: Color = Color(0.9, 0.9, 0.88)
 var staff: bool = false
 var horn: bool = false
 var harp: bool = false
+var bow: bool = false
 var seated: bool = false
 ## Horn angle in radians (0 = held upright at the side, positive tips it toward +x).
 var horn_tilt: float = 0.0:
@@ -60,6 +61,8 @@ func _draw() -> void:
 	draw_line(Vector2(0.12 * h, -0.58 * h), Vector2(0.2 * h, -0.4 * h), robe.lightened(0.1), 0.06 * h)
 	draw_circle(Vector2(-0.18 * h, -0.34 * h), 0.032 * h, SKIN)
 	draw_circle(Vector2(0.2 * h, -0.38 * h), 0.032 * h, SKIN)
+	if bow:
+		draw_arc(Vector2(0.12 * h, -0.42 * h), 0.24 * h, -PI * 0.45, PI * 0.45, 16, STAFF_BROWN, 0.03 * h)
 	# Head, hair, face.
 	draw_circle(Vector2(0.0, -0.76 * h), 0.118 * h, hair)
 	draw_circle(Vector2(0.0, -0.73 * h), 0.105 * h, SKIN)

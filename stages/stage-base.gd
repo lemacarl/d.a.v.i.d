@@ -37,6 +37,9 @@ var def: StageDef = null
 var run: RunModel = null
 var mods: ModifierStack = null
 var _finished: bool = false
+## The last prompt (a ui line), and whether a story line has covered it since.
+var _prompt_line: Dictionary = {}
+var _prompt_covered: bool = false
 ## Set by the host before begin(): the stage may hold its timed phases until the host line queue
 ## has shown the lines requested while beginning (see on_lines_drained).
 var wait_for_lines: bool = false
@@ -203,10 +206,29 @@ func request_sfx(cue: StringName) -> void:
 	sfx_requested.emit(cue)
 
 
+## Shows the prompt whose line id is in param `key` (a ui line: what to do now). Prompts live in params, not
+## in events, because they may differ by mode; the story lines never do.
+func show_prompt(key: String) -> void:
+	var l: Dictionary = LineBook.line(StringName(def.param_string(key))) if def != null else {}
+	if not l.is_empty():
+		emit_story_line(l)
+
+
+## Shows the last prompt again when a story line has taken its place (call it from `on_lines_drained`).
+func restore_prompt() -> void:
+	if _prompt_covered and not _finished:
+		emit_story_line(_prompt_line)
+
+
 ## Emits a data line. A dialogue line that carries a verse caption (script "Caption: ...") is
 ## followed by a caption line holding the caption text and the reference.
 func emit_story_line(l: Dictionary) -> void:
 	var speaker: StringName = StringName(str(l.get("speaker", "")))
+	if speaker == &"ui":
+		_prompt_line = l
+		_prompt_covered = false
+	else:
+		_prompt_covered = not _prompt_line.is_empty()
 	var text: String = str(l.get("text", ""))
 	var reference: String = str(l.get("reference", ""))
 	var caption: String = str(l.get("caption", ""))
