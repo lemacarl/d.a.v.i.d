@@ -412,7 +412,7 @@ func _audio_data(t: TestRunner) -> void:
 		for p in paths:
 			t.truthy(ResourceLoader.exists(p), "audio file exists: %s" % p)
 	var music: PackedStringArray = Audio.cue_paths(Audio.MUSIC_MAIN)
-	t.truthy(music.size() == 1 and music[0].ends_with(".mp3"), "music cue is the mp3")
+	t.truthy(music.size() == 1 and ResourceLoader.exists(music[0]), "the title theme has its file")
 	var d: Dictionary = BalanceData.read_json("res://data/audio.json")
 	var buses: Dictionary = d["buses"] as Dictionary
 	t.near(float((buses["Music"] as Dictionary)["baseDb"]), -10.0, "music bus about -10 dB")

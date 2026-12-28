@@ -6,7 +6,7 @@ extends Node
 const BUS_MUSIC: StringName = &"Music"
 const BUS_NARRATION: StringName = &"Narration"
 const BUS_SFX: StringName = &"Sfx"
-## Cue id of the one looping music track (data/audio.json).
+## Cue id of the title theme: menus, the ending, and any stage without music of its own.
 const MUSIC_MAIN: StringName = &"music-main"
 const AUDIO_PATH: String = "res://data/audio.json"
 const SFX_VOICES: int = 4
@@ -18,7 +18,14 @@ var _base_db: Dictionary = {}
 var _cues: Dictionary = {}
 var _narration: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _stage_music: Dictionary = {}
+var _type_music: Dictionary = {}
+var _story_music: Dictionary = {}
+var _fade_sec: float = 1.0
+## The track being heard, and the one fading out under it.
 var _music_player: AudioStreamPlayer = null
+var _music_fading: AudioStreamPlayer = null
+var _music_tween: Tween = null
 var _voice_player: AudioStreamPlayer = null
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _next_sfx: int = 0
@@ -29,6 +36,7 @@ func _ready() -> void:
 	for bus in [BUS_MUSIC, BUS_NARRATION, BUS_SFX]:
 		_ensure_bus(bus)
 	_music_player = _make_player(BUS_MUSIC)
+	_music_fading = _make_player(BUS_MUSIC)
 	_voice_player = _make_player(BUS_NARRATION)
 	_voice_player.finished.connect(_on_voice_finished)
 	for i in SFX_VOICES:
@@ -43,6 +51,10 @@ func _read_data() -> void:
 	var d: Dictionary = BalanceData.read_json(AUDIO_PATH)
 	_cues = BalanceData.as_dict(d.get("cues", {}))
 	_narration = BalanceData.as_dict(d.get("narration", {}))
+	_stage_music = BalanceData.as_dict(d.get("stageMusic", {}))
+	_type_music = BalanceData.as_dict(d.get("stageTypeMusic", {}))
+	_story_music = BalanceData.as_dict(d.get("storyMusic", {}))
+	_fade_sec = float(d.get("musicFadeSec", 1.0))
 	_duck_db = float(d.get("duckDb", -9.0))
 	var buses: Dictionary = BalanceData.as_dict(d.get("buses", {}))
 	for b in buses:
@@ -70,24 +82,53 @@ func narration_path(line_id: StringName) -> String:
 	return dir + String(line_id) + "." + str(_narration.get("ext", "ogg"))
 
 
+## Music of a stage: its own entry, else the one of its type (new stages), else the title theme.
+func stage_music(stage_id: StringName, stage_type: StringName) -> StringName:
+	var fallback: String = str(_type_music.get(String(stage_type), MUSIC_MAIN))
+	return StringName(str(_stage_music.get(String(stage_id), fallback)))
+
+
+## Music that starts when a line or a cutscene picture is shown. &"" for the many that change nothing.
+func story_music(id: StringName) -> StringName:
+	return StringName(str(_story_music.get(String(id), "")))
+
+
+## Crossfades to a track. The one already playing carries on, so stages that share music run together.
 func play_music(cue: StringName) -> void:
-	if cue == current_music and _music_player != null and _music_player.playing:
+	if _music_player == null or (cue == current_music and _music_player.playing):
 		return
 	current_music = cue
 	var stream: AudioStream = _cue_stream(cue)
-	if stream != null and _music_player != null:
+	if stream == null and not _cues.has(String(cue)):
+		return
+	var sec: float = float(BalanceData.as_dict(_cues.get(String(cue), {})).get("fadeSec", _fade_sec))
+	if _music_tween != null:
+		_music_tween.kill()
+	var old: AudioStreamPlayer = _music_player
+	_music_player = _music_fading
+	_music_fading = old
+	# A known music cue with no file fades to silence, never the last scene's music over it.
+	_music_player.stop()
+	if stream != null:
 		_music_player.bus = _cue_bus(cue, BUS_MUSIC)
 		_music_player.stream = stream
+		_music_player.volume_linear = 0.0 if old.playing else 1.0
 		_music_player.play()
-	elif _cues.has(String(cue)) and _music_player != null:
-		# A known music cue with no file yet (the 4.1 slow harp): silence, never the main theme over it.
-		_music_player.stop()
+	if not old.playing:
+		return
+	_music_tween = create_tween().set_parallel()
+	_music_tween.tween_property(_music_player, "volume_linear", 1.0, sec)
+	_music_tween.tween_property(old, "volume_linear", 0.0, sec)
+	_music_tween.chain().tween_callback(old.stop)
 
 
 func stop_music() -> void:
 	current_music = &""
-	if _music_player != null:
-		_music_player.stop()
+	if _music_tween != null:
+		_music_tween.kill()
+	for p in [_music_player, _music_fading]:
+		if p != null:
+			p.stop()
 
 
 func play_sfx(cue: StringName) -> void:
