@@ -346,6 +346,8 @@ func _progress(steps: int = 1) -> void:
 func _end_of_day() -> void:
 	for s in soldiers:
 		s.notice = 0.0
+	_prompt_line = {}
+	_set_chase_music(false)
 	_marker.visible = false
 	_tell_joined()
 	_apply_visuals(play_event(&"win"))

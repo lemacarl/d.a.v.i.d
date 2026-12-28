@@ -111,6 +111,13 @@ func _welcome(t: TestRunner) -> void:
 		el += U.STEP
 	t.eq(s.done, 1, "they walk behind David into the cave")
 	t.eq(s.men, 162, "one of five groups on the way from 135 to 270")
+	# David stands a step short of the cave mouth: the people still go in.
+	s.david.position = StageSurvivalCamp.GROUPS[1]
+	s.tick(U.STEP)
+	s.input_dir = Vector2.ZERO
+	s.david.position = StageSurvivalCamp.MOUTH + Vector2(35, 0)
+	U.run_for(s, 6.0)
+	t.eq(s.done, 2, "people who follow go in while David stands at the mouth")
 	U.play_camp(s)
 	t.eq(int(pair[1]["won"]), 1, "bringing every group home wins the day")
 	t.eq(s.men, 270, "day 2 ends with 270 men")
@@ -121,6 +128,8 @@ func _seen_means_attacked(t: TestRunner) -> void:
 	var s: StageSurvivalCamp = pair[0]
 	var g: ActorSoldier = _one_soldier(s, OPEN + Vector2(190, 0), OPEN)
 	var from: float = g.position.distance_to(OPEN)
+	var music: Array = []
+	s.music_requested.connect(func(cue: StringName) -> void: music.append(cue))
 	U.run_for(s, 1.2)
 	t.eq(s.alarms, 1, "a soldier who sees David raises the alarm")
 	t.truthy((pair[1]["ids"] as Array).has(&"c3-5-tut-alarm"), "...and the prompt says what to do")
@@ -129,6 +138,7 @@ func _seen_means_attacked(t: TestRunner) -> void:
 	t.eq(int(pair[1]["hits"]), 1, "his spear costs a heart")
 	t.truthy(s.david.position != OPEN, "...and pushes David back")
 	U.run_for(s, 12.0)
+	t.eq(music[0], &"music-chase", "the chase music plays")
 	t.truthy(int(pair[1]["hits"]) >= 3, "standing still, David is struck again and again")
 	var d: StageDef = U.stage_def("3-5-day-1", RunModel.Mode.NORMAL)
 	t.eq(d.on_lose_for(&"hearts-zero")["target"], "restart-stage", "out of hearts replays the day, not the chapter")
@@ -189,7 +199,7 @@ func _frightened_groups(t: TestRunner) -> void:
 func _guard(t: TestRunner) -> void:
 	var pair: Array = _make(3, RunModel.Mode.NORMAL, "", 270)
 	var s: StageSurvivalCamp = pair[0]
-	t.eq(s.goal, 9, "nine soldiers in three waves (2, 3, 4)")
+	t.eq(s.goal, 8, "eight soldiers in three waves (2, 3, 3)")
 	U.run_for(s, 0.5)
 	t.eq(s.wave, 1, "the first wave comes")
 	t.eq(s._spear_enemies().size(), 2, "...two soldiers")

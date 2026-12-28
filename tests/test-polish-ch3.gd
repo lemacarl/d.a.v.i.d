@@ -151,6 +151,7 @@ func _window_seen_and_shadow(t: TestRunner) -> void:
 	s3.david.position = s3.shadows[2].get_center()
 	P.run_for(s3, 1.2)
 	t.falsy(s3.guards[1].is_hunting(), "in a dark garden they lose him")
+	t.eq((p3[1]["ids"] as Array).slice(-2), [&"c3-2w-tut-alarm", &"c3-2w-tut"], "...and the prompt names the goal again")
 	t.eq(StageDef.from_dict(_raw("3-2-window"), RunModel.Mode.NORMAL).on_lose_for(&"hearts-zero")["target"], "restart-stage", "out of hearts replays the escape")
 	# In a dark garden the lantern does not find him.
 	var p2: Array = _window()

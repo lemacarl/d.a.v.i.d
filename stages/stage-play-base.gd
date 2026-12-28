@@ -255,13 +255,15 @@ func _soldier_strikes(s: ActorSoldier) -> bool:
 	return true
 
 
-## Asks the host for the chase music while soldiers hunt David, and for the stage's own music after.
+## Asks the host for the chase music while soldiers hunt David, and for the stage's own music after. When
+## they have lost him, the prompt names the goal again (`goalLine`) instead of the alarm (`alarmLine`).
 func _set_chase_music(on: bool) -> void:
 	if on == _chase_music:
 		return
 	_chase_music = on
-	if has_signal(&"music_requested"):
-		emit_signal(&"music_requested", &"music-chase" if on else &"")
+	music_requested.emit(&"music-chase" if on else &"")
+	if not on and not _finished and str(_prompt_line.get("id", "")) == def.param_string("alarmLine", "-"):
+		show_prompt("goalLine")
 
 
 ## True in Lamb mode, where OK in the field plays the harp instead of throwing a stone.

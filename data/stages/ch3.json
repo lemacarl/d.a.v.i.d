@@ -203,7 +203,8 @@
         "costume": "fugitive",
         "spear": true,
         "chaseSpeed": 250,
-        "alarmLine": "c3-2w-tut-alarm"
+        "alarmLine": "c3-2w-tut-alarm",
+        "goalLine": "c3-2w-tut"
       },
       "events": {
         "enter": [

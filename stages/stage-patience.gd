@@ -15,7 +15,9 @@ extends StagePlayBase
 ## or in the calm) is a false start: the men lurch forward and stop, and the early line plays (at most once
 ## per `earlyCooldownSec`, which is also how often a false start can count). `falseStartLimit` false
 ## starts end the stage with `too-early` where the mode allows failing (Normal, Hard); Shepherd and Lamb
-## only hear "Not yet!". Event `gust` plays at the first gust.
+## only hear "Not yet!". Event `gust` plays at the first gust; event `missed` each time the marching ends
+## without OK, so the player learns that was the moment. While the treetops march an OK badge shows over
+## David's men (not in Hard).
 
 enum Phase { WAIT, RUSTLE, CHARGE, DONE, GUST }
 
@@ -28,6 +30,8 @@ const CHARGE_SPEED: float = 420.0
 const FLEE_SPEED: float = 620.0
 const HOLD_MAX_SEC: float = 25.0
 const DEFAULT_COOLDOWN_SEC: float = 1.5
+## OK this soon after the marching ends is a late press, not a false start.
+const LATE_GRACE_SEC: float = 1.5
 const MARCH_CUE: StringName = &"marching"
 
 var phase: Phase = Phase.WAIT
@@ -62,6 +66,8 @@ var _gust_next: float = 0.0
 var _gust_told: bool = false
 var _lurch: float = 0.0
 var _men_home: Array[Vector2] = []
+var _ok_badge: Node2D = null
+var _badge_on: bool = true
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -110,6 +116,9 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		_men_home.append(m.position)
 	david.position = Vector2(300.0, 880.0)
 	world.move_child(david, -1)
+	_badge_on = run == null or run.mode != RunModel.Mode.HARD
+	_ok_badge = StageUtil.make_ok_badge(world)
+	_ok_badge.position = Vector2(480.0, 680.0)
 
 
 func _on_begin() -> void:
@@ -193,6 +202,7 @@ func _ok() -> void:
 
 func _start_charge() -> void:
 	phase = Phase.CHARGE
+	_ok_badge.visible = false
 	_charge_left = CHARGE_SEC
 	_lurch = 0.0
 	for t in trees:
@@ -226,6 +236,7 @@ func _step(delta: float) -> void:
 		Phase.RUSTLE:
 			amount = 0.11
 			speed = 17.0
+			_ok_badge.scale = Vector2.ONE * (1.25 + 0.15 * sin(elapsed * 12.0))
 			_window_left -= delta
 			if _window_left <= 0.0:
 				_end_window()
@@ -257,6 +268,7 @@ func _tick_wait(delta: float) -> void:
 		phase = Phase.RUSTLE
 		_window_left = window_sec
 		rustles += 1
+		_ok_badge.visible = _badge_on
 		request_sfx(MARCH_CUE)
 		for t in trees:
 			t.lit = true
@@ -283,6 +295,9 @@ func gusting() -> bool:
 func _end_window() -> void:
 	misses += 1
 	phase = Phase.WAIT
+	_ok_badge.visible = false
+	_cooldown_left = maxf(_cooldown_left, LATE_GRACE_SEC)
+	_apply_visuals(play_event(&"missed"))
 	_wait_left = delay_range.x
 	_wind_left = WIND_PERIOD_SEC
 	for t in trees:

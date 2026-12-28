@@ -827,7 +827,24 @@ func _move_david(delta: float) -> void:
 			david.position = slide_x
 		elif slide_y != from and not _blocked(slide_y):
 			david.position = slide_y
+		else:
+			david.position = _around_thorn(from, dir, walk_speed() * delta)
 	david.set_facing(dir)
+
+
+## Walking straight into a thorn patch: David edges round it, toward the side he is already on, as long as
+## that keeps him on the path.
+func _around_thorn(from: Vector2, dir: Vector2, step: float) -> Vector2:
+	for th in thorns:
+		if th.cleared or th.position.distance_to(from + dir * step) >= th.radius + david.radius * 0.5:
+			continue
+		var side: Vector2 = dir.normalized().orthogonal()
+		if side.dot(from - th.position) < 0.0:
+			side = -side
+		var to: Vector2 = from + side * step
+		if not _blocked(to) and path_distance(to) <= path_half:
+			return to
+	return from
 
 
 ## Goliath's Sword: OK clears the adjacent thorn patch. Without the Sword OK does nothing here.
@@ -922,6 +939,7 @@ func _streets_step(delta: float) -> void:
 	if gate_rect.grow(2.0).has_point(david.position):
 		for gs in guards:
 			gs.notice = 0.0
+		_prompt_line = {}
 		_set_chase_music(false)
 		_apply_visuals(play_event(&"win"))
 		win()
