@@ -503,6 +503,8 @@ static func border(view: View3D, kind: StringName) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 3
 	var spots: Array[Vector2] = []
+	var david: Node2D = view.stage.get("david") as Node2D
+	var start: Vector2 = david.position if david != null else Vector2.INF
 	var x: float = -40.0
 	while x < 1980.0:
 		spots.append(Vector2(x + rng.randf_range(-30, 30), f.position.y - rng.randf_range(10, 60)))
@@ -538,6 +540,9 @@ static func border(view: View3D, kind: StringName) -> void:
 			continue
 		item.position = view.ground(p)
 		item.rotation.y = rng.randf() * TAU
+		if start.distance_to(p) < 300.0 and p.y > start.y - 60.0:
+			item.free() # it would stand in front of David where he starts
+			continue
 		view.scenery.add_child(item)
 
 

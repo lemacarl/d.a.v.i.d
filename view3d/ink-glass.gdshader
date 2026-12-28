@@ -9,9 +9,8 @@ uniform float soft = 0.0; // 1 = fades out from the middle of a quad
 
 void fragment() {
 	float a = paint.a * mix(1.0, clamp(1.0 - length(UV - 0.5) * 2.0, 0.0, 1.0), soft);
-	// The blend expects colour already multiplied by alpha, as it will stand on the screen (in sRGB).
-	// PREMUL_ALPHA_FACTOR would do that, but it doesn't compile in this renderer (Godot 4.7.2).
-	vec3 c = paint.rgb * a;
-	ALBEDO = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+	// The blend expects colour already multiplied by alpha. PREMUL_ALPHA_FACTOR would do that, but it
+	// doesn't compile in this renderer (Godot 4.7.2).
+	ALBEDO = paint.rgb * a;
 	ALPHA = a * (1.0 - glow);
 }

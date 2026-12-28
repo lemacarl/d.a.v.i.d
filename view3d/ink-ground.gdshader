@@ -20,7 +20,7 @@ void vertex() {
 	v_n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	v_uv = abs(v_n.y) > 0.5 ? v_w.xz : (abs(v_n.z) > 0.5 ? vec2(v_w.x, -v_w.y) : vec2(v_w.z, -v_w.y));
 	v_uv *= ink_ground_tile;
-	v_paint = bare > 0.5 ? mix(paint / 12.92, pow((paint + 0.055) / 1.055, vec3(2.4)), step(0.04045, paint)) * COLOR.rgb : pigment(paint);
+	v_paint = bare > 0.5 ? paint * COLOR.rgb : pigment(paint);
 }
 
 void fragment() {
