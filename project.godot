@@ -40,6 +40,7 @@ common/physics_ticks_per_second=60
 
 [rendering]
 
+driver/depth_prepass/enable=false
 anti_aliasing/quality/msaa_2d=0
 anti_aliasing/quality/msaa_3d=0
 anti_aliasing/quality/screen_space_aa=0

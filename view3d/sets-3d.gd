@@ -404,19 +404,10 @@ static func sky(view: View3D, parent: Node3D, top: Color, low: Color) -> void:
 	var m: MeshInstance3D = MeshInstance3D.new()
 	m.name = "Sky"
 	m.mesh = st.commit()
-	m.material_override = sky_material()
+	m.material_override = Ink3D.bare(Color.WHITE)
 	parent.add_child(m)
 	if top.get_luminance() > 0.4:
 		clouds(view, m, low.lightened(0.55))
-
-
-static func sky_material() -> StandardMaterial3D:
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.disable_fog = true
-	return mat
 
 
 ## A few drawn clouds, high and small.
@@ -473,7 +464,7 @@ static func on_wall(view: View3D, parent: Node3D, z: float, r: Rect2, c: Color, 
 	var b: Vector3 = wall_point(view, r.end, z)
 	var m: MeshInstance3D = Kit3D.part(parent, Kit3D.box_mesh(), c, (a + b) * 0.5 + Vector3(0, 0, depth * 0.5), Vector3(absf(b.x - a.x), absf(b.y - a.y), depth))
 	if bright:
-		m.material_override = Kit3D.mat(c, true)
+		m.material_override = Kit3D.mat(c)
 	return m
 
 
@@ -603,7 +594,7 @@ static func ziklag(view: View3D) -> void:
 		view.scenery.add_child(h)
 		for k in 3:
 			var s: MeshInstance3D = Kit3D.orb(0.6 + 0.3 * float(k), Color(0.3, 0.28, 0.28, 0.5))
-			s.material_override = Kit3D.mat(Color(0.35, 0.32, 0.32, 0.55), true)
+			s.material_override = Kit3D.mat(Color(0.35, 0.32, 0.32, 0.55))
 			s.position = h.position + Vector3(rng.randf_range(-0.3, 0.3), 2.2 + float(k) * 1.1, 0)
 			s.name = "Smoke%d" % k
 			view.scenery.add_child(s)

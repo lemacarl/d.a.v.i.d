@@ -370,7 +370,7 @@ class VillagerHouse extends Mirror3D:
 		_plain = Kit3D.part(n, Kit3D.box_mesh(), hv.door, Vector3(0, 55.0 * m, 100.0 * m + 0.02), Vector3(70.0 * m, 110.0 * m, 0.03))
 		_dark = Kit3D.part(n, Kit3D.box_mesh(), hv.door.darkened(0.6), Vector3(0, 55.0 * m, 100.0 * m + 0.025), Vector3(70.0 * m, 110.0 * m, 0.035))
 		_door = Kit3D.part(n, Kit3D.box_mesh(), Color(1.0, 0.88, 0.45), Vector3(0, 55.0 * m, 100.0 * m + 0.03), Vector3(70.0 * m, 110.0 * m, 0.04))
-		_door.material_override = Kit3D.mat(Color(1.0, 0.88, 0.45), true)
+		_door.material_override = Kit3D.mat(Color(1.0, 0.88, 0.45))
 		n.position.z = -100.0 * m
 		var root: Node3D = Node3D.new()
 		root.add_child(n)
@@ -386,7 +386,7 @@ class VillagerHouse extends Mirror3D:
 ## The bear's warning lane (1.4): a red band on the ground with chevrons running the way it will charge.
 class ChargeLane extends Mirror3D:
 	var _band: MeshInstance3D = null
-	var _band_mat: StandardMaterial3D = null
+	var _band_mat: ShaderMaterial = null
 	var _chev: Array[Node3D] = []
 	var _key: String = ""
 
@@ -419,7 +419,7 @@ class ChargeLane extends Mirror3D:
 				_band.free()
 			var r: Rect2 = Rect2(o.x, o.y - l.half_height, l.length, l.half_height * 2.0)
 			_band = Kit3D.ground_poly(MirrorShapes.rect_ground(view, r), Color(1.0, 0.12, 0.1, 0.5), 0.02)
-			_band_mat = _band.material_override as StandardMaterial3D
+			_band_mat = _band.material_override as ShaderMaterial
 			node.add_child(_band)
 			for e in [r.position.y, r.end.y]:
 				var edge: MeshInstance3D = Kit3D.ground_poly(MirrorShapes.rect_ground(view, Rect2(r.position.x, e - 5.0, r.size.x, 10.0)), Color(1.0, 0.85, 0.15), 0.025)
@@ -427,7 +427,7 @@ class ChargeLane extends Mirror3D:
 		var t: float = view.clock
 		var pulse: float = 0.5 + 0.5 * sin(t * 9.0)
 		var a: float = ((0.58 if l.strong else 0.38) + 0.14 * pulse) * (0.5 if l.dimmed else 1.0)
-		_band_mat.albedo_color.a = a
+		_band_mat.set_shader_parameter(&"paint", Color(1.0, 0.12, 0.1, a))
 		var spacing: float = ActorChargeLane.SPACING
 		var n: int = mini(int(l.length / spacing), _chev.size())
 		var slide: float = t * ActorChargeLane.SLIDE_PX_PER_SEC

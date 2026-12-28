@@ -11,6 +11,7 @@ const HATCH: Texture2D = preload("res://view3d/ink-hatch.png")
 const MARKS: Texture2D = preload("res://view3d/ink-ground.png")
 const INK_SHADER: Shader = preload("res://view3d/ink.gdshader")
 const SHADOW_SHADER: Shader = preload("res://view3d/ink-shadow.gdshader")
+const GLASS_SHADER: Shader = preload("res://view3d/ink-glass.gdshader")
 const GROUND_SHADER: Shader = preload("res://view3d/ink-ground.gdshader")
 const MAX_LAMPS: int = 6
 ## Paper is bright: the washes take more light than solid paint would.
@@ -67,6 +68,26 @@ static func ground(c: Color, kind: StringName = &"") -> ShaderMaterial:
 			m.set_shader_parameter(&"flow", -0.06)
 	m.set_shader_parameter(&"pen", pen)
 	_grounds[key] = m
+	return m
+
+
+## Plain bright paint without light or pen. It is multiplied by vertex colours, if the mesh has them.
+static func bare(c: Color) -> ShaderMaterial:
+	var m: ShaderMaterial = ShaderMaterial.new()
+	m.shader = GROUND_SHADER
+	m.set_shader_parameter(&"marks", MARKS)
+	m.set_shader_parameter(&"paint", Vector3(c.r, c.g, c.b))
+	m.set_shader_parameter(&"bare", 1.0)
+	return m
+
+
+## See-through paint. `glow` adds light to what is behind it; `soft` fades out from the middle of a quad.
+static func glass(c: Color, glow: bool = false, soft: bool = false) -> ShaderMaterial:
+	var m: ShaderMaterial = ShaderMaterial.new()
+	m.shader = GLASS_SHADER
+	m.set_shader_parameter(&"paint", c)
+	m.set_shader_parameter(&"glow", 1.0 if glow else 0.0)
+	m.set_shader_parameter(&"soft", 1.0 if soft else 0.0)
 	return m
 
 

@@ -35,12 +35,21 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(CLEAR_COLOR)
-	add_child(ShaderWarmup.new())
 	RunState.stage_changed.connect(_on_stage_changed)
 	RunState.blessing_offered.connect(_on_blessing_offered)
 	RunState.run_failed.connect(_on_run_failed)
 	RunState.chapter_completed.connect(_on_chapter_completed)
-	_show_title()
+	if ShaderWarmup.needed():
+		var w: ShaderWarmup = ShaderWarmup.new()
+		w.finished.connect(_on_warmed_up)
+		_slot.add_child(w)
+	else:
+		_show_title()
+
+
+func _on_warmed_up() -> void:
+	if _screen == Screen.NONE:
+		_show_title()
 
 
 func _notification(what: int) -> void:

@@ -14,45 +14,23 @@ const STONE_GREY: Color = Color(0.58, 0.57, 0.6)
 
 static var _mats: Dictionary = {}
 static var _meshes: Dictionary = {}
-static var _shadow_mat: StandardMaterial3D = null
+static var _shadow_mat: ShaderMaterial = null
 
 
-## A matte material of one colour, cached by colour (and by flags).
-static func mat(c: Color, unshaded: bool = false, emission: float = 0.0) -> StandardMaterial3D:
-	var key: String = "%s|%s|%s" % [c.to_html(true), unshaded, emission]
-	if _mats.has(key):
-		return _mats[key]
-	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = 1.0
-	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	if unshaded:
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	if c.a < 0.999:
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	if emission > 0.0:
-		m.emission_enabled = true
-		m.emission = Color(c.r, c.g, c.b)
-		m.emission_energy_multiplier = emission
-	_mats[key] = m
-	return m
+## A flat, unlit material of one colour (see-through if the colour is), cached by colour.
+static func mat(c: Color) -> ShaderMaterial:
+	var key: String = c.to_html(true)
+	if not _mats.has(key):
+		_mats[key] = Ink3D.glass(c) if c.a < 0.999 else Ink3D.bare(c)
+	return _mats[key]
 
 
-## A glowing see-through material that is drawn over everything (for gold light and markers).
-static func glow_mat(c: Color) -> StandardMaterial3D:
+## A glowing see-through material that adds its light to what is behind it (for gold light and markers).
+static func glow_mat(c: Color) -> ShaderMaterial:
 	var key: String = "glow|%s" % c.to_html(true)
-	if _mats.has(key):
-		return _mats[key]
-	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.albedo_color = c
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.no_depth_test = false
-	_mats[key] = m
-	return m
+	if not _mats.has(key):
+		_mats[key] = Ink3D.glass(c, true)
+	return _mats[key]
 
 
 static func _mesh(key: String, maker: Callable) -> Mesh:
@@ -210,20 +188,7 @@ static func model(key: String, maker: Callable, paint: Dictionary = {}, shadow: 
 ## A soft round shadow on the ground under a character (cheaper than real shadows on a TV box).
 static func blob_shadow(parent: Node3D, radius: float) -> MeshInstance3D:
 	if _shadow_mat == null:
-		var g: Gradient = Gradient.new()
-		g.set_color(0, Color(0, 0, 0, 0.45))
-		g.set_color(1, Color(0, 0, 0, 0.0))
-		var tex: GradientTexture2D = GradientTexture2D.new()
-		tex.gradient = g
-		tex.fill = GradientTexture2D.FILL_RADIAL
-		tex.fill_from = Vector2(0.5, 0.5)
-		tex.fill_to = Vector2(1.0, 0.5)
-		tex.width = 64
-		tex.height = 64
-		_shadow_mat = StandardMaterial3D.new()
-		_shadow_mat.albedo_texture = tex
-		_shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_shadow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_shadow_mat = Ink3D.glass(Color(0, 0, 0, 0.45), false, true)
 		_shadow_mat.render_priority = -1
 	var m: MeshInstance3D = MeshInstance3D.new()
 	m.mesh = quad_mesh()
@@ -239,7 +204,7 @@ static func blob_shadow(parent: Node3D, radius: float) -> MeshInstance3D:
 static func ground_ring(parent: Node3D, radius: float, c: Color) -> MeshInstance3D:
 	var m: MeshInstance3D = MeshInstance3D.new()
 	m.mesh = torus_mesh()
-	m.material_override = mat(c, true)
+	m.material_override = mat(c)
 	m.scale = Vector3(radius * 2.0, 0.15, radius * 2.0)
 	m.position = Vector3(0, 0.04, 0)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1002,7 +967,7 @@ static func spear(length: float) -> Node3D:
 static func orb(radius: float, c: Color) -> MeshInstance3D:
 	var m: MeshInstance3D = MeshInstance3D.new()
 	m.mesh = sphere_mesh()
-	m.material_override = mat(c, true)
+	m.material_override = mat(c)
 	m.scale = Vector3.ONE * radius * 2.0
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
