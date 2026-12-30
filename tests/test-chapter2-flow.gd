@@ -63,7 +63,7 @@ func _offer_ids(rs: Node) -> Array:
 
 
 func _blessing_offers(t: TestRunner) -> void:
-	var pool: Array = U.blessings().slice(1)
+	var pool: Array = ["jesses-errand", "cheese-for-the-captain", "run-to-the-camp", "a-friendly-hello"]
 	for mode in U.modes():
 		var rs: Node = U.new_run_state()
 		rs.call("start_chapter", 2, mode)
@@ -72,7 +72,7 @@ func _blessing_offers(t: TestRunner) -> void:
 		var offered: Array = _offer_ids(rs)
 		t.eq(offered.size(), 3, "%s: three cards offered" % RunModel.mode_key(mode))
 		for id in offered:
-			t.truthy(pool.has(id), "%s: offered card %s is in the Chapter 2 pool" % [RunModel.mode_key(mode), id])
+			t.truthy(pool.has(id), "%s: offered card %s is one of the cards for finding the brothers" % [RunModel.mode_key(mode), id])
 		t.falsy(offered.has("shepherds-staff"), "Chapter 1 and 3 only cards are never offered")
 		rs.free()
 	var rs2: Node = U.new_run_state()

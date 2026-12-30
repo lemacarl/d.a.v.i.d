@@ -136,6 +136,11 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["ask-the-lord", "listening-ears", "behind-the-trees"],
+        "lamb": ["listening-ears", "hear-us-lord", "the-kings-men"],
+        "shepherd": ["listening-ears", "hear-us-lord", "the-kings-men"]
+      },
       "next": "4-4-rephaim"
     },
     {
@@ -172,7 +177,9 @@
         "decoys": {
           "share": 0.55,
           "sec": 1.0
-        }
+        },
+        "costume": "king",
+        "spear": true
       },
       "events": {
         "enter": [
@@ -259,6 +266,11 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["the-three-mighty-men", "break-through", "like-rushing-water"],
+        "shepherd": ["the-three-mighty-men", "break-through", "deep-bucket"],
+        "lamb": ["friend-to-the-well", "break-through", "deep-bucket"]
+      },
       "next": "4-4-well",
       "onLose": {
         "target": "restart-stage",
@@ -353,6 +365,9 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["harps-and-cymbals", "linen-ephod", "shouts-and-trumpets"]
+      },
       "next": "4-5-ark"
     },
     {
@@ -389,6 +404,10 @@
       },
       "lose": [],
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["zibas-help", "for-jonathans-sake", "the-kings-messenger"],
+        "lamb": ["for-jonathans-sake", "the-kings-messenger", "kind-words"]
+      },
       "next": "4-6-promise"
     },
     {

@@ -111,6 +111,9 @@ static func field_camera(view: View3D) -> void:
 
 ## A visual cue of the stage (from its backdrop). Cutscene cues pick a diorama and a light.
 static func on_cue(view: View3D, cue: String) -> void:
+	if cue == "long-table-palace":
+		_enter_palace(view)
+		return
 	if view.look_key != &"cutscene":
 		return
 	if not StorySets.scene_of(cue).is_empty():
@@ -123,6 +126,15 @@ static func on_cue(view: View3D, cue: String) -> void:
 	if kind == &"":
 		return
 	show_diorama(view, kind)
+
+
+## The search of Lo-debar ends in David's palace (4.7): the village goes, and the camera comes down to the
+## height it has in the story scenes.
+static func _enter_palace(view: View3D) -> void:
+	for c in view.scenery.get_children():
+		c.free()
+	view.set_camera_horizon(45.0, 430.0, 1.7)
+	show_story(view, "long-table-palace")
 
 
 ## The cue a cutscene opens on: its first `visual` beat, so the scene is there before the first line.
@@ -187,7 +199,7 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 		&"hebron":
 			look(view, &"day")
 			city(view, d, 560.0)
-			var king: Node3D = Kit3D.person({"height": 1.2, "robe": Color(0.25, 0.4, 0.75), "trim": Color(0.85, 0.7, 0.3), "hat": &"crown"})
+			var king: Node3D = Kit3D.person(StorySets.KING.merged({"height": 1.2}, true))
 			king.position = view.ground(Vector2(960, 760))
 			d.add_child(king)
 			for i in 5:

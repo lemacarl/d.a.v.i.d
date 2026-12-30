@@ -103,7 +103,9 @@ func _mighty_men(t: TestRunner) -> void:
 	t.eq(s0.companion_count(), 0, "companion_count is 0")
 	var men: Array = _probe("mighty-men")
 	var s1: PlayProbe = men[0]
+	s1.david.tall = 1.2
 	var c: ActorCompanion = s1.spawn_companion_if_blessed()
+	t.eq(c.tall, 1.2, "a Mighty Man is drawn as large as David")
 	t.truthy(c != null, "Mighty Men spawns a companion")
 	t.eq(s1.companion_count(), 1, "companionCount 1")
 	t.eq(s1.spawn_companion_if_blessed(), c, "calling it twice spawns nothing more")

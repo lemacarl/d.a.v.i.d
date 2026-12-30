@@ -94,6 +94,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["michals-warning", "the-bed-trick", "slip-away"],
+        "lamb": ["show-the-way", "slip-away", "a-friend-comes-along"]
+      },
       "next": "3-2-window"
     },
     {
@@ -388,6 +392,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["captain-of-the-cave", "holy-bread", "goliaths-sword-reach"],
+        "lamb": ["captain-of-the-cave", "quick-feet", "a-friend-comes-along", "feet-like-a-deer"]
+      },
       "next": "3-5-day-2"
     },
     {
@@ -497,6 +505,11 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["mighty-man", "shelter-in-the-cave", "watchmen"],
+        "shepherd": ["mighty-man", "watchmen", "feet-like-a-deer", "goliaths-sword-reach"],
+        "lamb": ["open-door", "a-friend-comes-along", "captain-of-the-cave", "feet-like-a-deer", "quick-feet"]
+      },
       "next": "3-5-day-3"
     },
     {
@@ -575,6 +588,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["quiet-steps", "deep-in-the-cave", "quick-feet", "softly-softly"],
+        "lamb": ["deep-in-the-cave", "softly-softly", "davids-men"]
+      },
       "next": "3-6-en-gedi"
     },
     {
@@ -665,6 +682,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["deep-sleep", "abishai-goes-too", "goliaths-sword-thorns"],
+        "lamb": ["abishai-goes-too", "goliaths-sword-thorns", "through-the-camp"]
+      },
       "next": "3-7-abigail"
     },
     {
@@ -777,6 +798,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["gift-of-abigail", "the-egyptian-guide", "goliaths-sword-ropes"],
+        "lamb": ["goliaths-sword-ropes", "come-home-together", "run-to-ziklag"]
+      },
       "next": "3-9-ziklag"
     },
     {

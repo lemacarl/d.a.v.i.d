@@ -85,6 +85,7 @@ File `data/stages/chN.json`: `{ "schemaVersion": 1, "stages": [ ...stage ] }`.
 | `lose` | array | lose conditions `{ "cond": ..., args, "onLose"? }`; empty = never fails |
 | `onLose` | object | default `{ "target", "message", "keepBlessings" }`; target is `chapter-start` (chapter's `restartStage`), `restart-stage`, or `stage:{id}`; `message` is `pool:{id}` or `line:{id}`; `keepBlessings` defaults false for `chapter-start`, true otherwise |
 | `blessingAfter` | bool | three cards after the stage clears (never after cutscenes; false on the last playable stage of a chapter, because Blessings reset) |
+| `blessingCards` | object | with `blessingAfter`: card ids by mode, `{ "normal": [...], "lamb": [...], "shepherd": [...] }`. A mode without its own list uses `normal`. The first `offerCount` cards the player does not hold yet are shown, in this order. Lists where a card may already be held carry spares so that there are always three |
 | `next` | string/null | next stage id; null = chapter complete |
 | `references` | array | stage-level scripture refs not tied to a line |
 
@@ -138,9 +139,9 @@ Added in the scene polish pass (Dec 2026):
 | `boss` | lion `pounce{everySec,everySecAfterDrop,windupSec,leapSec,recoverSec}` (red ring telegraph, a stone in the crouch cancels it; event `pounce`); bear `enrage{afterHits,windupMult,restMult}` (event `enrage`) |
 | `cutscene` | interactive beats `choose-brother{lines,eliabLine,idleSec,endHoldSec}` (1.5), `holdSec` on a `visual` beat (keeps the acted scene that long) and `hide-from-boy{spots,runnerSpeed,seenSec,sightPx,seenLine,maxRetries,then}` (3.3) |
 | `rhythm` | `pattern` (gap multipliers), `shadowEvery`, `shadowDim` (dark notes to let pass), `minBrightness` (lose `too-dark` at the end), `streakGoal` (event `streak`), `strings` (each mistake breaks one, none left loses with `too-dark`; 0 = off), `mendStreak` (good notes in a row that mend one) |
-| `search` | clue mode: `clueLines`, `houses[{spot,door}]`, `targetHouse`, `wrongLines`, `guideAfterWrong`, `landmarks`, `villagerSpots`; camp mode: `soldiers`, `findPeople{targets,targetRobes}`, `marchers{rows,count,speed,gapPx,pushPx}`, `timeLimitSec` (lose `timeout`) |
+| `search` | clue mode: `clueLines`, `houses[{spot,door}]`, `targetHouse`, `wrongLines`, `guideAfterWrong`, `landmarks`, `villagerSpots`; camp mode: `soldiers`, `findPeople{targets,targetRobes}`, `marchers{rows,count,speed,gapPx,pushPx}`, `timeLimitSec` (lose `timeout`); `costume` |
 | `stealth` | brook `current{pxPerSec}`; layout `streets` (`guards[{y,left,right,speed,sightPx,from}]`, `shadows[{rect}]`, `gate`, `start`); camp `costume` |
-| `patience` | `gusts{everySecRange,sec}` (wind that looks like the rustle), `falseStartLimit` (lose `too-early`), `marches`, `windowsSec` (one per march), `missLimit` (lose `too-late`), `badgeMarches`, `decoys{share,sec}` (false signs); events `pushed`, `decoy`, `gust`, `missed` |
+| `patience` | `gusts{everySecRange,sec}` (wind that looks like the rustle), `falseStartLimit` (lose `too-early`), `marches`, `windowsSec` (one per march), `missLimit` (lose `too-late`), `badgeMarches`, `decoys{share,sec}` (false signs), `costume`, `spear`; events `pushed`, `decoy`, `gust`, `missed` |
 
 New speakers: `villager`, `soldier`, `abinadab`, `shammah`, `michal`, `mighty-man`.
 
@@ -218,21 +219,18 @@ Chapter definition (`data/chapters/chN.json`):
 | `stages` | ordered stage ids (also the `next` chain) |
 | `restartStage` | first playable stage; target of `chapter-start` (opening cutscene is not replayed) |
 | `resetBlessingsOnStart` | true |
-| `blessingPool` | blessing ids that can appear in this chapter |
 | `unlock` | `{ "default": bool, "requires": { "chapterComplete": n }, "anyMode": true }` |
 | `completeCard` | line id, speaker `ui` |
 
 ## 5. Blessing card
 
-File `data/blessings.json`: `{ "schemaVersion": 1, "offerCount": 3, "cards": [ ...card ] }`.
+File `data/blessings.json`: `{ "schemaVersion": 2, "offerCount": 3, "cards": [ ...card ], "retired": [ ...card ] }`. `retired` cards are never offered; they stay so that a game saved with one keeps working (and `goliaths-sword` there carries the `unlock` rule for the Sword).
 
 | Field | Notes |
 |---|---|
-| `id`, `name`, `effect` (one-line text), `chapters[]`, `reference` | verbatim from the script |
+| `id`, `name`, `effect` (one-line text), `reference` | shown on the card; ids are unique, names may repeat |
 | `modifiers` | `{ key: value }`, keys only from the registry below |
-| `availableAfterStage` | optional stage id; card enters the pool only once that stage is cleared in the run |
 | `unlock` | optional `{ stage, scope }` (Goliath's Sword) |
-| `modeRelevance` | `{normal, shepherd, lamb}` bools; in Lamb mode relevant cards are offered first, other eligible cards fill up to three |
 
 Modifier registry (suffix `Mult` = multiplied, `Add` = added, `Sec` = seconds, bare = bool/count):
 
@@ -252,20 +250,37 @@ Modifier registry (suffix `Mult` = multiplied, `Add` = added, `Sec` = seconds, b
 | `actionClearsObstacles` | array | `["thorns","ropes"]` | OK action |
 | `companionCount` | int | 1 | follower that throws stones |
 | `companionThrowsStones` | bool | true | follower |
+| `lambDropSooner` | int | 1 | lion: hits fewer before he lets the lamb go |
+| `hitWindowMult` | x | 1.3 | rhythm: width of the hit window |
+| `extraStrings` | int | 1 | harp: more strings before the song breaks |
+| `brightenMult` | x | 1.5 | harp: light gained per hit (mistakes dim as before) |
+| `starsMult` | x | 2.5 | harp: sparkles per hit (looks only) |
+| `guideToPerson` | int | 1 | search: arrow to that many brothers, or to the next person to ask |
+| `marchersLetPass` | bool | true | camp search: marching ranks do not push |
+| `talkReachMult` | x | 1.5 | search: how near David must be to talk |
+| `markWrongDoors` | bool | true | village search: wrong doors go dark after the first clue |
+| `throwWindowSec` | s | 0.75 | Goliath: longer glow |
+| `spearReachMult` | x | 1.3 | reach of David's jab |
+| `soldierRestSec` | s | 2 | a soldier who is hit waits longer before he strikes again |
+| `extraFalseStarts` | int | 1 | treetops: early presses allowed (where there is a limit) |
+| `extraMissedSigns` | int | 1 | treetops: missed signs allowed; the Philistines start that many steps farther away |
+| `signWindowMult` | x | 1.35 | treetops: how long the sign lasts |
+| `signWaitMult` | x | 0.5 | treetops: wait before the sign |
+| `extraDancers` | int | 1 | parade: more dancers per hit (and 12 more places) |
+| `extraMusicians` | int | 6 | parade: more places for musicians, who join on every second hit |
+| `gatherRadiusMult` | x | 2 | how near David must be to a lost sheep, a lamb or a newcomer |
+| `lambArrow` | bool | true | arrow to the nearest lost lamb |
+| `drawSpeedMult` | x | 2 | well: how fast the jug fills |
+| `harpRings` | int | 3 | Lamb: more rings when the harp is played (looks only) |
 | `startFoodAdd` | int | 3 **[A]** | stage start |
 | `heartOnSpare` | int | 1 | spare event |
 
-Example (unlocked card with an availability rule):
+Example:
 ```json
-{ "id": "goliaths-sword", "name": "Goliath's Sword",
-  "effect": "Unlocked at Nob; OK also clears thorns and ropes",
-  "chapters": [3, 4], "reference": "1 Sam 21:9",
-  "modifiers": { "actionClearsObstacles": ["thorns", "ropes"] },
-  "unlock": { "stage": "3-4-nob", "scope": "run" },
-  "modeRelevance": { "normal": true, "shepherd": true, "lamb": true } }
+{ "id": "quick-feet", "name": "Quick Feet", "effect": "David walks 20% faster", "reference": "Ps 18:33", "modifiers": { "walkSpeedMult": 1.2 } }
 ```
 
-All 13 cards are listed in section 8.
+All cards on offer are listed in section 8.
 
 ## 6. Chapter 1 as data
 
@@ -277,7 +292,6 @@ All 13 cards are listed in section 8.
   "mainAction": "OK slings a stone at the nearest predator.",
   "stages": ["1-1-opening","1-2-night-1","1-2-night-2","1-2-night-3","1-3-lion","1-4-bear","1-5-samuel","1-6-harp"],
   "restartStage": "1-2-night-1", "resetBlessingsOnStart": true,
-  "blessingPool": ["smooth-stones","shepherds-staff","quick-feet","song-of-courage","watchful-eyes","still-waters","strength-of-the-lord"],
   "unlock": { "default": true }, "completeCard": "c1-6-card-complete" }
 ```
 
@@ -530,29 +544,33 @@ Notation: `p.` = `params`, `w` = `win`, `l` = `lose`, `onLose` default is `chapt
 | `c4-8-caption` | caption | The Lord God shall give unto him the throne of his father David… and of his kingdom there shall be no end. | Luke 1:32–33 |
 | `c4-8-card-end` | ui | The End. Thank you for playing Shepherd King. | |
 
-Chapter pools and unlocks: ch2 `unlock.requires.chapterComplete` 1; ch3 requires 2; ch4 requires 3; `anyMode` true. Pools: ch2 `[smooth-stones, quick-feet, song-of-courage, watchful-eyes, still-waters, strength-of-the-lord]`; ch3 `[shepherds-staff, quick-feet, song-of-courage, watchful-eyes, still-waters, hidden-in-the-rock, faithful-friend, goliaths-sword, mighty-men, gift-of-abigail, mercy]`; ch4 `[smooth-stones, quick-feet, song-of-courage, watchful-eyes, still-waters, goliaths-sword, mighty-men, mercy]`.
+Chapter unlocks: ch2 `unlock.requires.chapterComplete` 1; ch3 requires 2; ch4 requires 3; `anyMode` true.
 
-## 8. Blessing mapping (13 cards in the script; Normal / Shepherd / Lamb)
+## 8. Blessing mapping
 
-| Card id | Name | Chapters | Reference | Modifier keys (value) | Availability | Normal | S | L relevant |
-|---|---|---|---|---|---|---|---|---|
-| `smooth-stones` | Smooth Stones | 1-4 | 1 Sam 17:40 | `stoneSpeedMult` 1.25 | pool | yes | yes | no (no enemies; kept for Lamb free-throw only) |
-| `shepherds-staff` | Shepherd's Staff | 1, 3 | Ps 23:4 | `followRadiusMult` 0.7 | pool | yes | yes | yes |
-| `quick-feet` | Quick Feet | 1-4 | Ps 18:33 | `walkSpeedMult` 1.2 | pool | yes | yes | yes |
-| `song-of-courage` | Song of Courage | 1-4 | 1 Sam 16:23 | `harpFrightenEnabled` true, `harpFrightenRadiusPx` 400, `harpFrightenSec` 3.0 (hold OK `input.harpHoldSec` 2) | pool | yes | yes | no |
-| `watchful-eyes` | Watchful Eyes | 1-4 | Ps 121:4 | `enemyTelegraphSec` 1.0 | pool | yes | yes | no |
-| `still-waters` | Still Waters | 1-4 | Ps 23:2 | `heartsRestoreOnStageStart` 1 | pool | yes | yes | no |
-| `strength-of-the-lord` | Strength of the LORD | 1, 2 | 1 Sam 17:37 | `bossStunBonusSec` 1.0 | pool | yes (moot vs Goliath) | yes | no |
-| `hidden-in-the-rock` | Hidden in the Rock | 3 | Ps 27:5 | `patrolNoticeTimeMult` 1.5 | pool | yes | yes | no |
-| `faithful-friend` | Faithful Friend | 3 | 1 Sam 20:42 | `arrowHintPerStage` 1 | `availableAfterStage` `3-3-arrows` [A] | yes | yes | yes |
-| `goliaths-sword` | Goliath's Sword | 3, 4 | 1 Sam 21:9 | `actionClearsObstacles` [thorns, ropes] | `unlock` {stage `3-4-nob`, scope run} | yes | yes | yes |
-| `mighty-men` | Mighty Men | 3, 4 | 2 Sam 23:8 | `companionCount` 1, `companionThrowsStones` true | pool | yes | yes | no (throws only matter vs enemies; follows David) |
-| `gift-of-abigail` | Gift of Abigail | 3 | 1 Sam 25:18 | `startFoodAdd` 3 | `availableAfterStage` `3-7-abigail` [A] | yes | yes | yes |
-| `mercy` | Mercy | 3, 4 | 1 Sam 24:10 | `heartOnSpare` 1 | pool | yes | yes | no |
+Every pick has its own cards, chosen for the next played scene (`blessingCards` in `data/stages/chN.json`; effects and verses in `data/blessings.json`). Hard uses the Normal cards, and so does Shepherd except in three places where a Normal card would do nothing: soldiers run at the first hit after `3-5-day-2` and `4-4-rephaim`, and nothing can be failed after `4-3-jerusalem`. A held card is skipped and the next one in the list, or the reserve, takes its place.
 
-Card `name`, `effect`, `chapters`, `reference` copy the script table verbatim; card `effect` strings are exactly the script's one-line effect.
+| After | Normal, Hard | Shepherd | Lamb |
+|---|---|---|---|
+| `1-2-night-1` | Shepherd's Staff, Shepherd's Sling, Quick Feet | the same | Shepherd's Staff, Quick Feet, Happy Harp |
+| `1-2-night-2` | Watchful Eyes, Song in the Night, Still Waters | the same | Come, Little Sheep, A Friend Comes Along, Happy Harp (reserve: Quick Feet) |
+| `1-2-night-3` | Save the Lamb, Strength of the LORD, Shepherd's Sling | the same | Where Is the Lamb?, Quick Feet, Happy Harp (reserve: A Friend Comes Along, Open Arms) |
+| `1-3-lion` | Paw of the Lion, Strength of the LORD, Watchful Eyes | the same | Open Arms, Feet Like a Deer, Where Is the Lamb? (reserve: Happy Harp, A Friend Comes Along, Quick Feet) |
+| `1-4-bear` | Skilful Hands, Strong Strings, Song of Peace | the same | Skilful Hands, Song of Peace, Starry Song |
+| `2-2-road` | Jesse's Errand, Cheese for the Captain, Run to the Camp | the same | Cheese for the Captain, Run to the Camp, A Friendly Hello |
+| `2-5-brook` | Five Smooth Stones, No Heavy Armour, In the Name of the LORD | the same | Five Smooth Stones, No Heavy Armour, A Good Throw |
+| `3-2-spear` | Michal's Warning, The Bed Trick, Slip Away | the same | Show the Way, Slip Away, A Friend Comes Along |
+| `3-5-day-1` | Captain of the Cave, Holy Bread, Goliath's Sword | the same | Captain of the Cave, Quick Feet, A Friend Comes Along (reserve: Feet Like a Deer) |
+| `3-5-day-2` | Mighty Man, Shelter in the Cave, Watchmen | Mighty Man, Watchmen, Feet Like a Deer (reserve: Goliath's Sword) | Open Door, A Friend Comes Along, Captain of the Cave (reserve: Feet Like a Deer, Quick Feet) |
+| `3-5-day-3` | Quiet Steps, Deep in the Cave, Quick Feet (reserve: Softly, Softly) | the same | Deep in the Cave, Softly, Softly, David's Men |
+| `3-6-en-gedi` | Deep Sleep, Abishai Goes Too, Goliath's Sword | the same | Abishai Goes Too, Goliath's Sword, Through the Camp |
+| `3-8-camp` | Gift of Abigail, The Egyptian Guide, Goliath's Sword | the same | Goliath's Sword, Come Home Together, Hurry to the Families |
+| `4-3-jerusalem` | Ask the LORD, Listening Ears, Behind the Trees | Listening Ears, Hear Us, LORD, The King's Men | Listening Ears, Hear Us, LORD, The King's Men |
+| `4-4-rephaim` | The Three Mighty Men, Break Through, Like Rushing Water | The Three Mighty Men, Break Through, Deep Bucket | A Friend Comes Along, Break Through, Deep Bucket |
+| `4-4-well` | Harps and Cymbals, Linen Ephod, Shouts and Trumpets | the same | the same |
+| `4-5-ark` | Ziba's Help, For Jonathan's Sake, The King's Messenger | the same | For Jonathan's Sake, The King's Messenger, Kind Words |
 
-Engine handling per mode: Normal applies all modifiers; Shepherd applies all (cards may still be offered, hearts are "energy"); Lamb prefers `modeRelevance` cards and fills the offer up to three with the other eligible cards, and never applies enemy-only keys. Blessings never alter `events`, `win` of cutscenes, or any scripted outcome.
+Picks add up over the chapter (`ModifierStack.feature`): numbers are summed, `...Mult` keys multiplied, `...Px` keys take the largest, lists are joined and flags are on when any pick sets them. Limits: `enemyTelegraphSec` 2 s in all, `gatherRadiusMult` 2.5x, walking 1.73x, follow distance 0.49x, notice time 2.25x. A card may help only in its own scene; most also help later in the chapter. Blessings never alter `events`, `win` of cutscenes, or any scripted outcome. `tests/test-blessings.gd` checks that every pick has three cards whatever was picked before, and compares the next played stage with and without the effects.
 
 ## 9. Stage type by mode matrix
 
@@ -575,7 +593,7 @@ Engine handling per mode: Normal applies all modifiers; Shepherd applies all (ca
 
 Review note (orchestrator): speaker `lord` is reserved for lines the script has God speak in gold light (3.9 "Pursue...", 4.4 "When you hear marching..."). The script labels 1.5 ("The LORD looketh on the heart.") and 4.6 ("Thy throne...") as captions, so they use speaker `caption` (still shown with gold light). Never attribute a verse to God beyond what the script marks as God speaking.
 
-1. The script lists **13** distinct Blessings, not 12 (Smooth Stones, Shepherd's Staff, Quick Feet, Song of Courage, Watchful Eyes, Still Waters, Strength of the LORD, Hidden in the Rock, Faithful Friend, Goliath's Sword, Mighty Men, Gift of Abigail, Mercy). All 13 are mapped.
+1. The script first listed 13 Blessings shared by whole chapters. On 2026-12-30 Andrew replaced them with three cards for every pick, matched to the next scene (section 8).
 2. Script says Blessings last "until the run ends"; human decision resets them per chapter, so cards after a chapter's last playable stage are pointless (`blessingAfter` false on 1.6, 2.6, 3.9, 4.7).
 3. Goliath's Sword "per-run after Nob" vs chapters 3 and 4: assumed the unlock flag survives into the chapter 4 run and is cleared if a new chapter 3 run starts. Confirm.
 4. Gift of Abigail overlaps the scripted "next stage starts with extra food" (3.7). Assumed the scripted grant is a fixed amount via the `grant` beat and the card stacks on top. Stage 3.8 is stealth, so "food" has no stated mechanic; assumed food restores a heart.

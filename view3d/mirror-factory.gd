@@ -56,7 +56,7 @@ static func _pick(ci: CanvasItem, v: View3D) -> Mirror3D:
 	if ci is ActorShield:
 		return MirrorActors.Shield.new(ci, v)
 	if ci is ActorCompanion:
-		return MirrorActors.Person.new(ci, v, {"robe": Color(0.3, 0.55, 0.35), "beard": Color(0.2, 0.14, 0.1), "spear": true, "shield": true})
+		return MirrorActors.Person.new(ci, v, {"height": (ci as ActorCompanion).tall, "robe": Color(0.3, 0.55, 0.35), "beard": Color(0.2, 0.14, 0.1), "spear": true, "shield": true})
 	if ci is ActorFamily:
 		return MirrorActors.Family.new(ci, v)
 	if ci is ActorRope:

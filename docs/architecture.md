@@ -11,7 +11,7 @@ Godot 4.7.2, GDScript only, Google TV (remote: D-pad, OK, Back). Fully offline: 
 | Normal | As written in the script. |
 | Timeout (2.2, 3.9) | Normal restarts the stage. Shepherd and Lamb ignore the timer. |
 | Goliath out of stones | Normal: restart at stage 2.5. Shepherd and Lamb: stones refill. |
-| Blessings | Reset at the start of each chapter. Goliath's Sword is per run, available after Nob (3.4). |
+| Blessings | Every pick has its own three cards, for the next played scene. Reset at the start of each chapter. Goliath's Sword is per run, available after Nob (3.4). |
 | New stage type | `delivery` for 2.2. |
 | 3.3 | Player watches the arrow land, then presses OK. No other input. |
 | OK input | Tap = chapter main action. Hold 2 s = Song of Courage harp. |
@@ -235,7 +235,7 @@ Rules enforced in `ModifierStack`:
 2. Story outcomes are in a separate, read-only set: `boss-defeat`, `goliath-falls`, `saul-spared`, `chapter-complete`, `line-played`. A modifier cannot be asked about these; `StageBase` never calls the stack for them. Goliath always falls on one forehead hit; Saul is always spared.
 3. Mode behaviours (all via keys): Shepherd sets `enemy-speed` x data multiplier, `sheep-wander` lower, `rest-time` = 3 s (data), `stones-refill` true, `timer-enabled` false. Lamb sets `enemy-spawn-enabled` false, `timer-enabled` false, `stones-refill` true, and removes failure (`stage_failed` is converted to a retry or to a pass by `StageHost`, never to a story change).
 4. Order of application: base data, mode modifier, Blessing modifiers in pick order. Percent Blessings are multiplicative (Quick Feet 1.2 on `walk-speed`).
-5. Automated test (section 14) asserts that every story line, caption, and cutscene beat is identical across all 4 modes x all Blessing combos.
+5. Automated test (section 14) asserts that every story line, caption, and cutscene beat is identical across all 4 modes x every Blessing and pair of Blessings.
 
 ## 11. TV layout
 

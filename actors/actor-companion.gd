@@ -7,6 +7,8 @@ const CLOAK: Color = Color(0.3, 0.55, 0.35)
 const SKIN: Color = Color(0.82, 0.62, 0.45)
 
 var radius: float = 26.0
+## Drawn as large as David in the 3D view (`ActorDavid.tall`). Set before it enters the tree.
+var tall: float = 1.0
 ## Where this companion stands relative to David.
 var offset: Vector2 = Vector2.ZERO
 

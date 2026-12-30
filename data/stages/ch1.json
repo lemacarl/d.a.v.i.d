@@ -114,6 +114,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["shepherds-staff", "shepherds-sling", "quick-feet"],
+        "lamb": ["shepherds-staff", "quick-feet", "happy-harp"]
+      },
       "next": "1-2-night-2"
     },
     {
@@ -229,6 +233,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["watchful-eyes", "song-in-the-night", "still-waters"],
+        "lamb": ["come-little-sheep", "a-friend-comes-along", "happy-harp", "quick-feet"]
+      },
       "next": "1-2-night-3"
     },
     {
@@ -367,6 +375,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["save-the-lamb", "strength-of-the-lord", "shepherds-sling-lion"],
+        "lamb": ["where-is-the-lamb", "quick-feet", "happy-harp", "a-friend-comes-along", "open-arms"]
+      },
       "next": "1-3-lion"
     },
     {
@@ -477,6 +489,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["paw-of-the-lion", "strength-of-the-lord-bear", "watchful-eyes-bear"],
+        "lamb": ["open-arms", "feet-like-a-deer", "where-is-the-lamb", "happy-harp", "a-friend-comes-along", "quick-feet"]
+      },
       "next": "1-4-bear"
     },
     {
@@ -573,6 +589,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["skilful-hands", "strong-strings", "song-of-peace"],
+        "lamb": ["skilful-hands", "song-of-peace", "starry-song"]
+      },
       "next": "1-5-samuel"
     },
     {

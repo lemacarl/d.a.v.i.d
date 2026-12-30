@@ -494,6 +494,8 @@ Caption: "The Lord God shall give unto him the throne of his father David… and
 Game complete: "The End. Thank you for playing Shepherd King."
 
 ## Blessings
+Andrew replaced this list on 2026-12-30: every pick now has its own three cards for the next scene. The cards in use are in `data/blessings.json` and docs/data-schema.md section 8. The original list is kept below.
+
 After each stage, three cards appear and the player picks one with left/right and OK. Blessings last until the run ends. Each card shows its name, a one-line effect and a verse reference.
 Blessing | 
 Effect | 
