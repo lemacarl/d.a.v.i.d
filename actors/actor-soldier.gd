@@ -58,6 +58,8 @@ var thrust: float = 0.0
 ## Spear hits he takes before he gives up (3.5 day 3).
 var courage: int = 1
 var timer: float = 0.0
+## Seconds his spear is lifted before it comes down.
+var windup_sec: float = WINDUP_SEC
 var away: Vector2 = Vector2.RIGHT
 var heading: Vector2 = Vector2.LEFT
 var _leg: int = 1
@@ -204,7 +206,7 @@ func hunt(delta: float, target: Vector2, sees: bool, notice_sec: float, field: R
 				out = &"lost"
 			elif position.distance_to(target) <= STOP_AT and sees:
 				state = State.WINDUP
-				timer = WINDUP_SEC
+				timer = windup_sec
 			elif sees:
 				_go(target, chase_speed * delta)
 		State.WINDUP:
@@ -284,13 +286,13 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, radius, BODY)
 		return
 	if glow:
-		draw_arc(Vector2(0, 6), 46.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.25, 0.95), 8.0)
-		draw_circle(Vector2(0, 6), 46.0, Color(1.0, 0.85, 0.25, 0.3 if open_left <= 0.0 else 0.55))
+		draw_arc(Vector2(-18, -50), 56.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.25, 0.95), 8.0)
+		draw_circle(Vector2(-18, -50), 56.0, Color(1.0, 0.85, 0.25, 0.3 if open_left <= 0.0 else 0.55))
 	elif open_left > 0.0:
 		draw_arc(Vector2(0, 6), 44.0, 0.0, TAU, 32, Color(0.5, 1.0, 0.5, 0.9), 6.0)
 	if state == State.WINDUP and lane_px >= 0.0:
 		# The strike is coming: a red ring shows how far his spear reaches.
-		var k: float = clampf(1.0 - timer / WINDUP_SEC, 0.0, 1.0)
+		var k: float = clampf(1.0 - timer / windup_sec, 0.0, 1.0)
 		draw_circle(Vector2.ZERO, STRIKE_REACH * k, Color(1.0, 0.2, 0.1, 0.3))
 		draw_arc(Vector2.ZERO, STRIKE_REACH, 0.0, TAU, 40, Color(1.0, 0.3, 0.15, 0.9), 5.0)
 	if not View3D.active:

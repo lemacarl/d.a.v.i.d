@@ -28,9 +28,12 @@ var job: WarPart = null
 var resting: bool = false
 var banner: ActorBanner = null
 var props: Array[ActorProp] = []
+var standing: Array[ActorProp] = []
 ## David's men stand behind him and do not strike.
 var allies_wait: bool = false
 var foe_share: float = 1.0
+## Seconds a man wards off every blow after one has hit him (param `wardSec`).
+var _ward_sec: float = 0.8
 var captain: ActorSoldier = null
 var parts_lost: int = 0
 var _strip: Vector2 = Vector2(FIELD.position.y + 40.0, FIELD.end.y - 20.0)
@@ -52,6 +55,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	super(stage_def, run_model, stack)
 	parts = def.param_array("parts")
 	foe_share = clampf(def.param_float("foeShare", 1.0), 0.1, 1.0)
+	_spear_cooldown = def.param_float("jabSec", _spear_cooldown)
+	_ward_sec = def.param_float("wardSec", 0.8)
 	job = null
 	props.clear()
 	_rocks.clear()
@@ -63,10 +68,16 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	world.add_child(banner)
 	if enemies_enabled():
 		for i in FIGHTER_MAX:
-			_new_soldier(&"philistine")
+			_new_soldier(&"philistine").windup_sec = def.param_float("windupSec", ActorSoldier.WINDUP_SEC)
 	_marker = ActorGoalMarker.new()
 	world.add_child(_marker)
 	_badge = StageUtil.make_ok_badge(world)
+	# Things that stand there from the beginning (the idols): a part of kind `act` may use them.
+	standing.clear()
+	for q in def.param_array("props"):
+		var p: ActorProp = ActorProp.new(StringName(str(q["kind"])), spot(q["at"], Vector2.ZERO), float(q.get("size", 1.0)))
+		world.add_child(p)
+		standing.append(p)
 	_boss_bar = ActorMeter.new()
 	_boss_bar.color = Color(0.95, 0.55, 0.25)
 	_boss_bar.visible = false
@@ -379,14 +390,21 @@ func _on_blocked(s: ActorSoldier, from: Vector2) -> void:
 
 
 func _strike_soldier(s: ActorSoldier, from: Vector2) -> void:
-	if s.blocks(from) or not job.takes_hit(s, from):
+	if s.blocks(from):
 		super(s, from)
 		return
+	if resting or not job.takes_hit(s, from):
+		s.rang = 1.0
+		request_sfx(&"bounce")
+		return
 	super(s, from)
-	if s.kind == &"captain" and s.courage > 0:
-		# He is no easy man: he springs back and comes again, and for a moment nothing reaches him.
-		s.parry = 0.9
-		s.position = _keep_in(s.position + from.direction_to(s.position) * 60.0)
+	if s.courage > 0:
+		# These are no easy men: he springs back and comes again, and for a moment he wards off every blow. So
+		# hammering OK does not win: David has to wait for the next strike and step in after it.
+		s.parry = _ward_sec * (1.4 if s.kind == &"captain" else 1.0)
+		s.timer = _ward_sec * 0.5 + float(get_feature(&"soldierRestSec", 0.0))
+		if s.kind == &"captain":
+			s.position = _keep_in(s.position + from.direction_to(s.position) * 60.0)
 	job.on_hit(s)
 
 

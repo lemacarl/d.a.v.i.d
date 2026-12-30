@@ -51,6 +51,7 @@ func _form() -> void:
 	for i in mini(int(cfg.get("men", 6)), war.soldiers.size()):
 		var s: ActorSoldier = war.send(&"shield", StringName(str(cfg.get("look", "philistine"))), Vector2(x, _row(i, int(cfg.get("men", 6)))), Vector2(x, 0))
 		s.lane_px = -1.0
+		s.heading = Vector2.LEFT
 		men.append(s)
 	_pick_weak()
 
@@ -170,3 +171,10 @@ func _break_up() -> void:
 	for m in men:
 		m.run_away(Vector2(m.position.x - 120.0, 540.0))
 	men.clear()
+
+
+## For the test player: before the weak place, just out of reach until they strike.
+func hint(_me: Vector2) -> Variant:
+	if _burst >= 0.0 or men.is_empty():
+		return null
+	return Vector2(x - 168.0, men[weak].position.y)

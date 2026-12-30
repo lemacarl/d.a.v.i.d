@@ -27,6 +27,12 @@ static func _pick(ci: CanvasItem, v: View3D) -> Mirror3D:
 		return MirrorShapes.ChargeLane.new(ci, v)
 	if ci is ActorNote or ci is ActorSparkles:
 		return null
+	if ci is ActorArrow:
+		return MirrorWar.Arrow.new(ci, v)
+	if ci is ActorBanner:
+		return MirrorWar.Banner.new(ci, v)
+	if ci is ActorProp:
+		return MirrorWar.Prop.new(ci, v)
 	if ci is ActorDavid:
 		return MirrorActors.David.new(ci, v)
 	if ci is ActorLamb:

@@ -306,6 +306,72 @@
       "id": "c4-5-how",
       "speaker": "narrator",
       "text": "When an arrow reaches the gold circle, press that arrow on the remote."
+    },
+    {
+      "id": "c4-5p-narr-valley",
+      "speaker": "narrator",
+      "text": "The Philistines filled the valley of Rephaim.",
+      "reference": "2 Sam 5:18"
+    },
+    {
+      "id": "c4-5p-david-ask",
+      "speaker": "david",
+      "text": "LORD, will you give them into my hand?",
+      "reference": "2 Sam 5:19"
+    },
+    {
+      "id": "c4-5p-lord",
+      "speaker": "lord",
+      "text": "Go up. I will surely give them into your hand.",
+      "reference": "2 Sam 5:19"
+    },
+    {
+      "id": "c4-5p-tut-valley",
+      "speaker": "ui",
+      "text": "The Philistines are coming! Press OK to use your spear."
+    },
+    {
+      "id": "c4-5p-abishai-wall",
+      "speaker": "abishai",
+      "text": "Their shields are like a wall!"
+    },
+    {
+      "id": "c4-5p-tut-wall",
+      "speaker": "ui",
+      "text": "Wait until they strike. Then hit the glowing shield with OK!"
+    },
+    {
+      "id": "c4-5p-david-again",
+      "speaker": "david",
+      "text": "Again! The wall is cracking!"
+    },
+    {
+      "id": "c4-5p-tut-tents",
+      "speaker": "ui",
+      "text": "The wall is broken! Drive the captain away from the tents."
+    },
+    {
+      "id": "c4-5p-tut-idols",
+      "speaker": "ui",
+      "text": "Walk to the idols and press OK to burn them."
+    },
+    {
+      "id": "c4-5p-david-flood",
+      "speaker": "david",
+      "text": "The LORD broke through my enemies like a flood!",
+      "reference": "2 Sam 5:20"
+    },
+    {
+      "id": "c4-5p-narr-name",
+      "speaker": "narrator",
+      "text": "David named it Baal-perazim, the place of breaking through.",
+      "reference": "2 Sam 5:20"
+    },
+    {
+      "id": "c4-5p-narr-idols",
+      "speaker": "narrator",
+      "text": "The Philistines left their idols behind, and David burned them.",
+      "reference": "2 Sam 5:21"
     }
   ]
 }

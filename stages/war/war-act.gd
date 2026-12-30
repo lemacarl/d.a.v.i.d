@@ -1,7 +1,7 @@
 class_name WarAct
 extends WarPart
 ## Something to do at a place, with nobody left to fight (kind `act`): burn the idols, take the golden shields, blow the
-## horn. `points` [[x, y], ...], each with a `prop`; the gold arrow stands at the nearest one that is left, and OK there
+## horn. `points` [[x, y], ...], each with a `prop` (or the stage's own `props` of that kind); the gold arrow stands at the nearest one that is left, and OK there
 ## does it (`sfx`). When all are done the `story` is told.
 
 const REACH: float = 130.0
@@ -11,6 +11,9 @@ var _after: float = -1.0
 
 
 func prepare() -> void:
+	for p in war.standing:
+		if p.kind == StringName(str(cfg.get("prop", ""))):
+			_props.append(p)
 	for q in (cfg.get("points", []) as Array):
 		var p: ActorProp = ActorProp.new(StringName(str(cfg.get("prop", ""))), StageWar.spot(q, Vector2(960, 540)), float(cfg.get("propSize", 1.0)))
 		war.world.add_child(p)

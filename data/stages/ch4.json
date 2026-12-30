@@ -144,6 +144,107 @@
       "next": "4-4-rephaim"
     },
     {
+      "id": "4-5-perazim",
+      "scriptRef": "4.5",
+      "chapter": 4,
+      "type": "war",
+      "title": "Baal-perazim",
+      "params": {
+        "costume": "king",
+        "spear": true,
+        "walkSpeed": 290,
+        "soldierSpeed": 150,
+        "chaseSpeed": 215,
+        "courage": 3,
+        "attackersMax": 3,
+        "windupSec": 0.7,
+        "jabSec": 0.55,
+        "turnOnDavidPx": 330,
+        "allies": 3,
+        "allyHitSec": 5.0,
+        "look": "philistine",
+        "set": "rephaim",
+        "strip": [180, 880],
+        "goalLine": "c4-5p-tut-valley",
+        "wallLine": "c4-5p-tut-wall",
+        "tentsLine": "c4-5p-tut-tents",
+        "idolsLine": "c4-5p-tut-idols",
+        "lambLine": "c4-5p-tut-idols",
+        "props": [{"kind": "idol", "at": [1500, 300]}, {"kind": "idol", "at": [1590, 540]}, {"kind": "idol", "at": [1500, 760]}],
+        "parts": [
+          {
+            "kind": "fight",
+            "prompt": "goalLine",
+            "start": [420, 560],
+            "banner": [230, 500],
+            "lamb": [620, 540],
+            "groups": [{"men": {"spear": 3}}, {"men": {"spear": 3}}, {"men": {"spear": 3}}, {"men": {"spear": 3}}],
+            "nextAt": 2
+          },
+          {
+            "kind": "wall",
+            "prompt": "wallLine",
+            "banner": [230, 500],
+            "lamb": [900, 540],
+            "men": 6,
+            "from": 1380,
+            "speed": 60,
+            "faster": 1.25,
+            "marchSec": 3.4,
+            "openSec": 1.1,
+            "breaks": 3,
+            "story": ["crack"]
+          },
+          {
+            "kind": "fight",
+            "prompt": "tentsLine",
+            "banner": [760, 500],
+            "lamb": [1200, 540],
+            "nextAt": 3,
+            "groups": [{"men": {"captain": 1, "spear": 4}}, {"men": {"spear": 4}}],
+            "captainAt": [1640, 440],
+            "captainHits": 5,
+            "rallies": 2,
+            "rally": 2
+          },
+          { "kind": "act", "prompt": "idolsLine", "prop": "idol", "sfx": "thud" }
+        ]
+      },
+      "references": ["2 Sam 5:17-21"],
+      "events": {
+        "enter": [
+          { "type": "narration", "line": "c4-5p-narr-valley" },
+          { "type": "dialogue", "line": "c4-5p-david-ask" },
+          { "type": "gold-light", "line": "c4-5p-lord", "seconds": 4 }
+        ],
+        "part-2": [{"type": "dialogue", "line": "c4-5p-abishai-wall"}],
+        "crack": [{"type": "dialogue", "line": "c4-5p-david-again"}],
+        "win": [
+          { "type": "dialogue", "line": "c4-5p-david-flood" },
+          { "type": "narration", "line": "c4-5p-narr-name" },
+          { "type": "narration", "line": "c4-5p-narr-idols" }
+        ]
+      },
+      "win": { "kind": "task-done" },
+      "lose": [{"cond": "hearts-zero"}],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
+      "modes": {
+        "shepherd": {
+          "params": {
+            "foeShare": 0.5,
+            "courage": 1,
+            "attackersMax": 2,
+            "wardSec": 0.0,
+            "windupSec": 0.9,
+            "soldierSpeed": 110,
+            "chaseSpeed": 210
+          }
+        }
+      },
+      "blessingAfter": false,
+      "next": "4-4-rephaim"
+    },
+    {
       "id": "4-4-rephaim",
       "scriptRef": "4.4",
       "chapter": 4,
