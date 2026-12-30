@@ -4,7 +4,7 @@ extends ActorScene
 ## Purely visual; the cutscene shows it for the visual cue and feeds it time.
 
 const HORIZON_Y: float = 640.0
-const STAR_POS: Vector2 = Vector2(1240.0, 400.0)
+const STAR_POS: Vector2 = Vector2(1240.0, 385.0)
 const STAR_RAYS: int = 8
 const STARS: int = 40
 const SHEEP_SPOTS: Array[Vector2] = [

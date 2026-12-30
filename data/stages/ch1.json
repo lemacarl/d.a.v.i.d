@@ -616,7 +616,9 @@
         "shadowDim": 1.5,
         "minBrightness": 0.45,
         "streakGoal": 8,
-        "shadowFrom": 12
+        "shadowFrom": 12,
+        "strings": 6,
+        "mendStreak": 6
       },
       "events": {
         "enter": [
@@ -677,7 +679,8 @@
             "missDimFraction": 0,
             "shadowEvery": 0,
             "minBrightness": 0,
-            "pattern": []
+            "pattern": [],
+            "strings": 0
           }
         }
       },

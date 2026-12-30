@@ -30,6 +30,18 @@ var dodging: bool = false
 var throwing: float = 0.0
 ## 3.2: the spear is in Saul's hand (not flying or stuck in the floor).
 var armed: bool = true
+## 3.2: seconds since the spear left his hand (his arm swings through and he steps back).
+var released: float = 9.0
+## 3.2: the spear on its way: -1 not thrown, 0..1 in flight, above 1 stuck in the floor. `flight_to` is
+## the floor point it was aimed at.
+var flight: float = -1.0
+var flight_to: Vector2 = Vector2.ZERO
+## 1.6: the harp's strings. 0 = not shown (no penalty in this song).
+var strings_max: int = 0
+var strings: int = 0
+## Fades after a wrong note (red) or a mended string (gold).
+var hurt: float = 0.0
+var mended: float = 0.0
 
 var _sp_pos: PackedVector2Array = PackedVector2Array()
 var _sp_vel: PackedVector2Array = PackedVector2Array()
@@ -59,6 +71,9 @@ func step(delta: float) -> void:
 	clock += delta
 	flash = maxf(0.0, flash - delta * 3.5)
 	pluck = maxf(0.0, pluck - delta * 4.0)
+	hurt = maxf(0.0, hurt - delta * 1.8)
+	mended = maxf(0.0, mended - delta * 1.2)
+	released += delta
 	for i in SPARKS:
 		if _sp_life[i] > 0.0:
 			_sp_life[i] -= delta
@@ -81,6 +96,7 @@ func _draw() -> void:
 		if not dodging:
 			_draw_highway()
 			_draw_progress()
+			_draw_strings()
 		_draw_sparks()
 		return
 	draw_rect(Rect2(0.0, FLOOR_Y, SCREEN.x, SCREEN.y - FLOOR_Y), Color(0.06, 0.045, 0.07).lerp(Color(0.34, 0.21, 0.13), b))
@@ -90,6 +106,7 @@ func _draw() -> void:
 	if not dodging:
 		_draw_highway()
 		_draw_progress()
+		_draw_strings()
 		_draw_david()
 	_draw_saul()
 	_draw_sparks()
@@ -128,6 +145,38 @@ func _draw_highway() -> void:
 	draw_rect(Rect2(line_x - 6.0, HIGHWAY_TOP - 40.0, 12.0, HIGHWAY_H + 80.0), Color(1.0, 0.93, 0.55))
 	if flash > 0.0:
 		draw_arc(c, zone_radius * (1.0 + (1.0 - flash) * 0.9), 0.0, TAU, 48, Color(1.0, 1.0, 0.8, flash), 10.0)
+
+
+const STRINGS_AT: Vector2 = Vector2(300.0, 800.0)
+
+## The harp seen close: every mistake snaps one of its strings, a run of good notes ties one on again.
+func _draw_strings() -> void:
+	if strings_max <= 0:
+		return
+	var o: Vector2 = STRINGS_AT + Vector2(sin(clock * 60.0) * 10.0 * hurt, 0.0)
+	var w: float = 34.0 * float(strings_max - 1)
+	var top: float = o.y - 78.0
+	var low: float = o.y + 78.0
+	var wood: Color = Color(0.62, 0.38, 0.17).lerp(Color(1.0, 0.25, 0.15), hurt)
+	draw_rect(Rect2(o.x - w * 0.5 - 62.0, top - 34.0, w + 124.0, 220.0), Color(0.05, 0.03, 0.06, 0.62).lerp(Color(0.5, 0.05, 0.03, 0.75), hurt))
+	for side in [-1.0, 1.0]:
+		var x: float = o.x + side * (w * 0.5 + 30.0)
+		draw_polyline(PackedVector2Array([Vector2(x - side * 22.0, low + 8.0), Vector2(x, low - 40.0), Vector2(x - side * 6.0, o.y), Vector2(x + side * 8.0, top - 14.0)]), wood, 14.0)
+	draw_line(Vector2(o.x - w * 0.5 - 40.0, top), Vector2(o.x + w * 0.5 + 40.0, top), wood, 12.0)
+	draw_line(Vector2(o.x - w * 0.5 - 14.0, low + 6.0), Vector2(o.x + w * 0.5 + 14.0, low + 6.0), wood, 18.0)
+	for i in strings_max:
+		var sx: float = o.x - w * 0.5 + 34.0 * float(i)
+		if i < strings:
+			var c: Color = Color(1.0, 0.93, 0.6)
+			if i == strings - 1 and mended > 0.0:
+				c = Color(1.0, 1.0, 1.0)
+			var bow: float = sin(clock * 70.0 + float(i)) * 7.0 * pluck
+			draw_polyline(PackedVector2Array([Vector2(sx, top), Vector2(sx + bow, o.y), Vector2(sx, low)]), c, 5.0 + 5.0 * mended * float(i == strings - 1))
+		else:
+			# Snapped: two loose ends curl away.
+			var g: Color = Color(0.75, 0.6, 0.45, 0.75)
+			draw_polyline(PackedVector2Array([Vector2(sx, top), Vector2(sx + 3.0, top + 22.0), Vector2(sx + 13.0, top + 30.0), Vector2(sx + 8.0, top + 38.0)]), g, 4.0)
+			draw_polyline(PackedVector2Array([Vector2(sx, low), Vector2(sx - 4.0, low - 26.0), Vector2(sx - 15.0, low - 32.0)]), g, 4.0)
 
 
 func _draw_progress() -> void:

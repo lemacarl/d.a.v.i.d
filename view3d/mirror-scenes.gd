@@ -89,6 +89,9 @@ class NightHills extends SceneSet:
 		var n: Node3D = Node3D.new()
 		Sets3D.sky(view, n, Color(0.03, 0.04, 0.14), Color(0.16, 0.18, 0.4))
 		Sets3D.far_hills(view, n, Color(0.08, 0.12, 0.2), Color(0.06, 0.1, 0.16))
+		# Low hills, so the star stands over Bethlehem and clear of the verse above it.
+		for h in ["HillBack", "HillFront"]:
+			(n.get_node(h) as Node3D).scale.y *= 0.3
 		Sets3D.ground_plane(n, Color(0.07, 0.13, 0.12))
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.seed = 11
@@ -182,6 +185,7 @@ class HarpRoom extends SceneSet:
 	var _px: float = 0.01
 	var _david: Node3D = null
 	var _harp: Node3D = null
+	var _hand: Vector3 = Vector3.ZERO
 
 	func _init(s: CanvasItem, v: View3D) -> void:
 		super(s, v)
@@ -227,7 +231,7 @@ class HarpRoom extends SceneSet:
 		_px = m
 		_spear = Kit3D.spear(330.0 * m)
 		_spear.visible = false
-		_saul.add_child(_spear)
+		n.add_child(_spear)
 		# David with the harp on the left.
 		var dm: float = view.m_per_px(Vector2(250, 690))
 		_david = Kit3D.person({"height": 230.0 * dm, "robe": Color(0.25, 0.4, 0.75), "hair": Color(0.6, 0.25, 0.12)})
@@ -255,15 +259,76 @@ class HarpRoom extends SceneSet:
 		Kit3D.arms_up(_saul, lerpf(0.55, 0.0, b))
 		_david.visible = not r.dodging
 		if r.dodging:
-			# On his feet in front of the throne, angry: he lifts his spear to throw.
-			_saul_head.rotation.x = 0.0
-			Kit3D.arms_up(_saul, 0.25 + 0.6 * r.throwing)
-			_saul.position = Vector3(-230.0 * _px, 0.0, 0.9)
-			_spear.visible = r.armed
-			_spear.position = Vector3(-95.0, 150.0 + 110.0 * r.throwing, 20.0) * _px
-			_spear.rotation.z = 1.2 * r.throwing
+			_throw(r)
 		_harp.rotation.z = -0.1 * r.pluck
 		_david.get_node("Body").position.y = 0.05 * r.pluck
+
+	## Saul on his feet, throwing like a man: he turns side on and steps back, the arm goes back over his
+	## shoulder with the point toward David, then he steps in, the arm whips over and follows through.
+	func _throw(r: ActorHarpRoom) -> void:
+		var h: float = 300.0 * _px
+		var body: Node3D = _saul.get_node("Body") as Node3D
+		var back: float = smoothstep(0.08, 0.7, r.throwing)
+		var whip: float = smoothstep(0.86, 1.0, r.throwing)
+		var after: float = clampf(r.released / 0.3, 0.0, 1.0)
+		var calm: float = smoothstep(0.55, 1.2, r.released)
+		var step: float = 0.0
+		var arm: Vector2 = Vector2(0.5, 0.25)
+		var other: Vector2 = Vector2(0.15, 0.3)
+		var lean: float = 0.0
+		var turn: float = 0.0
+		if r.throwing > 0.0:
+			arm = Vector2(lerpf(lerpf(0.5, 3.7, back), 2.2, whip), lerpf(0.25, 0.4, back))
+			other = Vector2(lerpf(0.15, 1.5, back) * (1.0 - 0.7 * whip), 0.25)
+			lean = lerpf(-0.24 * back, 0.16, whip)
+			turn = lerpf(-0.5 * back, 0.25, whip)
+			step = lerpf(-0.22 * back, 0.18, whip)
+		elif r.released < 1.2:
+			arm = Vector2(lerpf(2.2, 0.35, after), lerpf(0.4, -0.35, after)).lerp(Vector2(0.1, 0.15), calm)
+			other = Vector2(lerpf(0.45, -0.4, after), 0.35).lerp(Vector2(0.15, 0.3), calm)
+			lean = lerpf(lerpf(0.16, 0.42, after), 0.0, calm)
+			turn = lerpf(lerpf(0.25, 0.55, after), 0.0, calm)
+			step = lerpf(0.18 + 0.2 * after, 0.0, calm)
+		var feet_at: Vector2 = Vector2(1450.0, 770.0)
+		var aim: Vector2 = r.flight_to if r.flight >= 0.0 else Vector2(960.0, 840.0)
+		var yaw_to: float = view.yaw_for(feet_at, aim - feet_at)
+		var ahead: Vector3 = Vector3(sin(yaw_to), 0, cos(yaw_to))
+		var at: Vector3 = view.ground(feet_at) + ahead * step * h
+		_saul.position = at - (_saul.get_parent() as Node3D).position
+		_saul.rotation.y = yaw_to + turn
+		body.rotation.x = lean
+		_saul_head.rotation = Vector3(-lean * 0.7, -turn * 0.8, 0)
+		Props3D.arms(_saul, arm, other)
+		# The spear lies level over his hand, its point toward David.
+		var grip: Vector3 = (Props3D.arm(_saul, "R").transform * (Props3D.HAND * h))
+		var hand: Vector3 = at + Basis(Vector3.UP, _saul.rotation.y) * (body.transform * grip)
+		var len: float = 330.0 * _px
+		_spear.visible = r.armed or r.flight >= 0.0
+		if r.armed:
+			var over: float = back if r.throwing > 0.0 else 0.0
+			var dir: Vector3 = (ahead + Vector3(0, lerpf(1.6, -0.12, over), 0)).normalized()
+			_point_spear(hand + dir * len * lerpf(0.55, 0.45, over), dir)
+			_hand = hand
+			return
+		if r.flight < 0.0:
+			return
+		var to: Vector3 = view.ground(r.flight_to)
+		var chest: Vector3 = to + Vector3(0, 0.12, 0)
+		var way: Vector3 = chest - _hand
+		if r.flight <= 1.0:
+			var lift: float = 0.35
+			var p: Vector3 = _hand + way * r.flight + Vector3(0, 4.0 * lift * r.flight * (1.0 - r.flight), 0)
+			_point_spear(p, (way + Vector3(0, 4.0 * lift * (1.0 - 2.0 * r.flight), 0)).normalized())
+		else:
+			# Stuck in the floor, still shaking.
+			var shake: float = 0.08 * sin(r.clock * 45.0) * maxf(0.0, 1.0 - r.released)
+			_point_spear(to + Vector3(0, -0.08, 0), (way.normalized() + Vector3(shake, -0.9, 0)).normalized())
+
+	## Puts the spear's point at `tip`, flying along `dir` (the model points along -x from its tip).
+	func _point_spear(tip: Vector3, dir: Vector3) -> void:
+		var x: Vector3 = -dir
+		var z: Vector3 = x.cross(Vector3.UP).normalized()
+		_spear.transform = Transform3D(Basis(x, z.cross(x), z), tip)
 
 
 class Parade extends SceneSet:

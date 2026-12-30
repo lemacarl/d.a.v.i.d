@@ -141,6 +141,7 @@ func _harp_first_shadow(t: TestRunner) -> void:
 	var d: StageDef = P.stage_def(1, "1-6-harp")
 	t.truthy(d.param_int("shadowFrom", 0) >= 10, "the harp's first shadow note comes after the tip")
 	P.build(s, 1, "1-6-harp")
+	s.strings_max = 0
 	s.begin()
 	var g: float = 0.0
 	var first: int = -1

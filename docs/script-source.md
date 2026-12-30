@@ -177,13 +177,14 @@ Narrator: The Spirit of the LORD came upon David from that day on. (1 Sam 16:13)
 A dark palace room. Saul holds his head.
 Narrator: King Saul was troubled, and his heart was dark.
 Servant: Find a boy who plays the harp well. Jesse's son David!
-Rhythm stage, 60 seconds: notes float toward a gold line; press OK as each one crosses it. Each hit brightens the room. Missing never ends the stage, and Lamb mode has no dark notes, so the 2-year-old can play this one.
+Rhythm stage, 60 seconds: notes float toward a gold line; press OK as each one crosses it. Each hit brightens the room. Lamb mode has no dark notes and no penalty, so the 2-year-old can play this one.
 Saul (at the end): I feel better. Stay, young David. Stay and play.
 Narrator: When David played, Saul was refreshed. (1 Sam 16:23)
 Chapter complete: "Chapter 1 complete — The Shepherd. Next: The Hero."
 
 The song has a rhythm of its own (some notes come quickly, some slowly). Every fifth note is a dark shadow note: play the bright notes and let the dark ones pass. Playing a dark note dims the room. If the room is still dark when the song ends, David plays it again.
-UI: Play the bright notes. Let the dark notes pass by!
+The harp has six strings. Playing a dark note or missing a bright one breaks a string; six bright notes in a row mend one. With no string left David starts the song again. In Shepherd mode the last string never breaks, and Lamb mode has no strings to lose.
+UI: Press OK on the bright notes, let the dark ones pass. Every mistake breaks a string!
 Eight bright notes in a row — Narrator: Saul lifts his head. The music is helping!
 Room still dark at the end — UI: Saul is still troubled. Play the song again.
 

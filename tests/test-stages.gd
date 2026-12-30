@@ -257,12 +257,13 @@ func _boss_lamb(t: TestRunner) -> void:
 
 func _rhythm(t: TestRunner) -> void:
 	var d: StageDef = _def("1-6-harp", RunModel.Mode.NORMAL)
+	d.params["strings"] = 0 # the length alone; the strings have their own test (test-polish-ch1)
 	var s: StageRhythm = StageRhythm.new()
 	var rec: Dictionary = _build(s, d, RunModel.Mode.NORMAL)
 	s.begin()
 	var secs: float = _run_until_done(s, 120.0)
 	t.truthy(absf(secs - 60.0) <= 0.2, "AC-1.6 rhythm lasts 60 s (got %s)" % secs)
-	# Misses never end the song early; at the end a room still dark (below minBrightness) is played again.
+	# Without strings misses do not end the song early; at the end a room still dark (below minBrightness) is played again.
 	t.eq(rec["won"], 0, "AC-1.6 a song with no notes played leaves the room dark")
 	t.eq(rec["failed"], 1, "AC-1.6 a dark room means the song is played again")
 	t.eq(rec["reason"], &"too-dark", "the reason is the dark room")
@@ -298,7 +299,8 @@ func _rhythm(t: TestRunner) -> void:
 		guard += 1
 	t.truthy(s2.hits > 0, "OK on the gold line is a hit")
 	t.truthy(s2.brightness > 0.0, "hits brighten the room")
-	t.eq(rec2["won"], 1, "rhythm with hits wins")
+	t.eq(rec2["won"], 0, "playing the dark notes too breaks the harp")
+	t.eq(rec2["reason"], &"too-dark", "...and the song starts again")
 	s2.free()
 
 
