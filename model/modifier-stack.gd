@@ -22,7 +22,7 @@ const LIMITS: Dictionary = {
 	&"notice-time": Vector2(0.0, 2.25),
 }
 ## The most a summed Blessing number may reach.
-const FEATURE_CAPS: Dictionary = {&"enemyTelegraphSec": 2.0}
+const FEATURE_CAPS: Dictionary = {&"enemyTelegraphSec": 2.0, &"gatherRadiusMult": 2.5}
 
 var mode_modifier: Modifier = null
 var blessing_modifiers: Array[Modifier] = []

@@ -507,6 +507,7 @@
       "blessingAfter": true,
       "blessingCards": {
         "normal": ["mighty-man", "shelter-in-the-cave", "watchmen"],
+        "shepherd": ["mighty-man", "watchmen", "feet-like-a-deer"],
         "lamb": ["open-door", "a-friend-comes-along", "captain-of-the-cave", "feet-like-a-deer", "quick-feet"]
       },
       "next": "3-5-day-3"

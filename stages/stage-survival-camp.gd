@@ -474,8 +474,12 @@ func _step_attackers(delta: float) -> void:
 		# Only `attackersMax` go for David at once; the others press on to the cave.
 		var walking: bool = s.state == ActorSoldier.State.PATROL or s.state == ActorSoldier.State.BACK
 		if near and busy < _attackers_max and walking:
-			s.raise_alarm()
 			busy += 1
+			if _telegraph_sec > 0.0:
+				# Watchmen: he stops and glows for a moment before he comes for David.
+				_react(s, s.hunt(delta, david.position, true, _telegraph_sec, FIELD))
+				continue
+			s.raise_alarm()
 			_react(s, &"alarm")
 		_react(s, s.hunt(delta, david.position, near and s.is_hunting(), 0.1, FIELD))
 		if s.can_be_hit() and s.position.distance_to(MOUTH) <= PICK_RADIUS and not s.is_hunting():

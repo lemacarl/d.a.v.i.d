@@ -275,12 +275,12 @@ Modifier registry (suffix `Mult` = multiplied, `Add` = added, `Sec` = seconds, b
 | `startFoodAdd` | int | 3 **[A]** | stage start |
 | `heartOnSpare` | int | 1 | spare event |
 
-Example (unlocked card with an availability rule):
+Example:
 ```json
 { "id": "quick-feet", "name": "Quick Feet", "effect": "David walks 20% faster", "reference": "Ps 18:33", "modifiers": { "walkSpeedMult": 1.2 } }
 ```
 
-All 13 cards are listed in section 8.
+All cards on offer are listed in section 8.
 
 ## 6. Chapter 1 as data
 
@@ -544,33 +544,33 @@ Notation: `p.` = `params`, `w` = `win`, `l` = `lose`, `onLose` default is `chapt
 | `c4-8-caption` | caption | The Lord God shall give unto him the throne of his father David… and of his kingdom there shall be no end. | Luke 1:32–33 |
 | `c4-8-card-end` | ui | The End. Thank you for playing Shepherd King. | |
 
-Chapter pools and unlocks: ch2 `unlock.requires.chapterComplete` 1; ch3 requires 2; ch4 requires 3; `anyMode` true. Pools: ch2 `[smooth-stones, quick-feet, song-of-courage, watchful-eyes, still-waters, strength-of-the-lord]`; ch3 `[shepherds-staff, quick-feet, song-of-courage, watchful-eyes, still-waters, hidden-in-the-rock, faithful-friend, goliaths-sword, mighty-men, gift-of-abigail, mercy]`; ch4 `[smooth-stones, quick-feet, song-of-courage, watchful-eyes, still-waters, goliaths-sword, mighty-men, mercy]`.
+Chapter unlocks: ch2 `unlock.requires.chapterComplete` 1; ch3 requires 2; ch4 requires 3; `anyMode` true.
 
 ## 8. Blessing mapping
 
-Every pick has its own cards, chosen for the next played scene (`blessingCards` in `data/stages/chN.json`; effects and verses in `data/blessings.json`). Hard uses the Normal cards, and so does Shepherd except after `4-3-jerusalem`, where it uses the Lamb cards because nothing can be failed in the treetops. In Lamb a held card is skipped and the next one takes its place.
+Every pick has its own cards, chosen for the next played scene (`blessingCards` in `data/stages/chN.json`; effects and verses in `data/blessings.json`). Hard uses the Normal cards, and so does Shepherd except in three places where a Normal card would do nothing: soldiers run at the first hit after `3-5-day-2` and `4-4-rephaim`, and nothing can be failed after `4-3-jerusalem`. In Lamb a held card is skipped and the next one takes its place.
 
-| After | Normal, Shepherd, Hard | Lamb |
-|---|---|---|
-| `1-2-night-1` | Shepherd's Staff, Shepherd's Sling, Quick Feet | Shepherd's Staff, Quick Feet, Happy Harp |
-| `1-2-night-2` | Watchful Eyes, Song in the Night, Still Waters | Come, Little Sheep, A Friend Comes Along, Happy Harp, Quick Feet |
-| `1-2-night-3` | Save the Lamb, Strength of the LORD, Shepherd's Sling | Where Is the Lamb?, Quick Feet, Happy Harp, A Friend Comes Along, Open Arms |
-| `1-3-lion` | Paw of the Lion, Strength of the LORD, Watchful Eyes | Open Arms, Feet Like a Deer, Where Is the Lamb?, Happy Harp, A Friend Comes Along, Quick Feet |
-| `1-4-bear` | Skilful Hands, Strong Strings, Song of Peace | Skilful Hands, Song of Peace, Starry Song |
-| `2-2-road` | Jesse's Errand, Cheese for the Captain, Run to the Camp | Cheese for the Captain, Run to the Camp, A Friendly Hello |
-| `2-5-brook` | Five Smooth Stones, No Heavy Armour, In the Name of the LORD | Five Smooth Stones, No Heavy Armour, A Good Throw |
-| `3-2-spear` | Michal's Warning, The Bed Trick, Slip Away | Show the Way, Slip Away, A Friend Comes Along |
-| `3-5-day-1` | Captain of the Cave, Holy Bread, Goliath's Sword | Captain of the Cave, Quick Feet, A Friend Comes Along, Feet Like a Deer |
-| `3-5-day-2` | Mighty Man, Shelter in the Cave, Watchmen | Open Door, A Friend Comes Along, Captain of the Cave, Feet Like a Deer, Quick Feet |
-| `3-5-day-3` | Quiet Steps, Deep in the Cave, Quick Feet | Deep in the Cave, Softly, Softly, David's Men |
-| `3-6-en-gedi` | Deep Sleep, Abishai Goes Too, Goliath's Sword | Abishai Goes Too, Goliath's Sword, Through the Camp |
-| `3-8-camp` | Gift of Abigail, The Egyptian Guide, Goliath's Sword | Goliath's Sword, Come Home Together, Hurry to the Families |
-| `4-3-jerusalem` | Ask the LORD, Listening Ears, Behind the Trees | Listening Ears, Hear Us, LORD, The King's Men |
-| `4-4-rephaim` | The Three Mighty Men, Break Through, Like Rushing Water | The Three Mighty Men, Break Through, Deep Bucket |
-| `4-4-well` | Harps and Cymbals, Linen Ephod, Shouts and Trumpets | the same |
-| `4-5-ark` | Ziba's Help, For Jonathan's Sake, The King's Messenger | For Jonathan's Sake, The King's Messenger, Kind Words |
+| After | Normal, Hard | Shepherd | Lamb |
+|---|---|---|---|
+| `1-2-night-1` | Shepherd's Staff, Shepherd's Sling, Quick Feet | the same | Shepherd's Staff, Quick Feet, Happy Harp |
+| `1-2-night-2` | Watchful Eyes, Song in the Night, Still Waters | the same | Come, Little Sheep, A Friend Comes Along, Happy Harp, Quick Feet |
+| `1-2-night-3` | Save the Lamb, Strength of the LORD, Shepherd's Sling | the same | Where Is the Lamb?, Quick Feet, Happy Harp, A Friend Comes Along, Open Arms |
+| `1-3-lion` | Paw of the Lion, Strength of the LORD, Watchful Eyes | the same | Open Arms, Feet Like a Deer, Where Is the Lamb?, Happy Harp, A Friend Comes Along, Quick Feet |
+| `1-4-bear` | Skilful Hands, Strong Strings, Song of Peace | the same | Skilful Hands, Song of Peace, Starry Song |
+| `2-2-road` | Jesse's Errand, Cheese for the Captain, Run to the Camp | the same | Cheese for the Captain, Run to the Camp, A Friendly Hello |
+| `2-5-brook` | Five Smooth Stones, No Heavy Armour, In the Name of the LORD | the same | Five Smooth Stones, No Heavy Armour, A Good Throw |
+| `3-2-spear` | Michal's Warning, The Bed Trick, Slip Away | the same | Show the Way, Slip Away, A Friend Comes Along |
+| `3-5-day-1` | Captain of the Cave, Holy Bread, Goliath's Sword | the same | Captain of the Cave, Quick Feet, A Friend Comes Along, Feet Like a Deer |
+| `3-5-day-2` | Mighty Man, Shelter in the Cave, Watchmen | Mighty Man, Watchmen, Feet Like a Deer | Open Door, A Friend Comes Along, Captain of the Cave, Feet Like a Deer, Quick Feet |
+| `3-5-day-3` | Quiet Steps, Deep in the Cave, Quick Feet | the same | Deep in the Cave, Softly, Softly, David's Men |
+| `3-6-en-gedi` | Deep Sleep, Abishai Goes Too, Goliath's Sword | the same | Abishai Goes Too, Goliath's Sword, Through the Camp |
+| `3-8-camp` | Gift of Abigail, The Egyptian Guide, Goliath's Sword | the same | Goliath's Sword, Come Home Together, Hurry to the Families |
+| `4-3-jerusalem` | Ask the LORD, Listening Ears, Behind the Trees | Listening Ears, Hear Us, LORD, The King's Men | Listening Ears, Hear Us, LORD, The King's Men |
+| `4-4-rephaim` | The Three Mighty Men, Break Through, Like Rushing Water | The Three Mighty Men, Break Through, Deep Bucket | A Friend Comes Along, Break Through, Deep Bucket |
+| `4-4-well` | Harps and Cymbals, Linen Ephod, Shouts and Trumpets | the same | the same |
+| `4-5-ark` | Ziba's Help, For Jonathan's Sake, The King's Messenger | the same | For Jonathan's Sake, The King's Messenger, Kind Words |
 
-Picks add up over the chapter (`ModifierStack.feature`): numbers are summed, `...Mult` keys multiplied, `...Px` keys take the largest, lists are joined and flags are on when any pick sets them. Limits: `enemyTelegraphSec` 2 s in all, walking 1.73x, follow distance 0.49x, notice time 2.25x. A card may help only in its own scene; most also help later in the chapter. Blessings never alter `events`, `win` of cutscenes, or any scripted outcome. `tests/test-blessings.gd` checks that every pick has three cards whatever was picked before, and that the next played stage uses each of them.
+Picks add up over the chapter (`ModifierStack.feature`): numbers are summed, `...Mult` keys multiplied, `...Px` keys take the largest, lists are joined and flags are on when any pick sets them. Limits: `enemyTelegraphSec` 2 s in all, `gatherRadiusMult` 2.5x, walking 1.73x, follow distance 0.49x, notice time 2.25x. A card may help only in its own scene; most also help later in the chapter. Blessings never alter `events`, `win` of cutscenes, or any scripted outcome. `tests/test-blessings.gd` checks that every pick has three cards whatever was picked before, and compares the next played stage with and without the effects.
 
 ## 9. Stage type by mode matrix
 

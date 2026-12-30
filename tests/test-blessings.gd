@@ -33,6 +33,8 @@ func run(t: TestRunner) -> void:
 	_chapter4(t)
 	_lamb_companion(t)
 	_stealth_hint(t)
+	_fight_cards_by_mode(t)
+	_mode_change_on_a_pick(t)
 	for n in _made:
 		n.free()
 
@@ -133,7 +135,8 @@ func _merging(t: TestRunner) -> void:
 	t.eq(ms.feature(&"companionThrowsStones", false), true, "a flag stays on")
 	t.eq(ms.feature(&"actionClearsObstacles", []), ["thorns", "ropes"], "both Sword cards work")
 	t.near(float(ms.feature(&"enemyTelegraphSec", 0.0)), 2.0, "warning glows add up to two seconds at most")
-	t.near(float(ms.feature(&"gatherRadiusMult", 1.0)), 3.2, "multipliers multiply")
+	t.near(float(ms.feature(&"gatherRadiusMult", 1.0)), 2.5, "a reach multiplies, up to two and a half times")
+	t.near(float(ms.feature(&"hitWindowMult", 1.0)), 1.0, "nothing where no card is held")
 	t.eq(BalanceData.blessing_card(&"goliaths-sword-thorns")["modifiers"]["actionClearsObstacles"], ["thorns"], "joining does not change the card data")
 	var fast: ModifierStack = ModifierStack.new()
 	for id in ["quick-feet", "slip-away", "feet-like-a-deer", "through-the-camp", "run-to-ziklag"]:
@@ -177,7 +180,7 @@ func _relevant(t: TestRunner) -> void:
 						var key: StringName = StringName(str(k))
 						key = BlessingModifier.MULT_MAP.get(key, BlessingModifier.ADD_MAP.get(key, key))
 						# Hearts are given back by the run; the rest are read on a hit or a find and have their own checks.
-						if key in [&"heart-regen", &"stun-time", &"harpRings", &"actionClearsObstacles", &"markWrongDoors", &"soldierRestSec", &"throwWindowSec", &"notice-time"]:
+						if key in [&"heart-regen", &"stun-time", &"harpRings", &"actionClearsObstacles", &"markWrongDoors", &"soldierRestSec", &"throwWindowSec", &"notice-time", &"enemyTelegraphSec"]:
 							continue
 						t.truthy(ms.asked.has(key), "%s %s: %s (%s) is used in %s" % [defs[i].id, RunModel.mode_key(mode), id, k, defs[j].id])
 
@@ -344,3 +347,60 @@ func _stealth_hint(t: TestRunner) -> void:
 		U.run_for(s, 0.5)
 		t.eq(s.hint_uses, 1, "%s: %s shows the arrow" % [spec[0], spec[1]])
 		t.truthy(s.hint_arrow.visible, "...on the screen")
+
+
+## Cards about fighting are offered only where the next stage, with that mode's own numbers, makes them true.
+func _fight_cards_by_mode(t: TestRunner) -> void:
+	for mode in MODES:
+		for ch in range(1, 5):
+			var defs: Array[StageDef] = _defs(ch, mode)
+			for i in defs.size():
+				for id in defs[i].blessing_cards:
+					var m: Dictionary = BalanceData.blessing_card(id)["modifiers"]
+					var j: int = i + 1
+					while defs[j].type == &"cutscene":
+						j += 1
+					var tag: String = "%s %s in %s" % [RunModel.mode_key(mode), id, defs[j].id]
+					if m.has("soldierRestSec"):
+						t.truthy(defs[j].param_int("courage", 1) > 1, "%s: soldiers survive a hit" % tag)
+					if m.has("companionThrowsStones") or m.has("enemyTelegraphSec") or m.has("patrolNoticeTimeMult"):
+						t.truthy(mode != RunModel.Mode.LAMB, "%s: there are enemies" % tag)
+	for mode in [RunModel.Mode.NORMAL, RunModel.Mode.SHEPHERD, RunModel.Mode.HARD]:
+		for spec in [["3-5-day-3", "watchmen"], ["3-9-ziklag", "the-egyptian-guide"]]:
+			var plain: float = _alarm_sec(spec[0], mode, "")
+			var warned: float = _alarm_sec(spec[0], mode, spec[1])
+			t.truthy(plain < 10.0 and warned >= plain + 0.8 and warned < 10.0, "%s %s: %s gives time before an attack (%.1f, %.1f)" % [spec[0], RunModel.mode_key(mode), spec[1], plain, warned])
+
+
+## Seconds until a soldier close to David goes for him.
+func _alarm_sec(id: String, mode: RunModel.Mode, card: String) -> float:
+	var s: StagePlayBase = _stage(id, mode, card) as StagePlayBase
+	s.begin()
+	var soldiers: Array = s.get("soldiers")
+	var sec: float = 0.0
+	while sec < 10.0:
+		s.david.position = soldiers[0].position + Vector2(-200.0, 0.0)
+		s.tick(0.05)
+		sec += 0.05
+		if soldiers[0].is_hunting():
+			break
+	return sec
+
+
+func _mode_change_on_a_pick(t: TestRunner) -> void:
+	var rs: Node = U.new_run_state()
+	var offered: Array = []
+	rs.connect("blessing_offered", func(cards: Array) -> void:
+		offered.clear()
+		for c in cards:
+			offered.append(str(c["id"])))
+	var save: Dictionary = RunModel.new().to_dict()
+	save.merge({"chapter": 1, "stage_id": "1-2-night-2", "offer": ["watchful-eyes", "song-in-the-night", "still-waters"]}, true)
+	rs.call("resume_run", save, RunModel.Mode.NORMAL)
+	t.eq(offered, ["watchful-eyes", "song-in-the-night", "still-waters"], "the same cards after coming back")
+	rs.call("resume_run", save, RunModel.Mode.LAMB)
+	t.eq(offered, ["come-little-sheep", "a-friend-comes-along", "happy-harp"], "the gentle cards when the mode is now Lamb")
+	save["offer"] = ["hidden-in-the-rock", "mercy", "strength-of-the-lord"]
+	rs.call("resume_run", save, RunModel.Mode.NORMAL)
+	t.eq(offered, ["watchful-eyes", "song-in-the-night", "still-waters"], "a pick saved by an older version shows the new cards")
+	rs.free()

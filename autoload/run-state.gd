@@ -121,11 +121,8 @@ func resume_run(d: Dictionary, mode: RunModel.Mode) -> bool:
 	_entry_followers = int(d.get("entry_followers", 0))
 	_entry_food = int(d.get("entry_food", 0))
 	_emit_counters()
-	var options: Array = []
-	for id in (d.get("offer", []) as Array):
-		var card: Dictionary = BalanceData.blessing_card(StringName(str(id)))
-		if not card.is_empty():
-			options.append(card)
+	# Saved on a pick: the same three cards again, or this mode's cards when the mode has changed since.
+	var options: Array = [] if (d.get("offer", []) as Array).is_empty() else offer_blessings()
 	if options.is_empty():
 		stage_changed.emit(current_stage)
 	else:
