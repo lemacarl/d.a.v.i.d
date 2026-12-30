@@ -207,6 +207,8 @@ func _input(event: InputEvent) -> void:
 
 func _exit_tree() -> void:
 	View3D.active = false
+	# Leaving for the title in the middle of a line: the voice does not follow.
+	Audio.stop_narration()
 
 
 func _on_lines_drained() -> void:
@@ -261,6 +263,7 @@ func _on_prompt_done(line_id: StringName) -> void:
 ## OK in a story scene: the line on screen goes, with its caption or gold light, and the next one follows.
 func _on_line_skipped() -> void:
 	_subtitle.clear()
+	_caption.clear()
 	_gold.dismiss()
 	Audio.stop_narration()
 	_lines.skip()

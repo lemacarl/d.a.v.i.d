@@ -179,9 +179,12 @@ func _spoken_lines_are_heard_out(t: TestRunner) -> void:
 	q.tick(4.5)
 	t.falsy(q.is_idle(), "God's words are held until they have been said")
 	q.tick(1.0)
-	q.request(&"caption", "verse", "ref", &"verse")
+	var holds: Array = []
+	q.caption_started.connect(func(_tx: String, _r: String, hold: float) -> void: holds.append(hold))
+	q.request(&"caption", "verse", "ref", &"long")
 	q.request(&"caption", "verse", "ref")
-	t.eq(voiced, [&"long", &"silent", &"long", &"verse"], "only a caption with an id of its own is spoken")
+	t.eq(voiced, [&"long", &"silent", &"long", &"long"], "only a caption with an id of its own is spoken")
+	t.truthy(float(holds[0]) > 5.0 and is_equal_approx(float(holds[1]), 3.0), "a spoken verse stays until it has been said")
 
 
 func _every_story_line_is_recorded(t: TestRunner) -> void:

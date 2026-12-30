@@ -13,7 +13,7 @@ signal stone_thrown
 signal follower_added(count: int)
 ## count = number of followers lost (always positive): a patrol scattered the men. The host removes them.
 signal followers_scattered(count: int)
-## line_id is the data line id (empty for lines that have no recording, such as a verse caption).
+## line_id is the data line id (empty for lines that have no recording, such as the verse caption of another line).
 signal line_requested(speaker: StringName, text: String, reference: String, line_id: StringName)
 ## seconds = hold time from the data beat (0 = the data default).
 signal gold_light_requested(text: String, reference: String, seconds: float, line_id: StringName)

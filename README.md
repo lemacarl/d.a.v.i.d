@@ -72,7 +72,7 @@ The game is fully offline: the exported app requests no permissions (no INTERNET
 | `data/` | All story, stage, balance, audio and Blessing data (JSON) |
 | `audio/` | Music (one track per kind of scene, made by `tools/make-music.py`) and sound effects (CC0); the spoken lines, one per line id, are in `audio/narration/` (made by `tools/make-voices.py`) |
 | `tests/` | Headless test suite and data fidelity check |
-| `tools/` | Icon generator, music generator |
+| `tools/` | Icon generator, music generator, voice generator (reference voices in `tools/voices/`) |
 | `docs/` | Design and engineering documents |
 
 ## Documents

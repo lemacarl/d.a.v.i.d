@@ -1,7 +1,7 @@
 class_name LineQueue
 extends RefCounted
 ## Plays subtitle lines one after another. Every line is held max(3 s, 0.06 s per character)
-## (the same time the subtitle box uses). A sticky line (speaker ui: prompts, end cards) queues
+## (the same time the subtitle box uses), or as long as its recording lasts. A sticky line (speaker ui: prompts, end cards) queues
 ## like any other so nothing before it is lost, and stays on screen until the next line
 ## replaces it. Any line that arrives while a sticky line is showing replaces it at once.
 ## `when_drained` runs a callback once nothing is playing and nothing waits (stage win gate).
@@ -138,7 +138,7 @@ func _attach_caption(text: String, reference: String, line_id: StringName) -> vo
 	# Only a caption that is a line of its own (the last verse of the game) has an id, and so a recording.
 	if not String(line_id).is_empty():
 		narration_started.emit(line_id)
-	caption_started.emit(text, reference, _remaining if _active else hold_for(text))
+	caption_started.emit(text, reference, _remaining if _active else hold_with_voice(hold_for(text), voice_seconds, line_id))
 
 
 func _start_next() -> void:

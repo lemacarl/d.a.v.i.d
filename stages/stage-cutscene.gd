@@ -125,6 +125,8 @@ var _choose_marker: ActorReachRing = null
 var _choose_idle: float = 0.0
 var _choose_lines: int = 0
 var _choose_done_left: float = -1.0
+## True from asking about a son until the host has shown (and spoken) every line of it.
+var _choose_talking: bool = false
 var _prev_x: float = 0.0
 ## `hide-from-boy` (3.3): rounds of arrows the boy runs to fetch while David keeps the stone between them.
 enum HidePhase { RUN, DRAW, ARROW, PICK, BACK }
@@ -821,6 +823,7 @@ func _start_choose(beat: Dictionary) -> bool:
 	if house == null:
 		return false
 	_choose_beat = beat
+	_choose_talking = false
 	_choose_idle = 0.0
 	_choose_lines = 0
 	_choose_done_left = -1.0
@@ -857,7 +860,9 @@ func _choose_step(delta: float) -> void:
 		return
 	if _choose_done_left >= 0.0:
 		_choose_done_left -= delta
-		if _choose_done_left < 0.0:
+		if _choose_done_left < 0.0 and wait_for_lines and _choose_talking:
+			_choose_done_left = 0.0
+		elif _choose_done_left < 0.0:
 			_end_choose()
 			_next_beat()
 		return
@@ -898,6 +903,7 @@ func _ask_brother() -> void:
 			_choose_lines += 1
 	var l: Dictionary = StageUtil.line_of(id)
 	if not l.is_empty():
+		_choose_talking = true
 		emit_story_line(l)
 	request_sfx(&"pickup")
 	if house.asked_count() >= ActorHouse.BROTHER_COUNT:
@@ -955,6 +961,7 @@ func _start_hide(beat: Dictionary) -> bool:
 
 ## The whispered reminder was read: the hiding prompt comes back.
 func on_lines_drained() -> void:
+	_choose_talking = false
 	if waiting == Wait.HIDE:
 		restore_prompt()
 

@@ -144,7 +144,7 @@ func play_sfx(cue: StringName) -> void:
 
 ## Narration for a line id (bundled audio). No file means silence; subtitles still show.
 func narrate(line_id: StringName) -> void:
-	if String(line_id).is_empty():
+	if narration_seconds(line_id) <= 0.0:
 		return
 	var path: String = narration_path(line_id)
 	if not ResourceLoader.exists(path):
