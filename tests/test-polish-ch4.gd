@@ -34,8 +34,13 @@ func _gusts(t: TestRunner) -> void:
 	var seen_gust: bool = false
 	var lit_in_gust: bool = false
 	var g: float = 0.0
+	var most: int = 0
+	var marching: int = 0
 	while g < 40.0 and s.rustles == 0:
 		s.tick(P.STEP)
+		if s.decoying():
+			most = maxi(most, s.trees.filter(func(x: Node2D) -> bool: return x.lit).size())
+			marching = (rec["sfx"] as Array).count(&"marching")
 		if s.gusting():
 			seen_gust = true
 			lit_in_gust = lit_in_gust or s.trees[0].lit
@@ -52,10 +57,19 @@ func _gusts(t: TestRunner) -> void:
 	s.on_action_press()
 	t.eq(s.false_starts, 0, "OK just after the sign is late, not a false start")
 	t.eq((rec["ids"] as Array).back(), &"c4-4-missed", "...and does not talk over the explanation")
-	while s.rustles < 2:
+	for i in s.marches:
+		while s.phase != StagePatience.Phase.RUSTLE:
+			s.tick(P.STEP)
+			if s.decoying():
+				most = maxi(most, s.trees.filter(func(x: Node2D) -> bool: return x.lit).size())
+		t.eq(s._ok_badge.visible, i == 0, "only the first march shows the OK badge")
+		s.on_action_press()
 		s.tick(P.STEP)
-	s.on_action_press()
 	P.run_for(s, 5.0)
+	t.truthy(s.decoys > 0, "false signs come too")
+	t.truthy(most >= 1 and most < s.trees.size(), "a false sign never lights all the trees")
+	t.eq(marching, 0, "and nobody marches in it")
+	t.truthy((rec["ids"] as Array).has(&"c4-4-decoy"), "the narrator explains the first one")
 	t.eq(rec["won"], 1, "OK on the marching wins")
 	var hard: StagePatience = _rephaim(RunModel.Mode.HARD)[0]
 	while hard.rustles == 0:

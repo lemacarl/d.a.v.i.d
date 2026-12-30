@@ -405,13 +405,18 @@ Narrator: David took the stronghold of Zion. It became the city of David. (2 Sam
 The Philistines gather in the valley of Rephaim.
 David: LORD, shall I go up against them?
 Gold light: When you hear marching in the treetops, then go. (2 Sam 5:23–24)
-Patience stage: the trees sway on screen and the speaker plays wind. Pressing OK too early does nothing but make David's men say "Not yet!" When the treetops rustle with a marching sound, press OK and David's army charges; the Philistines flee. A good stage for the 4-year-old.
+Patience stage: the trees sway on screen and the speaker plays wind. Pressing OK too early does nothing but make David's men say "Not yet!" When the treetops rustle with a marching sound, press OK and David's army charges; the Philistines flee.
 
 Gusts of wind bend all the trees while David waits, but the treetops do not glow and there is no marching. Pressing OK too soon (in a gust or in the calm) is a false start: the men lurch forward and stop. Three false starts and the army has given itself away: the stage starts again (Normal and Hard only).
-UI: Wait until the treetops glow, then press OK! Not when it is only the wind.
+UI: Wait until ALL the treetops glow, then press OK fast!
 First gust — Narrator: Only the wind. The treetops do not glow. Wait...
-The marching ends without OK — UI: That was the sign! Next time the treetops glow, press OK.
+The marching ends without OK — UI: That was the sign! Press OK as soon as all the treetops glow.
 Three false starts — UI: Too soon! Wait for the LORD's sign.
+The army marches three times, and each sign is shorter than the last (Shepherd mode: two marches, Lamb mode: one). The first signs push the Philistines back; the last one makes them flee.
+A sign heard — Narrator: The Philistines fall back! Wait for the next sign.
+Sometimes only one, two or three trees glow and nobody marches. Pressing OK then is a false start too.
+The first false sign — Narrator: Only some of the trees glow. That is not the sign. Wait...
+Every sign missed lets the Philistines come closer. Three missed in a row — UI: The Philistines came too close. Listen for the LORD's sign and be quick!
 
 ### 4.4b Stage — water from Bethlehem
 Night. The Philistines hold Bethlehem (2 Sam 23:13–17). The player is one of David's three mighty men: follow the dark path past the sleeping Philistine camp to the well by the gate, take the water jug, and carry it all the way back. Waking a soldier sends the mighty man back to the start, and if he was carrying the jug it is dropped back at the well. Thorns block the path (Goliath's Sword cuts them).

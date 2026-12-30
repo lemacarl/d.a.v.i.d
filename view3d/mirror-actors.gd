@@ -720,6 +720,8 @@ class Figure extends Mirror3D:
 		var o: Dictionary = {"height": h, "robe": f.robe, "trim": f.trim, "hair": f.hair, "staff": f.staff, "harp": f.harp, "short": f.seated}
 		if f.beard:
 			o["beard"] = f.beard_color
+		if f.soldier:
+			o.merge({"hat": &"helmet", "spear": true, "beard": f.hair})
 		var n: Node3D = Kit3D.person(o)
 		_h = h
 		if f.horn:

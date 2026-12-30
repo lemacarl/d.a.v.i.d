@@ -205,7 +205,7 @@
     {
       "id": "c4-4-tut",
       "speaker": "ui",
-      "text": "Wait until the treetops glow, then press OK! Not when it is only the wind."
+      "text": "Wait until ALL the treetops glow, then press OK fast!"
     },
     {
       "id": "c4-4-gust",
@@ -216,6 +216,21 @@
       "id": "c4-4-again",
       "speaker": "ui",
       "text": "Too soon! Wait for the LORD's sign."
+    },
+    {
+      "id": "c4-4-decoy",
+      "speaker": "narrator",
+      "text": "Only some of the trees glow. That is not the sign. Wait..."
+    },
+    {
+      "id": "c4-4-pushed",
+      "speaker": "narrator",
+      "text": "The Philistines fall back! Wait for the next sign."
+    },
+    {
+      "id": "c4-4-late",
+      "speaker": "ui",
+      "text": "The Philistines came too close. Listen for the LORD's sign and be quick!"
     },
     {
       "id": "c4-3-tut",
@@ -235,7 +250,7 @@
     {
       "id": "c4-4-missed",
       "speaker": "ui",
-      "text": "That was the sign! Next time the treetops glow, press OK."
+      "text": "That was the sign! Press OK as soon as all the treetops glow."
     },
     {
       "id": "c4-5-how",

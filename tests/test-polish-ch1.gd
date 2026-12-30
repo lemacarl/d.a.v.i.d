@@ -321,13 +321,15 @@ func _harp_strings(t: TestRunner) -> void:
 			run_of += s.hits - h
 	t.eq(s.strings, 6, "six bright notes in a row mend it")
 	g = 0.0
+	var had: int = 0
 	while g < 40.0 and s.sour_notes == 0:
 		s.tick(P.STEP)
 		g += P.STEP
-		if s.shadow_in_window():
+		if s.note_in_window():
+			had = s.strings
 			s.on_action_press()
 			s.on_action_tap()
-	t.eq(s.strings, 5, "a dark note played breaks a string")
+	t.eq(s.strings, had - 1, "a dark note played breaks a string")
 	P.run_for(s, 30.0)
 	t.eq(rec["failed"], 1, "no strings left: the song starts again")
 	t.eq(rec["reason"], &"too-dark", "...because the music stopped helping")
