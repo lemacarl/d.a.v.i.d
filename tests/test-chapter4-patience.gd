@@ -184,6 +184,7 @@ func _press_and_tap(t: TestRunner) -> void:
 	U.run_for(s, 0.2)
 	_to_rustle(s)
 	t.truthy(absf(s.men[0].position.x - (man_x + StagePatience.PUSH_PX)) < 1.0, "David's men take the ground")
+	t.truthy(absf(s.david.position.x - (470.0 + StagePatience.PUSH_PX)) < 1.0, "David goes with them")
 	s.on_action_press()
 	U.run_for(s, 0.2)
 	_to_rustle(s)

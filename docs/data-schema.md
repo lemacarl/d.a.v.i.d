@@ -140,7 +140,7 @@ Added in the scene polish pass (Dec 2026):
 | `rhythm` | `pattern` (gap multipliers), `shadowEvery`, `shadowDim` (dark notes to let pass), `minBrightness` (lose `too-dark` at the end), `streakGoal` (event `streak`), `strings` (each mistake breaks one, none left loses with `too-dark`; 0 = off), `mendStreak` (good notes in a row that mend one) |
 | `search` | clue mode: `clueLines`, `houses[{spot,door}]`, `targetHouse`, `wrongLines`, `guideAfterWrong`, `landmarks`, `villagerSpots`; camp mode: `soldiers`, `findPeople{targets,targetRobes}`, `marchers{rows,count,speed,gapPx,pushPx}`, `timeLimitSec` (lose `timeout`) |
 | `stealth` | brook `current{pxPerSec}`; layout `streets` (`guards[{y,left,right,speed,sightPx,from}]`, `shadows[{rect}]`, `gate`, `start`); camp `costume` |
-| `patience` | `gusts{everySecRange,sec}` (wind that looks like the rustle), `falseStartLimit` (lose `too-early`), `marches`, `windowsSec` (one per march), `missLimit` (lose `too-late`), `badgeMarches`, `decoys{share,sec}` (false signs); events `pushed`, `decoy`, `gust`, `missed` |
+| `patience` | `gusts{everySecRange,sec}` (wind that looks like the rustle), `falseStartLimit` (lose `too-early`), `marches`, `windowsSec` (one per march), `missLimit` (lose `too-late`), `badgeMarches`, `decoys{share,sec}` (false signs), `costume`, `spear`; events `pushed`, `decoy`, `gust`, `missed` |
 
 New speakers: `villager`, `soldier`, `abinadab`, `shammah`, `michal`, `mighty-man`.
 

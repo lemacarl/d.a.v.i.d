@@ -325,7 +325,7 @@ func _setup_well() -> void:
 	StageUtil.make_rect(world, CAVE_RECT, Color(0.14, 0.11, 0.1), &"cave")
 	StageUtil.make_rect(world, Rect2(WELL - Vector2(60, 95), Vector2(120, 80)), Color(0.3, 0.5, 0.8), &"well")
 	# David waits at the mouth of the cave, thirsty.
-	var king: ActorFigure = ActorFigure.new().setup(170.0, Color(0.42, 0.24, 0.62), Color(0.45, 0.22, 0.1))
+	var king: ActorFigure = ActorFigure.new().setup(170.0, Color(0.22, 0.36, 0.72), Color(0.45, 0.22, 0.1))
 	king.name = "King"
 	king.trim = Color(0.95, 0.8, 0.35)
 	king.beard = true

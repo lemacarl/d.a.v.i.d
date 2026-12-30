@@ -17,7 +17,7 @@ extends StagePlayBase
 ## starts end the stage with `too-early` where the mode allows failing (Normal, Hard); Shepherd and Lamb
 ## only hear "Not yet!". Event `gust` plays at the first gust; event `missed` each time the marching ends
 ## without OK, so the player learns that was the moment. While the treetops march an OK badge shows over
-## David's men (not in Hard).
+## David (not in Hard).
 ##
 ## Several marches (`marches`, default 1): the first signs only push the Philistines back (`pushed` event) and
 ## David's men follow; the last one wins. `windowsSec` gives each march its own window (the last value
@@ -158,7 +158,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_foe_home.clear()
 	for f in foes:
 		_foe_home.append(f.position)
-	# The king stands in front of his men, as tall as they are.
+	# The king stands in front of his men, a little taller than they are.
 	david.position = Vector2(470.0, 880.0)
 	david.tall = 1.5
 	david.facing = Vector2.RIGHT
@@ -285,10 +285,12 @@ func _start_charge() -> void:
 
 # ---- Time ----------------------------------------------------------------------------------------------
 
-## David goes where his men go: he leads every advance.
+## David leads every advance: he goes as far as his men do (not in the lurch of a false start).
 func _step(delta: float) -> void:
 	var line_x: float = men[0].position.x
 	_time_step(delta)
+	if phase != Phase.PUSH and phase != Phase.CHARGE:
+		return
 	david.position.x = clampf(david.position.x + men[0].position.x - line_x, FIELD.position.x, FIELD.end.x)
 
 

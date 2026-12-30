@@ -832,8 +832,7 @@ static func _table(s: Story) -> void:
 	_hall(s)
 	var row: float = 805.0
 	s.put("", Props3D.throne(1.0), Vector2(960, row - 25.0), 0.0, 0.0)
-	# The robe he wore in the village a moment ago.
-	s.person("david", KING.merged({"robe": Color(0.42, 0.24, 0.62)}, true), MAN, Vector2(960, row), 0.0)
+	s.person("david", KING, MAN, Vector2(960, row), 0.0)
 	s.person("meph", {"robe": Color(0.36, 0.52, 0.36), "trim": Color(0.75, 0.68, 0.45), "sash": Color(0.75, 0.68, 0.45), "hair": Color(0.3, 0.18, 0.1), "beard": Color(0.3, 0.18, 0.1)}, MAN * 0.96, Vector2(800, row), 0.35)
 	var robes: Array[Color] = [Color(0.3, 0.45, 0.7), Color(0.6, 0.35, 0.25), Color(0.5, 0.45, 0.3), Color(0.25, 0.42, 0.45), Color(0.55, 0.3, 0.4)]
 	var at: Array[float] = [480.0, 640.0, 1120.0, 1280.0, 1440.0]

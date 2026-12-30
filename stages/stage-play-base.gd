@@ -330,6 +330,7 @@ func spawn_companion_if_blessed() -> ActorCompanion:
 	var per: int = int(BalanceData.feel("companionStones"))
 	for i in n:
 		var c: ActorCompanion = ActorCompanion.new()
+		c.tall = david.tall
 		c.offset = Vector2(-gap * (1.0 + float(i >> 1)), gap * (0.6 if i % 2 == 0 else -0.6))
 		c.place(david.position)
 		world.add_child(c)
