@@ -383,11 +383,11 @@ func _try_hit() -> void:
 	request_sfx(&"harp")
 
 
-## The host line queue ran dry: the arrows may start (arrow mode only; the other modes never wait).
 func _line_y() -> float:
 	return PARADE_Y if parade != null else LINE_Y
 
 
+## The host line queue ran dry: the arrows may start (arrow mode only; the other modes never wait).
 func on_lines_drained() -> void:
 	if not def.param_string("harpLine").is_empty():
 		restore_prompt()
@@ -660,8 +660,9 @@ func _sour(i: int) -> void:
 	streak = 0
 	brightness = maxf(0.0, brightness - _step_gain * _shadow_dim)
 	room.flash = 0.0
-	request_sfx(&"bump")
 	_snap_string()
+	if strings_max <= 0:
+		request_sfx(&"bump")
 
 
 ## A dark note played or a bright one missed: a string snaps. None left: play the song again.

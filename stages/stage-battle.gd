@@ -19,6 +19,8 @@ enum Phase { FIELD, SHAFT, CLIMB, LAST, ENTER, OUT, HOME }
 
 const WALL_Y: float = 430.0
 const GATE: Vector2 = Vector2(960, 385)
+## Where David stands once he has opened the gate from inside: outside it, so he still walks in.
+const OPENED_AT: Vector2 = Vector2(960, 570)
 const SHAFT: Vector2 = Vector2(1560, 478)
 const GATE_HALF: float = 75.0
 const CLIMB_SEC: float = 2.6
@@ -149,6 +151,12 @@ func _spear_enemies() -> Array[Node2D]:
 	return super().filter(func(e: Node2D) -> bool: return _can_engage(e as ActorSoldier))
 
 
+## Beaten Jebusites run off along the wall, not through it.
+func _on_driven_off(s: ActorSoldier) -> void:
+	if place == &"city":
+		s.away = Vector2(-1.0 if s.position.x < GATE.x else 1.0, 0.25).normalized()
+
+
 # --- 4.3: the city ---
 
 func _setup_city() -> void:
@@ -250,7 +258,7 @@ func _shut_gate() -> void:
 func _climb_step(delta: float) -> void:
 	_climb -= delta
 	for a in allies:
-		var to: Vector2 = Vector2(GATE.x - 180.0 + 180.0 * float(allies.find(a)), 600.0)
+		var to: Vector2 = Vector2(GATE.x - 180.0 + 180.0 * float(allies.find(a)), 720.0)
 		a.heading = a.position.direction_to(GATE)
 		a.position = a.position.move_toward(to, ALLY_SPEED * delta)
 	for k in rocks:
@@ -261,7 +269,7 @@ func _climb_step(delta: float) -> void:
 		return
 	city.open = 1.0
 	david.visible = true
-	david.position = GATE + Vector2(0, 60)
+	david.position = OPENED_AT
 	david.set_facing(Vector2.DOWN)
 	_hit_cd = _invuln_sec
 	phase = Phase.LAST

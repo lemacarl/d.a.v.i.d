@@ -619,9 +619,9 @@ static func _tick_nob(s: Story) -> void:
 			var take: float = _k(s, 2.6, 3.2)
 			Props3D.arms(priest, Vector2(lerpf(1.0, 1.35, give) * (1.0 - take), 0.0), Vector2(lerpf(1.0, 1.35, give) * (1.0 - take), 0.0))
 			Props3D.arms(david, Vector2(lerpf(1.35 * give, 0.95, take), -0.05), Vector2(lerpf(1.35 * give, 0.95, take), -0.05))
-			var a: Vector3 = priest.to_global(Vector3(0, 0.47, 0.32) * MAN)
-			var b: Vector3 = david.to_global(Vector3(0, 0.47, 0.3) * MAN)
-			(s.cast["gift"] as Node3D).global_position = a.lerp(b, give) if s.is_inside_tree() else Vector3(0, -5, 0)
+			var a: Vector3 = priest.transform * (Vector3(0, 0.47, 0.32) * MAN)
+			var b: Vector3 = david.transform * (Vector3(0, 0.47, 0.3) * MAN)
+			(s.cast["gift"] as Node3D).position = a.lerp(b, give)
 		2:
 			s.slide("priest", Vector2(700, 800), Vector2(860, 855), _k(s, 0.0, 1.4))
 			var reach: float = _k(s, 1.8, 2.6)

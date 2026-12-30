@@ -2,11 +2,10 @@ class_name StagePatience
 extends StagePlayBase
 ## Stage type `patience` (4.4, the sound in the treetops). The Philistines gather in the valley of Rephaim,
 ## the trees sway and the wind blows (cue `windSfx`). OK before the treetops rustle only makes David's men
-## say the `earlyLine` (a data line, at most once per `earlyCooldownSec`); it never fails and never costs
-## anything. After a delay drawn from `rustleDelaySecRange` the treetops rustle with a marching sound
+## say the `earlyLine` (a data line, at most once per `earlyCooldownSec`). After a delay drawn from `rustleDelaySecRange` the treetops rustle with a marching sound
 ## (cue `marching`, trees lit); OK within `rustleWindowSec` sends the army charging and the Philistines flee
 ## (no gore), then the stage is won. If the window passes the rustle goes quiet and comes again after the
-## shortest delay of the range, for ever, so the stage can never stall. Watchful Eyes, Smooth Stones, Song of
+## shortest delay of the range, so the stage can never stall (see `falseStartLimit` and `missLimit` for losing). Watchful Eyes, Smooth Stones, Song of
 ## Courage and the other Blessings change nothing here. Params: rustleDelaySecRange, rustleWindowSec,
 ## earlyLine, earlyCooldownSec, windSfx. Events: `enter`, `win`.
 ##

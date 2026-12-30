@@ -202,7 +202,7 @@ func _gating(t: TestRunner) -> void:
 
 ## A simple player wins in every mode with every Blessing.
 func _played(t: TestRunner) -> void:
-	for mode in U.modes():
+	for mode in U.modes() + [RunModel.Mode.HARD]:
 		for blessing in U.blessings():
 			var pair: Array = _make(mode, blessing)
 			(pair[0] as StageZiklag).begin()

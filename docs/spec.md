@@ -69,7 +69,7 @@ Modes: Lamb — no patrols/raiders, families follow David. Shepherd — patrols 
 | 4.1 | cutscene | 12 s quiet harp moment, OK goes on | — |
 | 4.2 | cutscene | lines shown | — |
 | 4.3 Jerusalem | battle | drive the Jebusites off, climb the water shaft, open the gate and walk in | spear strike or falling rock = 1 heart; out of hearts → restart stage |
-| 4.4 Rephaim | patience | OK during the rustle window **[A: 1.5 s]** → army charges; early OK only triggers "Not yet!" | never fails |
+| 4.4 Rephaim | patience | OK while all the treetops march, three times (windows 1.2 to 0.75 s); false signs light only some trees | three false starts or three missed signs in a row restart it; never in Shepherd or Lamb |
 | 4.4b Well | battle | fight through to the well, draw water, bring it to David | out of hearts → restart stage |
 | 4.5 Ark | rhythm | arrow prompts for fixed duration **[A: 60 s]**; each hit adds a dancer | never fails |
 | 4.6 | cutscene | lines + caption 2 Sam 7:16 | — |

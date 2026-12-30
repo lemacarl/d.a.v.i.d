@@ -356,7 +356,7 @@ UI: Sneak up behind Saul. Hide behind the rocks and stay out of his sight!
 The player sneaks up behind Saul. Beside him David must choose, with left or right and OK:
 UI: What will David do? Press left or right, then OK.
 Choices — UI: Cut a corner of his robe / UI: Strike Saul
-Strike Saul — the stage starts again. UI: Saul is the king the LORD chose. David must not hurt him. Try again! (1 Sam 24:6. In Shepherd and Lamb mode David goes back to the mouth of the cave instead.)
+Strike Saul — the stage starts again. Narrator: Saul is the king the LORD chose. David must not hurt him. Try again! (1 Sam 24:6. In Shepherd and Lamb mode David goes back to the mouth of the cave instead.)
 Cut the robe — the stage is won.
 David (later, calling out): My lord the king! I would not harm the LORD's anointed. (1 Sam 24:6, 8–11)
 Saul: You are more righteous than I. (1 Sam 24:17)

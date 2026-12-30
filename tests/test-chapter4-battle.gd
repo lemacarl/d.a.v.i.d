@@ -18,6 +18,7 @@ func run(t: TestRunner) -> void:
 	_well_water(t)
 	_well_guard(t)
 	_lamb(t)
+	_prompt_and_music(t)
 	_fails(t)
 	_played(t)
 	for n in _made:
@@ -89,7 +90,8 @@ func _city_shaft(t: TestRunner) -> void:
 	t.falsy(s.david.visible, "out of sight")
 	P.run_for(s, StageBattle.CLIMB_SEC + 0.2)
 	t.eq(s.phase, StageBattle.Phase.LAST, "the gate opens from inside")
-	t.truthy(s.david.visible and s.city.open == 1.0, "David stands in it")
+	t.truthy(s.david.visible and s.city.open == 1.0, "David stands before it")
+	t.eq(pair[1]["won"], 0, "he still has to walk in")
 	_clear(s)
 	s._queue = 0
 	s.wave = s._waves.size() + 1
@@ -194,6 +196,32 @@ func _lamb(t: TestRunner) -> void:
 		t.eq(s.soldiers.size() + s.rocks.size(), 0, "%s Lamb: no soldiers, no rocks" % id)
 		Bot.play(s, 60.0)
 		t.eq(pair[1]["won"], 1, "%s Lamb: the walk wins" % id)
+
+
+## The fighting tip stays long enough to read, then the goal comes back; the battle music never changes.
+func _prompt_and_music(t: TestRunner) -> void:
+	for id in ["4-3-jerusalem", "4-4-well"]:
+		var s: StageBattle = _make(id)[0]
+		var cues: Array = []
+		s.music_requested.connect(func(c: StringName) -> void: cues.append(c))
+		s.show_prompt("alarmLine")
+		s._alarm_left = StageFight.ALARM_LINE_SEC
+		s.alarms = 1
+		for a in s.allies:
+			a.visible = false
+		s.david.position = Vector2(150, 950)
+		P.run_for(s, 5.0)
+		t.eq(str(s._prompt_line["id"]), s.def.param_string("alarmLine"), "%s: the tip is still there after 5 s" % id)
+		P.run_for(s, 4.0)
+		t.eq(str(s._prompt_line["id"]), s.def.param_string("goalLine"), "%s: then the goal" % id)
+		Bot.play(s, 90.0)
+		t.eq(cues, [], "%s: the music does not flip" % id)
+	var l: StageBattle = _make("4-3-jerusalem", RunModel.Mode.LAMB)[0]
+	P.run_for(l, 0.5)
+	l.david.position = StageBattle.SHAFT + Vector2(0, 40)
+	P.run_for(l, 10.0)
+	t.falsy(l.is_finished(), "Lamb: out of the shaft, the walk through the gate is still to do")
+	t.falsy(str(l.def.param_string("shaftLine")) == "c4-3-tut-shaft", "Lamb: no word of falling rocks")
 
 
 func _fails(t: TestRunner) -> void:

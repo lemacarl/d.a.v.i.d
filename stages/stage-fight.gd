@@ -15,6 +15,8 @@ const ALLY_MAX: int = 4
 const ALLY_REACH: float = 105.0
 const ALLY_SPEED: float = 250.0
 const PUSH_PX: float = 90.0
+## How long the "how to fight" prompt stays before the goal is named again.
+const ALARM_LINE_SEC: float = 8.0
 
 var soldiers: Array[ActorSoldier] = []
 var allies: Array[ActorSoldier] = []
@@ -24,6 +26,7 @@ var _attackers_max: int = 2
 var _turn_px: float = 320.0
 var _ally_hit_sec: float = 2.4
 var _telegraph_sec: float = 0.0
+var _alarm_left: float = 0.0
 var _courage: int = 1
 
 
@@ -33,6 +36,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	allies.clear()
 	driven_off = 0
 	alarms = 0
+	_alarm_left = 0.0
 	_attackers_max = maxi(1, def.param_int("attackersMax", 2))
 	_turn_px = def.param_float("turnOnDavidPx", 320.0)
 	_ally_hit_sec = maxf(0.4, def.param_float("allyHitSec", 2.4))
@@ -82,7 +86,6 @@ func _fight(delta: float) -> void:
 	var busy: int = 0
 	for s in soldiers:
 		busy += 1 if s.is_hunting() or s.notice > 0.0 else 0
-	var hunted: bool = false
 	for s in soldiers:
 		if s.state == ActorSoldier.State.GONE:
 			continue
@@ -103,13 +106,27 @@ func _fight(delta: float) -> void:
 				request_sfx(&"thud")
 				if alarms == 1:
 					show_prompt("alarmLine")
+					_alarm_left = ALARM_LINE_SEC
 			&"strike":
 				_soldier_strikes(s)
 		if s.state == ActorSoldier.State.GONE:
 			_on_gone(s)
-		hunted = hunted or s.is_hunting()
-	_set_chase_music(hunted)
+	_alarm_line_step(delta)
 	_allies_step(delta)
+
+
+## After a while the goal takes the place of the fighting instruction, unless another prompt already has.
+func _alarm_line_step(delta: float) -> void:
+	if _alarm_left <= 0.0:
+		return
+	_alarm_left -= delta
+	if _alarm_left <= 0.0 and str(_prompt_line.get("id", "")) == def.param_string("alarmLine", "-"):
+		show_prompt(_goal_prompt())
+
+
+## Override: the param key of the prompt that names what to do now.
+func _goal_prompt() -> String:
+	return "goalLine"
 
 
 ## Override: false while a soldier is not yet in the fight.

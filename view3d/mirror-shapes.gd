@@ -27,32 +27,6 @@ static func prisms(footprints: Array, height: float, side: Color, top: Color) ->
 	return Ink3D.instance(pen.painted({}))
 
 
-## Many flat canvas rectangles on the ground as one mesh (a maze floor).
-static func tiles(view: View3D, rects: Array, c: Color) -> MeshInstance3D:
-	var v: PackedVector3Array = PackedVector3Array()
-	var idx: PackedInt32Array = PackedInt32Array()
-	for r in rects:
-		var at: int = v.size()
-		for p in rect_ground(view, r):
-			v.append(p + Vector3(0, 0.01, 0))
-		idx.append_array(PackedInt32Array([at, at + 1, at + 2, at, at + 2, at + 3]))
-	var n: PackedVector3Array = PackedVector3Array()
-	n.resize(v.size())
-	n.fill(Vector3.UP)
-	var a: Array = []
-	a.resize(Mesh.ARRAY_MAX)
-	a[Mesh.ARRAY_VERTEX] = v
-	a[Mesh.ARRAY_NORMAL] = n
-	a[Mesh.ARRAY_INDEX] = idx
-	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	var m: MeshInstance3D = MeshInstance3D.new()
-	m.mesh = mesh
-	m.material_override = Ink3D.ground(c, &"earth")
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return m
-
-
 ## A ground patch, boulder, bush, pool, cave or other piece, chosen by the ColorRect's role.
 class Patch extends Mirror3D:
 	var role: StringName = &"ground"

@@ -130,7 +130,8 @@
         },
         "lamb": {
           "params": {
-            "goalLine": "c4-3-tut-lamb"
+            "goalLine": "c4-3-tut-lamb",
+            "shaftLine": "c4-3-tut-lamb"
           }
         }
       },

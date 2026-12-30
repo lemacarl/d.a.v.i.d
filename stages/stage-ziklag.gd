@@ -192,6 +192,10 @@ func _update_marker() -> void:
 	_marker.position = at + Vector2(0, -95)
 
 
+func _goal_prompt() -> String:
+	return "goalLine" if following.is_empty() else "followLine"
+
+
 # --- Families ---
 
 func _nearest_tied(limit: float, roped_only: bool = false) -> int:
@@ -296,8 +300,7 @@ func _send_raiders(delta: float) -> void:
 			if float(_away[i]) <= 0.0:
 				_away.erase(i)
 				var gate: Vector2 = Vector2(FIELD.end.x + 60.0, 220.0 + 160.0 * float(i % 4))
-				_send(s, PackedVector2Array([gate, _beat(i)[1]]))
-				s.start_route(PackedVector2Array([gate, _beat(i)[0], _beat(i)[1]]))
+				_send(s, PackedVector2Array([gate, _beat(i)[0], _beat(i)[1]]))
 			continue
 		var prey: ActorFamily = null
 		var best: float = INF
