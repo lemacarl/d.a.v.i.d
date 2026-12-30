@@ -25,3 +25,21 @@ static func _scale_to(c: Control, s: float) -> void:
 	var tw: Tween = c.create_tween()
 	tw.tween_property(c, "scale", Vector2(s, s), TWEEN_SEC)
 	c.set_meta(&"focus_tween", tw)
+
+
+## LEFT on the first and RIGHT on the last of these controls stay put instead of jumping to
+## another row. The controls must already be in the tree.
+static func stop_at_ends(row: Array) -> void:
+	if row.is_empty():
+		return
+	var first: Control = row[0]
+	var last: Control = row[row.size() - 1]
+	first.focus_neighbor_left = first.get_path_to(first)
+	last.focus_neighbor_right = last.get_path_to(last)
+
+
+## The same for every line of a grid.
+static func stop_at_grid_ends(grid: GridContainer) -> void:
+	var keys: Array = grid.get_children()
+	for i in range(0, keys.size(), grid.columns):
+		stop_at_ends(keys.slice(i, i + grid.columns))

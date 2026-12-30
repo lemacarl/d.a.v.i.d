@@ -59,6 +59,32 @@
     }
   },
   "screens": {
+    "players": {
+      "heading": "Who is playing?",
+      "add": "Add a player",
+      "remove": "Remove a player",
+      "removeHeading": "Who should be removed?",
+      "removeConfirm": "Remove {name} and all of their progress?",
+      "removeYes": "Remove",
+      "removeNo": "Keep",
+      "cancel": "Cancel",
+      "chapter": "Chapter {number}: {title}",
+      "finished": "Finished the story",
+      "defaultName": "Player {number}",
+      "nameHeading": "What is your name?",
+      "nameTaken": "Someone already has that name.",
+      "space": "Space",
+      "delete": "Delete",
+      "done": "Done"
+    },
+    "journey": {
+      "heading": "{name}'s journey",
+      "start": "Start",
+      "continue": "Continue",
+      "done": "Finished",
+      "locked": "Not yet",
+      "startOver": "Start again from the beginning"
+    },
     "run-summary": {
       "template": "Sheep saved: {sheepSaved} · Stones thrown: {stonesThrown} · Blessings: {blessings}",
       "continue": "Continue"

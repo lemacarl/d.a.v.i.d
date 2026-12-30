@@ -36,6 +36,8 @@ var _entry_stones: int = 0
 ## Followers and scripted food when the current stage was entered (a stage restart gets them back).
 var _entry_followers: int = 0
 var _entry_food: int = 0
+## Ids of the Blessing cards on offer while awaiting_blessing.
+var _offer: Array[String] = []
 var _seed_fixed: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -58,8 +60,7 @@ func _reseed() -> void:
 	_rng.seed = model.rng_seed
 
 
-## start_id (debug stage picker): enter that stage instead of the first; unknown ids start at the first.
-func start_chapter(n: int, mode: RunModel.Mode = RunModel.Mode.NORMAL, start_id: StringName = &"") -> void:
+func start_chapter(n: int, mode: RunModel.Mode = RunModel.Mode.NORMAL) -> void:
 	model.mode = mode
 	BalanceData.active_mode_key = RunModel.mode_key(mode)
 	model.start_chapter(n, BalanceData.hearts_max(RunModel.mode_key(mode)))
@@ -73,7 +74,61 @@ func start_chapter(n: int, mode: RunModel.Mode = RunModel.Mode.NORMAL, start_id:
 	if stage_defs.is_empty():
 		current_stage = null
 		return
-	_enter_stage(maxi(_index_of(start_id), 0) if start_id != &"" else 0)
+	_enter_stage(0)
+
+
+## The checkpoint to save: the run as it was when the current stage was entered, or, while a
+## Blessing pick is open, the finished stage plus the cards on offer. Plain JSON data.
+func snapshot() -> Dictionary:
+	if current_stage == null:
+		return {}
+	var d: Dictionary = model.to_dict()
+	d["stage_id"] = String(current_stage.id)
+	d["next_stage_food"] = model.next_stage_food
+	d["entry_stones"] = _entry_stones
+	d["entry_followers"] = _entry_followers
+	d["entry_food"] = _entry_food
+	d["offer"] = _offer.duplicate() if awaiting_blessing else []
+	return d
+
+
+## Continues from a snapshot(), in `mode` (it may have changed since). Returns false when the
+## stage no longer exists in the data; the caller then starts the chapter from its first stage.
+func resume_run(d: Dictionary, mode: RunModel.Mode) -> bool:
+	var m: RunModel = RunModel.from_dict(d)
+	var mode_key: String = RunModel.mode_key(mode)
+	m.mode = mode
+	m.next_stage_food = maxi(int(d.get("next_stage_food", 0)), 0)
+	m.hearts_max = BalanceData.hearts_max(mode_key)
+	m.hearts = clampi(m.hearts, 1, m.hearts_max)
+	model = m
+	BalanceData.active_mode_key = mode_key
+	mods.set_mode(mode)
+	mods.set_blessings(model.blessings)
+	awaiting_blessing = false
+	is_tired = false
+	if not _seed_fixed:
+		_rng.seed = model.rng_seed
+	_load_chapter(model.chapter)
+	var idx: int = _index_of(StringName(str(d.get("stage_id", ""))))
+	if idx < 0:
+		return false
+	model.stage_index = idx
+	current_stage = stage_defs[idx]
+	_entry_stones = int(d.get("entry_stones", 0))
+	_entry_followers = int(d.get("entry_followers", 0))
+	_entry_food = int(d.get("entry_food", 0))
+	_emit_counters()
+	var options: Array = []
+	for id in (d.get("offer", []) as Array):
+		var card: Dictionary = BalanceData.blessing_card(StringName(str(id)))
+		if not card.is_empty():
+			options.append(card)
+	if options.is_empty():
+		stage_changed.emit(current_stage)
+	else:
+		_offer_cards(options)
+	return true
 
 
 ## Called by the host when the current stage emits stage_won.
@@ -86,10 +141,17 @@ func advance() -> void:
 	if current_stage.blessing_after:
 		var options: Array = offer_blessings()
 		if not options.is_empty():
-			awaiting_blessing = true
-			blessing_offered.emit(options)
+			_offer_cards(options)
 			return
 	_go_next()
+
+
+func _offer_cards(options: Array) -> void:
+	_offer.clear()
+	for c in options:
+		_offer.append(str((c as Dictionary).get("id", "")))
+	awaiting_blessing = true
+	blessing_offered.emit(options)
 
 
 ## Adds a Blessing for this chapter. If a pick was pending, play continues to the next stage.

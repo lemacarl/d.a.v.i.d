@@ -46,7 +46,7 @@ func _host(t: TestRunner) -> void:
 	(Engine.get_main_loop() as SceneTree).root.add_child(host)
 	for pair in [["1-2-night-1", &"music-night"], ["2-6-goliath", &"music-giant"], ["2-7-victory", &"music-giant"], ["3-8-camp", &"music-sneak"]]:
 		var id: String = pair[0]
-		RunState.start_chapter(int(id[0]), RunModel.Mode.NORMAL, StringName(id))
+		t.truthy(RunState.resume_run({"chapter": int(id[0]), "stage_id": id}, RunModel.Mode.NORMAL), "%s starts" % id)
 		host.load_stage(RunState.current_stage)
 		t.eq(Audio.current_music, pair[1], "%s plays its own music" % id)
 		t.truthy(Audio._music_player.playing, "%s: the music is running" % id)

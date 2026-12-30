@@ -20,7 +20,6 @@ func _process(_delta: float) -> bool:
 
 
 func _run_all() -> void:
-	DevTools.enabled = false  # tests see the game as players do; test-dev-tools turns it on itself
 	var names: Array[String] = []
 	var dir: DirAccess = DirAccess.open("res://tests")
 	if dir != null:

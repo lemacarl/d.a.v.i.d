@@ -1,14 +1,15 @@
 extends Node
 ## Owns screen swapping, the pause overlay, the failure fade and ALL back handling.
 
-enum Screen { NONE, TITLE, CHAPTER_SELECT, STAGE_HOST, BLESSING_PICK, RUN_SUMMARY, STAGE_SELECT }
+enum Screen { NONE, TITLE, CHAPTER_SELECT, STAGE_HOST, BLESSING_PICK, RUN_SUMMARY, PLAYER_SELECT, NAME_ENTRY }
 
 const TITLE_SCENE: PackedScene = preload("res://screens/title/title.tscn")
 const CHAPTER_SELECT_SCENE: PackedScene = preload("res://screens/chapter-select/chapter-select.tscn")
 const STAGE_HOST_SCENE: PackedScene = preload("res://screens/stage-host/stage-host.tscn")
 const BLESSING_PICK_SCENE: PackedScene = preload("res://screens/blessing-pick/blessing-pick.tscn")
 const RUN_SUMMARY_SCENE: PackedScene = preload("res://screens/run-summary/run-summary.tscn")
-const STAGE_SELECT_SCENE: PackedScene = preload("res://screens/stage-select/stage-select.tscn")
+const PLAYER_SELECT_SCENE: PackedScene = preload("res://screens/player-select/player-select.tscn")
+const NAME_ENTRY_SCENE: PackedScene = preload("res://screens/name-entry/name-entry.tscn")
 const PAUSE_MENU_SCENE: PackedScene = preload("res://screens/pause-menu/pause-menu.tscn")
 const BACK_DEDUPE_MSEC: int = 250
 const FADE_SEC: float = 0.4
@@ -76,9 +77,15 @@ func _handle_back() -> void:
 		Screen.TITLE:
 			get_tree().quit()
 		Screen.CHAPTER_SELECT:
-			_show_title()
-		Screen.STAGE_SELECT:
-			_show_chapter_select()
+			_show_player_select()
+		Screen.PLAYER_SELECT:
+			if not bool(_current.call("go_back")):
+				_show_title()
+		Screen.NAME_ENTRY:
+			if SaveData.players.is_empty():
+				_show_title()
+			else:
+				_show_player_select()
 		Screen.STAGE_HOST, Screen.BLESSING_PICK:
 			if _failing:
 				return
@@ -103,30 +110,56 @@ func _swap(screen: Screen, node: Control) -> void:
 
 func _show_title() -> void:
 	var t: Control = TITLE_SCENE.instantiate() as Control
-	t.connect("start_requested", _show_chapter_select)
+	t.connect("start_requested", _show_player_select)
 	_swap(Screen.TITLE, t)
+
+
+## "Who is playing?" With no players yet it goes straight to making the first one.
+func _show_player_select() -> void:
+	if SaveData.players.is_empty():
+		_show_name_entry()
+		return
+	var p: Control = PLAYER_SELECT_SCENE.instantiate() as Control
+	p.connect("player_chosen", _on_player_chosen)
+	p.connect("add_requested", _show_name_entry)
+	_swap(Screen.PLAYER_SELECT, p)
+
+
+func _show_name_entry() -> void:
+	var e: Control = NAME_ENTRY_SCENE.instantiate() as Control
+	e.connect("name_entered", _on_name_entered)
+	_swap(Screen.NAME_ENTRY, e)
+
+
+func _on_player_chosen(index: int) -> void:
+	SaveData.select_player(index)
+	_show_chapter_select()
+
+
+func _on_name_entered(player_name: String) -> void:
+	_on_player_chosen(SaveData.add_player(player_name))
 
 
 func _show_chapter_select() -> void:
 	var c: Control = CHAPTER_SELECT_SCENE.instantiate() as Control
 	c.connect("chapter_chosen", _on_chapter_chosen)
-	c.connect("stage_select_requested", _show_stage_select)
+	c.connect("start_over_requested", _on_start_over)
 	_swap(Screen.CHAPTER_SELECT, c)
 
 
-## Debug builds only (DevTools): the stage picker.
-func _show_stage_select() -> void:
-	var s: Control = STAGE_SELECT_SCENE.instantiate() as Control
-	s.connect("stage_chosen", _on_stage_chosen)
-	_swap(Screen.STAGE_SELECT, s)
+func _on_start_over() -> void:
+	SaveData.start_over()
+	_show_chapter_select()
 
 
-func _on_stage_chosen(chapter: int, stage_id: StringName) -> void:
-	RunState.start_chapter(chapter, RunModel.mode_from_key(SaveData.model.mode), stage_id)
-
-
+## Continues from the player's checkpoint in this chapter, or starts the chapter.
 func _on_chapter_chosen(chapter: int) -> void:
-	RunState.start_chapter(chapter, RunModel.mode_from_key(SaveData.model.mode))
+	var mode: RunModel.Mode = RunModel.mode_from_key(SaveData.model.mode)
+	var run: Dictionary = SaveData.model.run
+	if int(run.get("chapter", 0)) == chapter and RunState.resume_run(run, mode):
+		return
+	RunState.model.sword_unlocked = SaveData.model.sword_unlocked
+	RunState.start_chapter(chapter, mode)
 
 
 func _on_stage_changed(def: StageDef) -> void:

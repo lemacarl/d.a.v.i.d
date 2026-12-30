@@ -1,12 +1,14 @@
 extends Control
-## Four chapter cards (locked ones visible, not focusable) and the Lamb / Shepherd / Normal row.
+## The player's journey: four chapter cards and the mode row. Only the chapter the player has
+## reached can be opened; finished and later chapters are shown but cannot be chosen.
 
 signal chapter_chosen(chapter: int)
-## Debug builds only (DevTools): the "Jump to a stage" button.
-signal stage_select_requested
+## After the last chapter: begin the story again.
+signal start_over_requested
 
 const CHAPTER_COUNT: int = 4
 const CHAPTER_PATH: String = "res://data/chapters/ch%d.json"
+const HEADING_SIZE: int = 56
 const CARD_SIZE: Vector2 = Vector2(400, 360)
 
 var _cards: Array[Button] = []
@@ -21,8 +23,14 @@ func _ready() -> void:
 	var center: CenterContainer = CenterContainer.new()
 	safe.add_child(center)
 	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 64)
+	box.add_theme_constant_override("separation", 48)
 	center.add_child(box)
+	if not SaveData.model.player_name.is_empty():
+		var heading: Label = Label.new()
+		heading.text = UiText.text("journey", "heading").replace("{name}", SaveData.model.player_name)
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		heading.add_theme_font_size_override("font_size", HEADING_SIZE)
+		box.add_child(heading)
 	var cards: HBoxContainer = HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 24)
 	box.add_child(cards)
@@ -31,8 +39,17 @@ func _ready() -> void:
 		var b: Button = _make_card(n)
 		cards.add_child(b)
 		_cards.append(b)
-		if first == null and not b.disabled:
+		if not b.disabled:
 			first = b
+	if SaveData.model.finished:
+		var again: Button = Button.new()
+		again.text = UiText.text("journey", "startOver")
+		again.custom_minimum_size = Vector2(640, 112)
+		again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		UiFocus.bind(again)
+		again.pressed.connect(start_over_requested.emit)
+		box.add_child(again)
+		first = again
 	var modes: HBoxContainer = HBoxContainer.new()
 	modes.alignment = BoxContainer.ALIGNMENT_CENTER
 	modes.add_theme_constant_override("separation", 24)
@@ -50,51 +67,36 @@ func _ready() -> void:
 		m.pressed.connect(SaveData.set_mode.bind(key))
 		modes.add_child(m)
 		_mode_buttons.append(m)
-	if DevTools.enabled:
-		var jump: Button = Button.new()
-		jump.text = "Jump to a stage (debug)"
-		jump.custom_minimum_size = Vector2(560, 96)
-		jump.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		UiFocus.bind(jump)
-		jump.pressed.connect(stage_select_requested.emit)
-		box.add_child(jump)
-	var open_cards: Array[Button] = []
-	for c in _cards:
-		if not c.disabled:
-			c.focus_entered.connect(_on_card_focused.bind(c))
-			open_cards.append(c)
-	# LEFT/RIGHT walk only the open cards and stop at the ends; DOWN reaches the mode row.
-	for i in open_cards.size():
-		var c: Button = open_cards[i]
-		c.focus_neighbor_left = c.get_path_to(open_cards[maxi(i - 1, 0)])
-		c.focus_neighbor_right = c.get_path_to(open_cards[mini(i + 1, open_cards.size() - 1)])
-	if not _mode_buttons.is_empty():
-		var first_mode: Button = _mode_buttons[0]
-		var last_mode: Button = _mode_buttons[_mode_buttons.size() - 1]
-		first_mode.focus_neighbor_left = first_mode.get_path_to(first_mode)
-		last_mode.focus_neighbor_right = last_mode.get_path_to(last_mode)
+	UiFocus.stop_at_ends(_mode_buttons)
+	# LEFT/RIGHT stay on the one open button; DOWN reaches the mode row and UP comes back.
 	if first != null:
-		_on_card_focused(first)
+		UiFocus.stop_at_ends([first])
+		for m in _mode_buttons:
+			m.focus_neighbor_top = m.get_path_to(first)
 		first.grab_focus()
-	elif modes.get_child_count() > 0:
-		(modes.get_child(0) as Control).grab_focus()
+	elif not _mode_buttons.is_empty():
+		_mode_buttons[0].grab_focus()
 
 
-## Up from the mode row returns to the card that was focused last.
-func _on_card_focused(card: Button) -> void:
-	for m in _mode_buttons:
-		m.focus_neighbor_top = m.get_path_to(card)
+## Key of the card's status text (screens.journey).
+func _status(n: int) -> String:
+	var m: SaveModel = SaveData.model
+	if m.finished or n < m.current_chapter():
+		return "done"
+	if n > m.current_chapter():
+		return "locked"
+	return "start" if m.run.is_empty() else "continue"
 
 
 func _make_card(n: int) -> Button:
 	var data: Dictionary = BalanceData.read_json(CHAPTER_PATH % n)
 	var b: Button = Button.new()
-	b.text = "%d\n%s" % [n, str(data.get("title", ""))]
+	b.text = "%d\n%s\n%s" % [n, str(data.get("title", "")), UiText.text("journey", _status(n))]
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size = CARD_SIZE
 	UiFocus.bind(b)
-	# A chapter without data (not built yet) stays locked even when the save has it unlocked.
-	if (SaveData.is_unlocked(n) or DevTools.enabled) and not data.is_empty():
+	# A chapter without data (not built yet) stays locked even when the player has reached it.
+	if n == SaveData.model.current_chapter() and not SaveData.model.finished and not data.is_empty():
 		b.pressed.connect(chapter_chosen.emit.bind(n))
 	else:
 		b.disabled = true

@@ -1,16 +1,24 @@
 class_name SaveModel
 extends RefCounted
-## What persists in user://save.json. No run progress is saved.
+## One player's saved progress (SaveData keeps one per player in user://save.json).
+## `run` is the checkpoint of the chapter in progress (RunState.snapshot), empty between chapters.
 
 const VERSION: int = 1
 const CHAPTER_COUNT: int = 4
 const MODES: Array[String] = ["normal", "shepherd", "lamb", "hard"]
 const SUBTITLE_SCALE_MAX: float = 3.0
+const NAME_MAX: int = 10
 
 var version: int = VERSION
+var player_name: String = ""
 var chapters_unlocked: int = 1
 var mode: String = "normal"
 var settings: Dictionary = default_settings()
+var run: Dictionary = {}
+## Goliath's Sword, kept between Chapter 3 and Chapter 4.
+var sword_unlocked: bool = false
+## True once the last chapter is complete; start_over() begins the story again.
+var finished: bool = false
 
 
 static func default_settings() -> Dictionary:
@@ -19,6 +27,18 @@ static func default_settings() -> Dictionary:
 
 func is_unlocked(chapter: int) -> bool:
 	return chapter >= 1 and chapter <= chapters_unlocked
+
+
+## The one chapter that can be played now: the story goes in order, with no way back or ahead.
+func current_chapter() -> int:
+	return chapters_unlocked
+
+
+func start_over() -> void:
+	chapters_unlocked = 1
+	run = {}
+	sword_unlocked = false
+	finished = false
 
 
 ## Chapter n+1 unlocks when chapter n completes (never lowers, capped at 4).
@@ -36,9 +56,13 @@ func unlock_after(completed: int, mode_key: String = "normal", lamb_unlocks: boo
 func to_dict() -> Dictionary:
 	return {
 		"version": version,
+		"name": player_name,
 		"chapters_unlocked": chapters_unlocked,
 		"mode": mode,
 		"settings": settings.duplicate(),
+		"run": run.duplicate(true),
+		"sword_unlocked": sword_unlocked,
+		"finished": finished,
 	}
 
 
@@ -62,6 +86,13 @@ static func validate(d: Variant) -> bool:
 		for k in (dd["settings"] as Dictionary):
 			if not _is_num((dd["settings"] as Dictionary)[k]):
 				return false
+	if dd.has("name") and not dd["name"] is String:
+		return false
+	if dd.has("run") and not dd["run"] is Dictionary:
+		return false
+	for k in ["sword_unlocked", "finished"]:
+		if dd.has(k) and not dd[k] is bool:
+			return false
 	return true
 
 
@@ -75,6 +106,13 @@ static func from_dict(d: Dictionary) -> SaveModel:
 	m.settings["music_volume"] = clampf(float(s.get("music_volume", 1.0)), 0.0, 1.0)
 	m.settings["narration_volume"] = clampf(float(s.get("narration_volume", 1.0)), 0.0, 1.0)
 	m.settings["subtitle_scale"] = clampf(float(s.get("subtitle_scale", 1.0)), 1.0, SUBTITLE_SCALE_MAX)
+	m.player_name = str(d.get("name", "")).left(NAME_MAX)
+	m.sword_unlocked = bool(d.get("sword_unlocked", false))
+	m.finished = bool(d.get("finished", false)) and m.chapters_unlocked == CHAPTER_COUNT
+	# A checkpoint only counts for the chapter the player is in.
+	var r: Dictionary = BalanceData.as_dict(d.get("run", {}))
+	if not m.finished and int(r.get("chapter", 0)) == m.chapters_unlocked:
+		m.run = r.duplicate(true)
 	return m
 
 
