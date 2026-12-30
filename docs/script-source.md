@@ -499,7 +499,7 @@ A sign heard — Narrator: The Philistines fall back! Wait for the next sign.
 Sometimes only one, two or three trees glow and nobody marches. Pressing OK then is a false start too.
 The first false sign — Narrator: Only some of the trees glow. That is not the sign. Wait...
 Every sign missed lets the Philistines come closer. Three missed in a row — UI: The Philistines came too close. Listen for the LORD's sign and be quick!
-Part 3, the chase. After the third sign the army charges and the Philistines run. David chases them across three fields. In each field four or five turn round to fight, and David has 45 seconds to beat them before the next group is ready. A captain and two shield men wait at the gate of Gezer. If the time runs out, that field starts again.
+Part 3, the chase. After the third sign the army charges and the Philistines run. David chases them across three fields. In each of the first two fields two groups of three or four turn round to fight, and David has 45 seconds to beat them before the next group is ready. A captain and two shield men wait at the gate of Gezer. If the time runs out, that field starts again.
 UI (between two fields): After them! Run on to the right!
 UI (the time runs out): They were ready for you. Beat them before the time runs out!
 UI: They are running! Follow them and press OK to fight!
@@ -593,7 +593,7 @@ Joab: If they are too strong for you, I will come. (2 Sam 10:11)
 Joab: Be brave! Let us fight for our people and God's cities! (2 Sam 10:12)
 Part 1, the Syrians. Joab and two men face eight Syrians, two of them archers. Abishai holds the gate side alone.
 UI: You are Joab. Press OK to drive the Syrians back!
-Part 2, the two lines. Each side has a bar that shrinks while Joab is away. Abishai's horn calls Joab to the right, then his own men call him back to the left. There are four calls, each closer together, with ten enemies on each side in all. If either bar runs out, this part starts again.
+Part 2, the two lines. Each side has a bar that shrinks while Joab is away. Abishai's horn calls Joab to the right, then his own men call him back to the left. There are four calls, each closer together, with nine enemies on each side in all. If either bar runs out, this part starts again.
 UI: Abishai's horn! Run to him on the right and help!
 Abishai: You came! Together now, brother!
 UI: Your men are calling! Run back to the left!
@@ -611,7 +611,7 @@ Dawn at the river Jordan. David, in armour and crown, stands in front of the who
 Narrator: The Syrians came back with a bigger army and Captain Shobach. (2 Sam 10:15–16)
 Narrator: So King David himself led all Israel over the Jordan. (2 Sam 10:17)
 David: The LORD is my strength. Follow me across!
-Part 1, the river. The water pushes David downstream, as the brook did in 2.5. Four archers on the far bank shoot together, rest, and shoot again. David goes from rock to rock between the arrows, then drives the archers off.
+Part 1, the river. The water pushes David downstream, as the brook did in 2.5. Four archers on the far bank shoot together, rest, and shoot again. David goes from rock to rock between the arrows, then drives off the archers and five Syrians who wait on the bank.
 UI: Cross the river. Wait behind rocks until the arrows stop!
 Part 2, the battle line. Twelve Syrians: shield men in front, archers behind, and one chariot that keeps crossing the field. David can lure the chariot into the shield men to open their line.
 Shobach: The king himself? Bring him to me!

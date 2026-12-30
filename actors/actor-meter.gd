@@ -5,7 +5,11 @@ extends Node2D
 const WARN: Color = Color(1.0, 0.3, 0.2)
 
 var width: float = 150.0
-var color: Color = Color(0.45, 0.85, 0.45)
+var color: Color = Color(0.45, 0.85, 0.45):
+	set(v):
+		if v != color:
+			color = v
+			queue_redraw()
 ## Shakes and glows red: this one needs help.
 var calling: bool = false
 var value: float = 1.0:
