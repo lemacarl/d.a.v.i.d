@@ -75,6 +75,7 @@ func _giant_step(delta: float) -> void:
 			if _left <= 0.0:
 				giant.state = ActorGiant.State.WALK
 				_left = 0.5
+				war.show_prompt(prompt())
 		ActorGiant.State.HURT:
 			giant.t = minf(1.0, giant.t + delta * 1.4)
 			if _left <= 0.0:
@@ -145,6 +146,7 @@ func act() -> bool:
 	war.spear_hits_landed += 1
 	war._hit_feedback(giant.position + Vector2(0, -120))
 	giant.t = 0.0
+	war.show_prompt(prompt())
 	if taken >= int(cfg.get("hits", 3)):
 		_beaten()
 	else:
@@ -164,6 +166,7 @@ func _beaten() -> void:
 		return
 	giant.state = ActorGiant.State.FALL
 	_left = 3.4
+	war.show_prompt("downLine")
 
 
 func _shake() -> void:

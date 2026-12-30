@@ -10,6 +10,8 @@ enum Step { GAP, WARN, CHARGE, TURN, STUCK, CREW, OVER }
 
 const LANE_HALF: float = 70.0
 const OUT: float = 260.0
+## So far aside a rock pulls it.
+const NUDGE: float = 45.0
 const TURN_SEC: float = 0.75
 
 var war: StageWar = null
@@ -25,6 +27,7 @@ var hits: int = 0
 var _swung: bool = false
 var _to_y: float = 0.0
 var _stop_x: float = INF
+var _rock_y: float = 0.0
 
 
 func _init(w: StageWar, c: Dictionary) -> void:
@@ -61,6 +64,11 @@ func _new_car() -> void:
 
 func over() -> bool:
 	return phase == Step.OVER
+
+
+## It is on the field: it drives out before the part ends.
+func driving() -> bool:
+	return phase == Step.CHARGE or phase == Step.TURN
 
 
 func threatens(p: Vector2, margin: float = 0.0) -> bool:
@@ -131,10 +139,11 @@ func _warn() -> void:
 func _look_ahead(y: float, rocks: bool = true) -> void:
 	_stop_x = INF
 	for c in (war.covers if rocks else []):
-		if absf(c.y - y) < c.z + 5.0 and (c.x - car.position.x) * car.dir > 0.0:
+		if absf(c.y - y) < c.z + LANE_HALF - 25.0 and (c.x - car.position.x) * car.dir > 0.0:
 			var x: float = c.x - car.dir * (c.z + ActorChariot.HALF_LEN - 25.0)
 			if _stop_x == INF or (_stop_x - x) * car.dir > 0.0:
 				_stop_x = x
+				_rock_y = clampf(c.y, y - NUDGE, y + NUDGE)
 	var end: float = _stop_x + car.dir * ActorChariot.HALF_LEN if _stop_x != INF else (0.0 if car.dir < 0.0 else StageUtil.SCREEN.x)
 	var from: float = clampf(car.position.x, 0.0, StageUtil.SCREEN.x)
 	lane.position = Vector2(minf(from, end), y)
@@ -160,6 +169,9 @@ func _charge(delta: float) -> void:
 		car.position.x = _stop_x
 		_crash()
 		return
+	if _stop_x != INF and absf(_stop_x - car.position.x) < 300.0:
+		# The horses shy, and the car swings against the rock.
+		car.position.y = move_toward(car.position.y, _rock_y, 160.0 * delta)
 	_run_over(was)
 	var edge: Rect2 = StagePlayBase.FIELD
 	if car.position.x < edge.position.x - OUT or car.position.x > edge.end.x + OUT:

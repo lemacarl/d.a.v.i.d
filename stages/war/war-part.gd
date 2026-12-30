@@ -7,11 +7,28 @@ var war: StageWar = null
 ## The part's own entry in the stage's `parts`.
 var cfg: Dictionary = {}
 var done: bool = false
+## A giant who only stands there (`scene` kind `giant`): in Lamb nobody fights him.
+var figure: ActorGiant = null
 
 
 ## The field is laid out and the banner is going up: put props and waiting people in place.
 func prepare() -> void:
 	pass
+
+
+## `scene`: [{ "kind", "at", "face" }], people and things (ActorProp) that stand there during this part.
+func build_scene(key: String = "scene") -> void:
+	for q in (cfg.get(key, []) as Array):
+		var where: Vector2 = StageWar.spot(q["at"], Vector2.ZERO)
+		if str(q["kind"]) == "giant":
+			figure = ActorGiant.new()
+			figure.position = where
+			war.world.add_child(figure)
+			continue
+		var p: ActorProp = ActorProp.new(StringName(str(q["kind"])), where, float(q.get("size", 1.0)))
+		p.facing = Vector2.RIGHT if str(q.get("face", "left")) == "right" else Vector2.LEFT
+		war.world.add_child(p)
+		war.props.append(p)
 
 
 ## Before the part starts, while the opening lines are read.
@@ -34,7 +51,13 @@ func before_fight(_delta: float) -> void:
 
 
 func leave() -> void:
-	pass
+	drop_figure()
+
+
+func drop_figure() -> void:
+	if figure != null:
+		figure.queue_free()
+		figure = null
 
 
 ## Param key of the ui line that names what to do now.
@@ -105,6 +128,11 @@ func takes_hit(_s: ActorSoldier, _from: Vector2) -> bool:
 
 ## False for a man the spear does not even aim at.
 func targets(_s: ActorSoldier) -> bool:
+	return true
+
+
+## False for men who only look on: they do not guard the captain.
+func counts(_s: ActorSoldier) -> bool:
 	return true
 
 

@@ -8,12 +8,15 @@ extends WarFight
 
 ## How high the ledge of the cliff is, in men.
 const LEDGE: float = 1.0
+## So deep men wade in the river, in men.
+const DEEP: float = -0.24
 
 var archers: Array[ActorSoldier] = []
 var _perched: bool = false
 var _water: Vector2 = Vector2.ZERO
 var _push: float = 0.0
 var washed: int = 0
+var _over: bool = false
 
 
 func prepare() -> void:
@@ -86,6 +89,14 @@ func step(delta: float) -> void:
 	if not war._quiet and _water.y > _water.x:
 		# Nobody wades in before the king has spoken.
 		war.david.position.x = minf(war.david.position.x, _water.x - 40.0)
+	war.david.lift = DEEP if in_water(war.david.position) else 0.0
+	for a in war.allies:
+		a.lift = DEEP if in_water(a.position) else 0.0
+	if _water.y > _water.x and not _over and war.david.position.x > _water.y:
+		_over = true
+		if foes() > 0:
+			_group_prompt = "blockLine"
+			war.show_prompt(_group_prompt)
 	if in_water(war.david.position):
 		war.david.position.y += _push * delta
 		if war.david.position.y >= war._strip.y - 4.0:
@@ -93,14 +104,12 @@ func step(delta: float) -> void:
 			war.request_sfx(&"splash")
 			war.david.position = Vector2(_water.x - 70.0, war._strip.y - 160.0)
 		war.david.position = war._keep_in(war.david.position)
-	if _perched and not walking and foes() > 0 and war.david.position.distance_to(at("goalAt")) <= StageBattle.REACH_PX * 1.3:
-		war.show_tip("blockLine")
 	super(delta)
 
 
 func goal() -> Vector2:
 	# Men in the way have to go first.
-	return Vector2.INF if _perched and not walking and foes() > 0 else at("goalAt")
+	return Vector2.INF if (_perched or _over) and not walking and foes() > 0 else at("goalAt")
 
 
 ## Once David is through, the cliff has nobody left to shoot at.
@@ -108,4 +117,7 @@ func leave() -> void:
 	super()
 	for s in archers:
 		s.lift = 0.0
+	for a in war.allies:
+		a.lift = 0.0
+	war.david.lift = 0.0
 	archers.clear()

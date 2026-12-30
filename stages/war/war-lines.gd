@@ -2,12 +2,12 @@ class_name WarLines
 extends WarFight
 ## Two lines to save (kind `lines`, 5.4). Two of Israel's men hold each side. `calls`: [{ "side": "right", "after": 0,
 ## "men": 5, "look": "ammonite", "prompt": "rightLine", "event": "..." }]: `after` seconds after the call before, that
-## side is attacked and its horn blows. A side's bar shrinks (`drain` a second) while enemies stand
-## there and the hero is away, slowly while he is there; when it is empty the part is lost.
+## side is attacked and its horn blows. `meetEvent` is told when the hero first comes to `meetSide`. A side's bar shrinks (`drain` a second) while enemies stand
+## there and the hero is away; when it is empty the part is lost.
 
 const X: Dictionary = {"left": 440.0, "right": 1480.0}
 ## So far from a line he no longer helps it: the middle of the field is far from both.
-const HERE: float = 420.0
+const HERE: float = 360.0
 
 var bars: Dictionary = {}
 var call: int = 0
@@ -59,8 +59,10 @@ func step(delta: float) -> void:
 		var b: ActorMeter = bars[side]
 		var away: bool = absf(war.david.position.x - float(X[side])) > HERE
 		b.calling = n > 0 and away
-		if n > 0:
-			b.value -= float(cfg.get("drain", 0.05)) * (1.0 if away else 0.2) * delta
+		if n > 0 and away:
+			b.value -= float(cfg.get("drain", 0.05)) * delta
+		if call > 0 and side == str(cfg.get("meetSide", "")) and absf(war.david.position.x - float(X[side])) < 220.0:
+			war.tell(StringName(str(cfg["meetEvent"])))
 		if b.value <= 0.01:
 			war.lose_part(&"line-breaks")
 			return

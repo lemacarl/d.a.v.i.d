@@ -116,11 +116,13 @@ func knock_down(sec: float) -> void:
 	thrust = 0.0
 
 
-## Fresh for the next fight: no shield down, no weak place, nobody guarding him.
 ## He stands so many men high above the field (archers on a ledge); only the 3D view shows it.
 var lift: float = 0.0
+## A sudden push has moved him: the 3D view still shows him this far back and lets him slide.
+var slide: Vector2 = Vector2.ZERO
 
 
+## Fresh for the next fight: no shield down, no weak place, nobody guarding him.
 func arm(what: StringName, who: StringName) -> void:
 	kind = what
 	look = who
@@ -134,6 +136,7 @@ func arm(what: StringName, who: StringName) -> void:
 	lunge = false
 	rooted = false
 	lift = 0.0
+	slide = Vector2.ZERO
 	ring_px = STRIKE_REACH
 
 

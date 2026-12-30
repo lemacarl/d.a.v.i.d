@@ -503,6 +503,8 @@
           {
             "kind": "fight",
             "set": "gezer",
+            "gateY": [470, 610],
+            "fleeTo": { "philistine": [1980, 540] },
             "runners": 2,
             "prompt": "goalLine",
             "start": [300, 560],

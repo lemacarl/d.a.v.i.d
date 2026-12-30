@@ -137,6 +137,7 @@
         "goalLine": "c5-2-tut-run",
         "holdLine": "c5-2-tut-hold",
         "pushLine": "c5-2-tut-push",
+        "lostLine": "c5-2-falls",
         "hornLine": "c5-2-tut-horn",
         "walkLine": "c4-5p-tut-follow",
         "blockLine": "c5-2-tut-block",
@@ -303,6 +304,10 @@
         "set": "ammon",
         "allyLooks": ["israel", "israel", "abishai", "israel"],
         "archers": { "near": 330, "far": 900, "aimSec": 1.1, "restSec": 2.6, "arrowSpeed": 950 },
+        "right": 1640,
+        "gateY": [470, 610],
+        "fleeTo": { "ammonite": [1980, 540] },
+        "lostLine": "c5-4-line-breaks",
         "goalLine": "c5-4-tut",
         "rightLine": "c5-4-tut-right",
         "leftLine": "c5-4-tut-left",
@@ -315,6 +320,14 @@
             "start": [960, 560],
             "banner": [960, 440],
             "allies": 2,
+            "right": 1230,
+            "scene": [
+              { "kind": "abishai", "at": [1440, 520], "face": "right" },
+              { "kind": "israel", "at": [1430, 680], "face": "right" },
+              { "kind": "ammonite", "at": [1580, 470] },
+              { "kind": "ammonite", "at": [1600, 590] },
+              { "kind": "ammonite", "at": [1580, 710] }
+            ],
             "lamb": [1150, 560],
             "from": "left",
             "nextAt": 2,
@@ -326,9 +339,11 @@
             "banner": [960, 440],
             "lamb": [1250, 560],
             "drain": 0.05,
+            "meetSide": "right",
+            "meetEvent": "together",
             "calls": [
               { "side": "right", "men": 5, "look": "ammonite", "prompt": "rightLine", "after": 0 },
-              { "side": "left", "men": 5, "look": "syrian", "prompt": "leftLine", "event": "together", "after": 20 },
+              { "side": "left", "men": 5, "look": "syrian", "prompt": "leftLine", "after": 20 },
               { "side": "right", "men": 4, "look": "ammonite", "prompt": "rightLine", "after": 16 },
               { "side": "left", "men": 4, "look": "syrian", "prompt": "leftLine", "after": 13 }
             ],
@@ -397,10 +412,23 @@
           "params": {
             "allies": 0,
             "parts": [
-              { "kind": "walk", "start": [700, 560], "banner": [960, 440], "lamb": [1000, 600] },
-              { "kind": "walk", "lamb": [1150, 560], "story": ["together"] },
-              { "kind": "walk", "lamb": [1280, 560] },
-              { "kind": "act", "prompt": "lambLine", "prop": "abishai", "points": [[1480, 560]], "sfx": "harp" }
+              {
+                "kind": "walk",
+                "start": [700, 560],
+                "banner": [960, 440],
+                "lamb": [1000, 600],
+                "scene": [{"kind": "abishai", "at": [1480, 560]}]
+              },
+              { "kind": "walk", "lamb": [1150, 560], "scene": [{"kind": "abishai", "at": [1480, 560]}] },
+              { "kind": "walk", "lamb": [1280, 560], "scene": [{"kind": "abishai", "at": [1480, 560]}] },
+              {
+                "kind": "act",
+                "prompt": "lambLine",
+                "prop": "abishai",
+                "points": [[1480, 560]],
+                "sfx": "harp",
+                "story": ["together"]
+              }
             ]
           }
         }
@@ -437,9 +465,14 @@
         "goalLine": "c5-5-tut-river",
         "lureLine": "c5-5-tut-lure",
         "chariotLine": "c5-5-tut-chariot",
+        "downLine": "c5-5-tut-down",
         "shobachLine": "c5-5-tut-shobach",
         "stuckLine": "c5-5-tut-chariot",
-        "lambLine": "c5-5-tut-lamb",
+        "againLine": "c5-5-tut-again",
+        "blockLine": "c5-5-tut-drive",
+        "walkLine": "c4-5p-tut-follow",
+        "riverLine": "c5-5-tut-lamb",
+        "lambLine": "c4-5p-tut-follow",
         "parts": [
           {
             "kind": "run",
@@ -447,6 +480,8 @@
             "start": [330, 520],
             "banner": [180, 440],
             "lamb": [1560, 540],
+            "lambPrompt": "riverLine",
+            "lambScene": [{"kind": "israel-flag", "at": [1650, 480]}],
             "water": [520, 1330],
             "push": 85,
             "wade": 0.62,
@@ -466,7 +501,7 @@
             "lamb": [620, 560],
             "rocks": [],
             "nextAt": 3,
-            "groups": [{"men": {"shield": 4}}, {"men": {"archer": 2, "spear": 2}}, {"men": {"spear": 4}}],
+            "groups": [{"men": {"shield": 4}}, {"men": {"archer": 2, "spear": 2}, "prompt": "blockLine"}, {"men": {"spear": 4}}],
             "chariots": {
               "endless": true,
               "count": 1,
@@ -483,6 +518,7 @@
             "set": "helam",
             "prompt": "chariotLine",
             "stuckPrompt": "stuckLine",
+            "againPrompt": "againLine",
             "banner": [200, 470],
             "lamb": [1000, 560],
             "rocks": [[640, 360, 62], [1000, 690, 66], [1380, 400, 60]],
@@ -494,6 +530,9 @@
             "banner": [200, 470],
             "lamb": [1400, 560],
             "rocks": [],
+            "right": 1580,
+            "army": 4,
+            "scene": [{"kind": "wreck", "at": [1450, 350]}],
             "captainAt": [1380, 540],
             "bossLook": "shobach",
             "hits": 8,
@@ -527,7 +566,8 @@
             "windupSec": 0.9,
             "soldierSpeed": 110,
             "chaseSpeed": 210,
-            "breathCost": 0.1
+            "breathCost": 0.1,
+            "bossSlow": 0.4
           }
         }
       },
@@ -565,12 +605,17 @@
         "giantLine": "c5-6-tut-giant",
         "stuckLine": "c5-6-tut-stuck",
         "runLine": "c5-6-tut-run",
+        "blockLine": "c5-6-tut-block",
+        "lostLine": "c5-6-late",
+        "downLine": "c5-5-tut-down",
         "guardLine": "c5-6-tut-guard",
         "lambLine": "c5-6-tut-lamb",
         "parts": [
           {
             "kind": "fight",
             "breath": true,
+            "right": 1500,
+            "scene": [{"kind": "giant", "at": [1700, 420]}],
             "start": [420, 560],
             "banner": [220, 470],
             "lamb": [620, 560],
@@ -597,30 +642,31 @@
             "prompt": "runLine",
             "hero": "abishai",
             "allies": 0,
-            "start": [1660, 640],
-            "banner": [1720, 520],
+            "start": [1520, 640],
+            "courage": 2,
+            "banner": [1600, 520],
             "lamb": [900, 560],
             "clockSec": 45,
             "clockAlways": true,
             "goalAt": [470, 560],
             "goalPrompt": "runLine",
-            "from": "left",
             "nextAt": 3,
-            "looms": [[1080, 360], [620, 470]],
+            "looms": [[1080, 430], [620, 480]],
             "scene": [{"kind": "kneeling-king", "at": [380, 560]}],
-            "groups": [{"men": {"spear": 3}}, {"men": {"spear": 3}}]
+            "groups": [{"men": {"spear": 3}, "from": "top"}, {"men": {"spear": 3}, "from": "bottom"}]
           },
           {
             "kind": "giant",
             "prompt": "guardLine",
             "hero": "abishai",
             "allies": 0,
-            "banner": [1720, 520],
+            "veil": true,
+            "banner": [1600, 520],
             "start": [620, 600],
             "lamb": [700, 560],
             "giantAt": [1050, 520],
-            "guard": [330, 560],
-            "scene": [{"kind": "kneeling-king", "at": [330, 560]}],
+            "guard": [380, 560],
+            "scene": [{"kind": "kneeling-king", "at": [380, 560]}],
             "hits": 4,
             "stick": 0.5,
             "stuckSec": 1.7,
@@ -659,10 +705,31 @@
             "costume": "abishai",
             "allies": 0,
             "parts": [
-              { "kind": "walk", "start": [1500, 600], "banner": [1720, 520], "lamb": [1250, 580] },
-              { "kind": "walk", "lamb": [1050, 560] },
-              { "kind": "walk", "lamb": [860, 560] },
-              { "kind": "act", "prompt": "lambLine", "prop": "kneeling-king", "points": [[470, 560]], "sfx": "harp" }
+              {
+                "kind": "walk",
+                "start": [1500, 600],
+                "banner": [1600, 520],
+                "lamb": [1250, 580],
+                "scene": [{"kind": "kneeling-king", "at": [470, 560]}, {"kind": "giant", "at": [700, 330]}]
+              },
+              {
+                "kind": "walk",
+                "lamb": [1050, 560],
+                "scene": [{"kind": "kneeling-king", "at": [470, 560]}, {"kind": "giant", "at": [700, 330]}]
+              },
+              {
+                "kind": "walk",
+                "lamb": [860, 560],
+                "scene": [{"kind": "kneeling-king", "at": [470, 560]}, {"kind": "giant", "at": [700, 330]}]
+              },
+              {
+                "kind": "act",
+                "prompt": "lambLine",
+                "prop": "kneeling-king",
+                "points": [[470, 560]],
+                "sfx": "harp",
+                "scene": [{"kind": "giant", "at": [700, 330]}]
+              }
             ]
           }
         }

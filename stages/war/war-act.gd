@@ -13,6 +13,7 @@ var _crowd: Array[ActorSoldier] = []
 
 
 func prepare() -> void:
+	build_scene()
 	for p in war.standing:
 		if p.kind == StringName(str(cfg.get("prop", ""))):
 			_props.append(p)
@@ -77,7 +78,12 @@ func step(delta: float) -> void:
 	war._badge.visible = n != null and n.position.distance_to(war.david.position) <= REACH
 	if n != null:
 		war._badge.position = n.position + Vector2(0, 70)
-	elif _after < 0.0:
+		return
+	if figure != null:
+		# The help has come: the giant is beaten and falls, far off.
+		figure.state = ActorGiant.State.FALL
+		figure.t = minf(1.0, figure.t + delta * 0.6)
+	if _after < 0.0:
 		_after = 1.8 if _crowd.is_empty() else 2.6
 		for s in _crowd:
 			if s.can_be_hit():
@@ -87,6 +93,14 @@ func step(delta: float) -> void:
 		if _after <= 0.0:
 			tell_all()
 			done = true
+
+
+## Nobody walks into the people who wait there.
+func bound(p: Vector2) -> Vector2:
+	for q in _props:
+		if [&"abishai", &"kneeling-king"].has(q.kind) and p.distance_to(q.position) < 80.0:
+			p = q.position + (q.position.direction_to(p) if p.distance_to(q.position) > 1.0 else Vector2.LEFT) * 80.0
+	return p
 
 
 func act() -> bool:

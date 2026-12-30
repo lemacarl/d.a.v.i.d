@@ -601,7 +601,7 @@ UI: Abishai's horn! Run to him on the right and help!
 Abishai: You came! Together now, brother!
 UI: Your men are calling! Run back to the left!
 UI (a line breaks): A line has broken. Listen, and run to the horn!
-Part 3, the break. The Syrian captain attacks with four shield men. When he runs, all the Syrians run. The Ammonites see it, and Joab and Abishai drive the last six back through their gate together.
+Part 3, the break. The Syrian captain attacks with four shield men and calls two spearmen to help him. When he runs, all the Syrians run. The Ammonites see it, and Joab and Abishai drive the last six back through their gate together.
 UI: Drive off the shield men, then their captain!
 UI: Drive the Ammonites back through their gate!
 Joab: The Syrians are running! Now the gate!
@@ -618,13 +618,17 @@ Part 1, the river. The water pushes David downstream, as the brook did in 2.5. F
 UI: Cross the river. Wait behind rocks until the arrows stop!
 Part 2, the battle line. Twelve Syrians: shield men in front, archers behind, and one chariot that keeps crossing the field. David can lure the chariot into the shield men to open their line.
 Shobach: The king himself? Bring him to me!
+UI (on the far bank, and when the shields are open): Drive them off! Press OK to use your spear.
 UI: Let the chariot chase you into their shields!
 Part 3, Shobach's chariot. Shobach rides the fastest chariot yet and turns once in the middle of a charge. He must crash twice.
 UI: Make his chariot hit the rocks. Step out of its lane!
+UI (after the first crash): He crashed! Make him do it once more!
 Part 4, Shobach on foot. He takes eight hits and has two attacks: a long thrust down a red lane, and a wide swing inside a red ring. After every third hit he shouts and two of his men come back. While they stand beside him, his shield is up.
 Shobach: Syrians, to me! Stand and fight!
 UI: First drive his men off. Then press OK to strike Shobach!
-Shobach sways and falls behind his broken chariot. The Syrians drop their banners and run.
+Shobach sways and falls. His broken chariot lies behind him.
+UI (also when the giant falls in 5.6): He is down! The battle is won!
+The Syrians drop their banners and run.
 Narrator: Shobach fell, and the whole Syrian army ran. (2 Sam 10:18)
 Narrator: Their kings made peace with Israel. (2 Sam 10:19)
 UI (Lamb): Walk across the river to the banner on the other side.
@@ -644,6 +648,7 @@ Part 3, Abishai runs. After the third hit David sinks to one knee. The giant lif
 Narrator: David grew tired, and the giant came to strike him. (2 Sam 21:15–16)
 UI (the time runs out): Abishai must be faster. Run to the king!
 UI: You are Abishai. Run to David and save him!
+UI (he reaches the king while they still stand): Drive off the Philistines round the king! Press OK!
 Part 4, for the king. Abishai stands between David and the giant. The giant is faster now, and his spear sticks for a shorter time. If he gets past Abishai to David, Abishai loses a heart and pushes him back. Four hits and the giant falls with a crash that shakes the screen.
 Abishai: Not my king! Get behind me, David!
 UI: Keep the giant away from David! Strike when his spear sticks.

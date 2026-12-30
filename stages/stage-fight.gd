@@ -296,7 +296,8 @@ func _allies_step(delta: float) -> void:
 		var foe: ActorSoldier = _foe_for(a, i)
 		var to: Vector2 = _ally_post(i)
 		if foe != null:
-			to = foe.position + foe.position.direction_to(a.position) * (ALLY_REACH - 20.0)
+			# Each has his own side, so two who share a man do not stand inside each other.
+			to = foe.position + foe.position.direction_to(a.position if a.position.distance_to(foe.position) > 160.0 else david.position.lerp(a.position, 0.5)).rotated(0.45 * (float(i) - 1.5)) * (ALLY_REACH - 20.0)
 			if a.timer <= 0.0 and a.position.distance_to(foe.position) <= ALLY_REACH:
 				a.timer = _ally_hit_sec
 				a.thrust = 1.0

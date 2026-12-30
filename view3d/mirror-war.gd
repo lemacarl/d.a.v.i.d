@@ -54,7 +54,7 @@ static func gear(n: Node3D, kind: StringName, look: StringName, h: float) -> voi
 			Kit3D.part(body, Kit3D.cyl_mesh(), Kit3D.LEATHER, Vector3(0.07, 0.6, -0.12) * h, Vector3(0.09, 0.32, 0.09) * h, Vector3(0, 0, -0.35))
 		&"captain":
 			var head: Node3D = body.get_node("Head") as Node3D
-			Kit3D.part(head, Kit3D.box_mesh(), Color(0.8, 0.18, 0.14), Vector3(0, 0.17, -0.02) * h, Vector3(0.03, 0.1, 0.24) * h)
+			Kit3D.part(head, Kit3D.box_mesh(), Color(0.8, 0.18, 0.14), Vector3(0, 0.145, -0.02) * h, Vector3(0.03, 0.12, 0.22) * h)
 			Kit3D._limb(body, "cloak", _draw_cloak, {"c": Color(0.62, 0.14, 0.14)}, h)
 
 
@@ -178,13 +178,29 @@ class Prop extends Mirror3D:
 				_live = MirrorWar.hero(&"old-king", u)
 				Props3D.kneel(_live, 1.08 * u, 0.35)
 				n.add_child(_live)
-			&"abishai", &"joab", &"israel":
+			&"abishai", &"joab", &"israel", &"ammonite":
 				var o: Dictionary = (MirrorWar.LOOKS[p.kind] as Dictionary) if MirrorWar.LOOKS.has(p.kind) else {"robe": Color(0.24, 0.42, 0.66), "hat_color": Color(0.7, 0.7, 0.74), "beard": Color(0.2, 0.14, 0.1)}
 				_live = Kit3D.person(o.merged({"height": 1.05 * u, "hat": &"helmet", "spear": true}))
 				n.add_child(_live)
 			&"shobach-falls":
-				_live = Kit3D.person((MirrorWar.LOOKS[&"shobach"] as Dictionary).merged({"height": 1.12 * u}))
+				_live = Kit3D.person((MirrorWar.LOOKS[&"shobach"] as Dictionary).merged({"height": 1.12 * u, "spear": true}))
+				MirrorWar.gear(_live, &"captain", &"shobach", 1.12 * u)
 				n.add_child(_live)
+			&"wreck":
+				# The captain's chariot, broken: one wheel off, the pole in the sand.
+				_live = Chariot.car(u, true)
+				_live.rotation = Vector3(0.3, 0.5, 0.35)
+				(_live.get_node("WheelR") as Node3D).position = Vector3(0.75, 0.05, 0.35) * u
+				(_live.get_node("WheelR") as Node3D).rotation = Vector3(0.15, 0, 0.1)
+				n.add_child(_live)
+			&"syrian-flag", &"israel-flag":
+				_live = Node3D.new()
+				n.add_child(_live)
+				var mine: bool = p.kind == &"israel-flag"
+				Kit3D._limb(_live, "flag", func(q: Ink3D.Pen) -> void:
+					q.rod(Kit3D.WOOD, Vector3(0, 0.85, 0), 1.7, 0.026, 0.02)
+					q.box("c", Vector3(0.28, 1.43, 0.0), Vector3(0.52, 0.44, 0.025), Vector3(0, 0.12, 0))
+					q.ball("sign", Vector3(0.28, 1.43, 0.02), Vector3(0.18, 0.18, 0.05), 10), {"c": Color(0.22, 0.38, 0.75) if mine else Color(0.24, 0.42, 0.33), "sign": Color(0.96, 0.82, 0.35) if mine else Color(0.75, 0.66, 0.5)}, u)
 			&"horn":
 				_live = Node3D.new()
 				n.add_child(_live)
@@ -213,8 +229,13 @@ class Prop extends Mirror3D:
 			&"kneeling-king":
 				node.rotation.y = view.yaw_for(feet(), Vector2.RIGHT)
 				_live.get_node("Body").scale.y = 1.0 + 0.02 * sin(view.clock * 5.0)
-			&"abishai", &"joab", &"israel":
-				node.rotation.y = view.yaw_for(feet(), Vector2.LEFT)
+			&"syrian-flag":
+				_live.rotation.z = -1.5 * p.state * p.state
+			&"abishai", &"joab", &"israel", &"ammonite":
+				node.rotation.y = view.yaw_for(feet(), Vector2.RIGHT if p.facing.x > 0.0 else Vector2.LEFT)
+				if p.state <= 0.0 and p.facing.x != 0.0:
+					# He holds his ground: spear against spear.
+					(_live.get_node("Body") as Node3D).rotation.x = 0.1 * maxf(0.0, sin(view.clock * 3.0 + p.position.y))
 				Kit3D.arms_up(_live, 0.5 if p.state > 0.0 else 0.0)
 			&"shobach-falls":
 				# He sways, then lies back on the ground.
@@ -264,14 +285,9 @@ class Chariot extends Mirror3D:
 			var horse: Node3D = MirrorWar.horse(h, Color(0.42, 0.26, 0.16) if x < 0.0 else Color(0.3, 0.2, 0.15))
 			horse.position = Vector3(x * 0.2, 0, 0.42) * h
 			_team.add_child(horse)
-		_car = Node3D.new()
+		_car = Chariot.car(h, c.boss)
 		_car.position = Vector3(0, 0, -0.62) * h
 		n.add_child(_car)
-		Kit3D._limb(_car, "chariot-car", _draw_car, {"wood": Color(0.55, 0.36, 0.2), "rim": Color(0.8, 0.62, 0.28), "face": Color(0.85, 0.68, 0.3) if c.boss else Color(0.3, 0.45, 0.36)}, h)
-		for x in [-1.0, 1.0]:
-			var w: Node3D = Kit3D._pivot(_car, "Wheel" + ("L" if x < 0.0 else "R"), Vector3(x * 0.36, 0.27, 0) * h)
-			w.rotation.z = PI * 0.5
-			Kit3D._limb(w, "wheel", Kit3D._draw_wheel, {}, h, false)
 		_crew = Node3D.new()
 		_car.add_child(_crew)
 		for i in 2:
@@ -307,6 +323,16 @@ class Chariot extends Mirror3D:
 		if c.free > 0.0 and c.free < 1.0:
 			for i in 2:
 				Props3D.trot(_team.get_child(i) as Node3D, view.clock * 15.0, 0.7)
+
+	## The car alone, on its two wheels.
+	static func car(h: float, boss: bool) -> Node3D:
+		var n: Node3D = Node3D.new()
+		Kit3D._limb(n, "chariot-car", _draw_car, {"wood": Color(0.55, 0.36, 0.2), "rim": Color(0.8, 0.62, 0.28), "face": Color(0.85, 0.68, 0.3) if boss else Color(0.3, 0.45, 0.36)}, h)
+		for x in [-1.0, 1.0]:
+			var w: Node3D = Kit3D._pivot(n, "Wheel" + ("L" if x < 0.0 else "R"), Vector3(x * 0.36, 0.27, 0) * h)
+			w.rotation.z = PI * 0.5
+			Kit3D._limb(w, "wheel", Kit3D._draw_wheel, {}, h, false)
+		return n
 
 	static func _draw_car(p: Ink3D.Pen) -> void:
 		p.box("wood", Vector3(0, 0.28, 0), Vector3(0.62, 0.05, 0.42))
@@ -346,6 +372,7 @@ static func _draw_horse(p: Ink3D.Pen) -> void:
 class Giant extends Mirror3D:
 	const HIGH: float = 1.8
 	var _spear: Node3D = null
+	var _blob: Node3D = null
 
 	func _init(s: CanvasItem, v: View3D) -> void:
 		super(s, v)
@@ -360,7 +387,7 @@ class Giant extends Mirror3D:
 			p.loft(Color(0.85, 0.62, 0.26), [[Vector3(0, -0.6, 0), 0.03, 0.03], [Vector3(0, -0.66, 0), 0.06, 0.018], [Vector3(0, -0.84, 0), 0.001, 0.001]], 6))
 		_spear.scale = Vector3.ONE * h
 		n.add_child(_spear)
-		Kit3D.blob_shadow(n, 0.3 * h)
+		_blob = Kit3D.blob_shadow(n, 0.3 * h)
 		return n
 
 	func update(_d: float) -> void:
@@ -369,6 +396,7 @@ class Giant extends Mirror3D:
 		var face: Vector2 = g.heading
 		yaw = lerp_angle(yaw, view.yaw_for(feet(), face), 0.2)
 		node.rotation = Vector3(0, yaw, 0)
+		_blob.visible = g.state != ActorGiant.State.FALL
 		var up: float = 0.0
 		var down: float = 0.0
 		match g.state:

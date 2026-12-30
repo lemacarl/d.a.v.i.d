@@ -72,6 +72,7 @@ class David extends Mirror3D:
 		var f: Vector2 = (src as ActorDavid).facing
 		if speed_px < 5.0 and f.length_squared() > 0.01:
 			yaw = lerp_angle(yaw, view.yaw_for(feet(), f), 0.2)
+		node.position.y += (src as ActorDavid).lift * k()
 		if (src as ActorDavid).bent and _body != null:
 			_body.rotation.x = 0.55 + 0.05 * sin(view.clock * 9.0)
 		elif _body != null and _worn == &"old-king":
@@ -475,6 +476,9 @@ class Soldier extends Scout:
 		_dizzy = MirrorActors.dizzy(n, 0.95 * k())
 		_who = _key()
 		return n
+
+	func feet() -> Vector2:
+		return super() + (src as ActorSoldier).slide
 
 	func _key() -> String:
 		return "%s|%s" % [(src as ActorSoldier).look, (src as ActorSoldier).kind]

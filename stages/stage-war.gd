@@ -65,6 +65,10 @@ var _set: String = ""
 var _veil: ColorRect = null
 var _opening: bool = false
 var _from: Vector2 = Vector2.ZERO
+## The slide of a man who was pushed (ActorSoldier.slide), px a second.
+## So long the words stay that say why the part begins again (Shepherd).
+const LOST_SEC: float = 3.0
+const SLIDE: float = 1100.0
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -147,9 +151,10 @@ static func spot(v: Variant, fallback: Vector2) -> Vector2:
 func _lay_out(i: int) -> void:
 	part = i
 	var c: Dictionary = cfg()
-	_clear_field()
 	var place: String = str(c.get("set", _set if not _set.is_empty() else def.param_string("set")))
 	var moved: bool = place != _set
+	_clear_field(moved or job == null)
+	_right = float(c.get("right", def.param_float("right", FIELD.end.x)))
 	if moved:
 		if not _set.is_empty():
 			_veil.modulate.a = 1.0
@@ -169,9 +174,12 @@ func _lay_out(i: int) -> void:
 	if c.has("start"):
 		if david.position.distance_to(spot(c["start"], david.position)) > 200.0 and job != null:
 			_veil.modulate.a = 1.0
+		if bool(c.get("veil", false)) and job != null:
+			_veil.modulate.a = 1.0
 		david.position = spot(c["start"], david.position)
 		david.set_facing(Vector2.RIGHT if david.position.x < 960.0 else Vector2.LEFT)
 	david.visible = true
+	david.lift = 0.0
 	allies_wait = false
 	var placed: Array[int] = []
 	var n: int = int(c.get("allies", def.param_int("allies", 0)))
@@ -208,8 +216,11 @@ func _announce() -> void:
 		request_sfx(&"harp")
 
 
-func _clear_field() -> void:
+## Beaten men who are still running keep running, unless the battle moves to another place (`all`).
+func _clear_field(all: bool = true) -> void:
 	for s in soldiers:
+		if not all and s.state == ActorSoldier.State.FLEE:
+			continue
 		s.state = ActorSoldier.State.GONE
 		s.visible = false
 		s.guarded = false
@@ -259,6 +270,10 @@ func lose_part(reason: StringName) -> void:
 	report_heal(1)
 	_lay_out(part)
 	_announce()
+	if not def.param_string("lostLine").is_empty():
+		# Time to read why it begins again.
+		show_tip("lostLine")
+		_rest_t = -LOST_SEC
 
 
 ## Tells a story event once in this stage.
@@ -278,6 +293,8 @@ func on_lines_drained() -> void:
 # --- One frame ---
 
 func _step(delta: float) -> void:
+	for s in soldiers:
+		s.slide = s.slide.move_toward(Vector2.ZERO, SLIDE * delta)
 	_veil.modulate.a = maxf(0.0, _veil.modulate.a - delta * 1.6)
 	if banner.visible:
 		banner.raise(delta)
@@ -381,6 +398,8 @@ func _goal_prompt() -> String:
 func prompt_of(c: Dictionary) -> String:
 	if not enemies_enabled() and not def.param_string("lambLine").is_empty():
 		# While the thing to do is still ahead the line only says where to walk (`walkLine`).
+		if c.has("lambPrompt"):
+			return str(c["lambPrompt"])
 		return "walkLine" if part < parts.size() - 1 and not def.param_string("walkLine").is_empty() else "lambLine"
 	return str(c.get("prompt", "goalLine"))
 
@@ -392,6 +411,15 @@ func share(n: int) -> int:
 	return maxi(1, ceili(float(n) * foe_share)) if n > 0 else 0
 
 
+## A place for a new man: one who has left the field, or else one who is running off it.
+func _take_soldier() -> ActorSoldier:
+	var s: ActorSoldier = free_soldier()
+	for r in (soldiers if s == null else []):
+		if r.state == ActorSoldier.State.FLEE:
+			return r
+	return s
+
+
 func free_soldier() -> ActorSoldier:
 	for s in soldiers:
 		if s.state == ActorSoldier.State.GONE:
@@ -401,7 +429,7 @@ func free_soldier() -> ActorSoldier:
 
 ## A man of `kind` comes in at `from` and goes to `to`. Null when eight are on the field already.
 func send(kind: StringName, look: StringName, from: Vector2, to: Vector2, courage: int = 0) -> ActorSoldier:
-	var s: ActorSoldier = free_soldier()
+	var s: ActorSoldier = _take_soldier()
 	if s == null:
 		return null
 	s.arm(kind, look)
@@ -409,7 +437,7 @@ func send(kind: StringName, look: StringName, from: Vector2, to: Vector2, courag
 	s.route = PackedVector2Array([to])
 	s._leg = 0
 	s.heading = from.direction_to(to)
-	s.courage = courage if courage > 0 else (1 if kind == &"archer" else _courage)
+	s.courage = courage if courage > 0 else (1 if kind == &"archer" else int(cfg().get("courage", _courage)))
 	s.timer = _rng.randf_range(0.3, 1.2) if kind == &"archer" else 0.0
 	return s
 
@@ -435,7 +463,7 @@ func _captain_step() -> void:
 		return
 	var men: int = 0
 	for s in soldiers:
-		if s != captain and (s.can_be_hit() or s.state == ActorSoldier.State.DOWN):
+		if s != captain and job.counts(s) and (s.can_be_hit() or s.state == ActorSoldier.State.DOWN):
 			men += 1
 	if men == 0 and not job.may_rally():
 		# The rest of his men are still on their way.
@@ -451,7 +479,7 @@ func _captain_step() -> void:
 		show_prompt(_goal_prompt())
 	_boss_bar.color = Color(0.6, 0.6, 0.6) if captain.guarded else Color(0.95, 0.55, 0.25)
 	_boss_bar.visible = true
-	_boss_bar.position = captain.position + Vector2(0, -215)
+	_boss_bar.position = captain.position + Vector2(0, -238)
 	_boss_bar.value = float(captain.courage) / float(_boss_max)
 
 
@@ -495,6 +523,7 @@ func _strike_soldier(s: ActorSoldier, from: Vector2) -> void:
 		s.rang = 1.0
 		request_sfx(&"bounce")
 		return
+	var was: Vector2 = s.position
 	super(s, from)
 	if s.courage > 0:
 		# These are no easy men: he springs back and comes again, and for a moment he wards off every blow. So
@@ -503,7 +532,26 @@ func _strike_soldier(s: ActorSoldier, from: Vector2) -> void:
 		s.timer = _ward_sec * 0.5 + float(get_feature(&"soldierRestSec", 0.0))
 		if s.kind == &"captain":
 			s.position = _keep_in(s.position + from.direction_to(s.position) * 60.0)
+		elif s.kind != &"archer" and _hunters() > _attackers_max:
+			# Others are at David already: he waits for his turn again.
+			s.state = ActorSoldier.State.PATROL
+			s.notice = 0.0
+		s.slide += was - s.position
 	job.on_hit(s)
+
+
+func _hunters() -> int:
+	var n: int = 0
+	for s in soldiers:
+		n += 1 if s.kind != &"archer" and s.is_hunting() else 0
+	return n
+
+
+## `fleeTo` (of the part or the stage) {look: [x, y]}: these run there when they are beaten, home through their gate.
+func _on_driven_off(s: ActorSoldier) -> void:
+	var to: Variant = BalanceData.as_dict(cfg().get("fleeTo", def.param_dict("fleeTo"))).get(String(s.look))
+	if to != null:
+		s.away = s.position.direction_to(spot(to, s.position + Vector2.RIGHT))
 
 
 func _foe_for(a: ActorSoldier, index: int) -> ActorSoldier:

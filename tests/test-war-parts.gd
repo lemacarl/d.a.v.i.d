@@ -18,6 +18,9 @@ func run(t: TestRunner) -> void:
 	_river(t)
 	_giant(t)
 	_saves(t)
+	_runners(t)
+	_sneak(t)
+	_lost_line(t)
 
 
 func _resume_at_every_banner(t: TestRunner) -> void:
@@ -162,3 +165,39 @@ func _saves(t: TestRunner) -> void:
 	var on: SaveModel = SaveModel.from_dict({"chapters_unlocked": 4, "run": {"chapter": 4, "stage_id": "4-5-ark"}})
 	t.eq([on.current_chapter(), str(on.run.get("stage_id", ""))], [4, "4-5-ark"], "a player before that keeps his place")
 	t.truthy(SaveModel.from_dict({"chapters_unlocked": 4, "finished": true}).finished, "who had finished stays finished")
+
+
+## Beaten men are seen running into the next part, and home through their gate.
+func _runners(t: TestRunner) -> void:
+	var s: StageWar = W.make("5-4-two-armies", M.NORMAL, "", 7, 3)[0]
+	var a: ActorSoldier = s.send(&"", &"ammonite", Vector2(1300, 800), Vector2(1300, 800))
+	a.run_away(Vector2(1400, 800))
+	s._on_driven_off(a)
+	t.truthy(a.away.x > 0.0 and a.away.y < 0.0, "an Ammonite runs for his gate")
+	s._lay_out(3)
+	t.eq(a.state, ActorSoldier.State.FLEE, "he is still running when the next part begins")
+	s.free()
+
+
+## 4.6: who walks straight through the camp is seen; behind a bush nobody sees him.
+func _sneak(t: TestRunner) -> void:
+	var s: StageWar = W.make("4-6-behind", M.NORMAL)[0]
+	for i in 200:
+		s.tick(W.DT)
+	s.input_dir = Vector2.RIGHT
+	for i in 200:
+		if (s.job as WarSneak).seen > 0:
+			break
+		s.david.position.y = 640.0
+		s.tick(W.DT)
+	t.truthy((s.job as WarSneak).seen > 0, "a lookout notices David in the open")
+	s.free()
+
+
+## Shepherd: a lost part says why it begins again.
+func _lost_line(t: TestRunner) -> void:
+	for q in [["5-2-salt", 1, &"banner-falls", "c5-2-falls"], ["5-4-two-armies", 1, &"line-breaks", "c5-4-line-breaks"], ["5-6-giant", 2, &"too-late", "c5-6-late"]]:
+		var pair: Array = W.make(q[0], M.SHEPHERD, "", 7, q[1])
+		(pair[0] as StageWar).lose_part(q[2])
+		t.truthy((pair[1]["ids"] as Array).map(func(x: Variant) -> String: return str(x)).has(q[3]), "%s says why the part begins again" % q[0])
+		(pair[0] as StageWar).free()

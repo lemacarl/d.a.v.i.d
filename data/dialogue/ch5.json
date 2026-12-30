@@ -257,6 +257,21 @@
       "text": "Cross the river. Wait behind rocks until the arrows stop!"
     },
     {
+      "id": "c5-5-tut-drive",
+      "speaker": "ui",
+      "text": "Drive them off! Press OK to use your spear."
+    },
+    {
+      "id": "c5-5-tut-down",
+      "speaker": "ui",
+      "text": "He is down! The battle is won!"
+    },
+    {
+      "id": "c5-5-tut-again",
+      "speaker": "ui",
+      "text": "He crashed! Make him do it once more!"
+    },
+    {
       "id": "c5-5-shobach",
       "speaker": "shobach",
       "text": "The king himself? Bring him to me!"
@@ -339,6 +354,11 @@
       "id": "c5-6-tut-run",
       "speaker": "ui",
       "text": "You are Abishai. Run to David and save him!"
+    },
+    {
+      "id": "c5-6-tut-block",
+      "speaker": "ui",
+      "text": "Drive off the Philistines round the king! Press OK!"
     },
     {
       "id": "c5-6-late",

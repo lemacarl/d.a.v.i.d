@@ -927,6 +927,7 @@ static func _lamp(s: Story) -> void:
 		s.cast["lampstand"] = stand
 		return
 	Sets3D.look(s.view, &"dawn")
+	Sets3D.ground_plane(s, Color(0.68, 0.57, 0.38)).position.y = 0.003
 	Sets3D.sky(s.view, s, Color(0.4, 0.36, 0.55), Color(1.0, 0.66, 0.4))
 	Sets3D.far_hills(s.view, s, Color(0.5, 0.42, 0.42), Color(0.5, 0.42, 0.3))
 	s.person("david", OLD_KING, MAN, Vector2(910, 860), 1.0)
@@ -965,13 +966,13 @@ static func _tick_lamp(s: Story) -> void:
 	for i in men.size():
 		var k: float = _k(s, 2.6 + 0.2 * float(i), 3.2 + 0.2 * float(i))
 		if k > 0.0:
+			# On one knee: the other foot stands before him.
 			Props3D.kneel(men[i], MAN, 0.3 * k)
-			(men[i].get_node("Body") as Node3D).position.y = -0.22 * MAN * k
-			for leg in ["LegL", "LegR"]:
-				var l: Node3D = men[i].get_node_or_null("Body/" + leg) as Node3D
-				if l != null:
-					l.rotation.x = 1.35 * k
-					l.scale.y = lerpf(1.0, 0.6, k)
+			(men[i].get_node("Body") as Node3D).position.y = -0.16 * MAN * k
+			(men[i].get_node("Body/LegL") as Node3D).rotation.x = 1.2 * k
+			(men[i].get_node("Body/LegL") as Node3D).scale.y = lerpf(1.0, 0.75, k)
+			(men[i].get_node("Body/LegR") as Node3D).rotation.x = -0.55 * k
+			(men[i].get_node("Body/LegR") as Node3D).scale.y = lerpf(1.0, 0.68, k)
 
 
 # ---------------------------------------------------------------- 5.7 the ending
