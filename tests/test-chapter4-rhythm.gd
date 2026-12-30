@@ -44,7 +44,7 @@ func _data(t: TestRunner) -> void:
 	t.truthy(d.param_float("notesPerMinute") > 0.0 and d.param_float("noteSpeed") > 0.0 and d.param_float("hitWindowSec") > 0.0, "the note numbers are data")
 	t.eq(d.beats(&"enter").size(), 2, "two entry beats: the story line, then how to play")
 	t.eq(str((d.beats(&"enter")[0] as Dictionary)["line"]), "c4-5-narr", "the entry beat is David danced before the LORD")
-	t.truthy(d.blessing_after, "4.5 offers Blessings after it (4.7 is the last playable stage)")
+	t.falsy(d.blessing_after, "4.7 is the last played stage of the chapter: no Blessing after it")
 
 
 func _hits_add_figures(t: TestRunner) -> void:
@@ -261,8 +261,8 @@ func _through_host(t: TestRunner) -> void:
 	t.truthy(s.hits > 10, "the bot hit the arrows (%d)" % s.hits)
 	for i in 100:
 		host._process(0.1)
-	t.eq(offered.size(), 1, "the Blessing cards follow 4.5 once the lines are shown")
-	t.truthy(RunState.awaiting_blessing, "...and the run waits for the pick")
+	t.eq(offered.size(), 0, "no Blessing cards after the last played stage")
+	t.eq(U.cur(RunState), "4-6-promise", "...the run goes on to God's promise once the lines are shown")
 	host.clear_stage()
 	host.free()
 	RunState.end_run()

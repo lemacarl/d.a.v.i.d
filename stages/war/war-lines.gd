@@ -6,7 +6,8 @@ extends WarFight
 ## there and the hero is away, slowly while he is there; when it is empty the part is lost.
 
 const X: Dictionary = {"left": 440.0, "right": 1480.0}
-const HERE: float = 520.0
+## So far from a line he no longer helps it: the middle of the field is far from both.
+const HERE: float = 420.0
 
 var bars: Dictionary = {}
 var call: int = 0

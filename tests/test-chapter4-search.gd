@@ -4,7 +4,7 @@ extends RefCounted
 ## without the clue params. No enemies, never fails, and no mode or Blessing changes the story.
 
 const U := preload("res://tests/ch4-play-util.gd")
-const ID: String = "4-7-lo-debar"
+const ID: String = "5-3-lo-debar"
 
 var _made: Array[Node] = []
 

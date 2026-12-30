@@ -215,7 +215,8 @@
       "blessingAfter": true,
       "blessingCards": {
         "normal": ["the-lord-is-my-shield", "the-kings-guard", "run-through-a-troop"],
-        "lamb": ["the-kings-guard", "run-through-a-troop", "harp-of-victory"]
+        "lamb": ["two-are-better", "run-through-a-troop", "harp-of-victory"],
+        "shepherd": ["the-kings-guard", "run-through-a-troop", "harp-of-victory"]
       },
       "next": "4-5-perazim"
     },
@@ -434,7 +435,7 @@
       "blessingAfter": true,
       "blessingCards": {
         "normal": ["he-goes-before-you", "men-of-gezer-road", "all-the-way-to-gezer"],
-        "lamb": ["men-of-gezer-road", "all-the-way-to-gezer", "harp-on-the-road"]
+        "lamb": ["walking-together", "all-the-way-to-gezer", "harp-on-the-road"]
       },
       "next": "4-6-chase",
       "onLose": { "target": "restart-stage", "message": "line:c4-4-again" }

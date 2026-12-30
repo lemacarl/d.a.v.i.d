@@ -101,7 +101,13 @@
     {"id": "the-lamp-of-israel", "name": "The Lamp of Israel", "effect": "Red warnings show earlier", "reference": "2 Sam 21:17", "modifiers": {"enemyTelegraphSec": 0.5}},
     {"id": "abishai-is-near", "name": "Abishai Is Near", "effect": "One more man helps in the fight", "reference": "2 Sam 21:17", "modifiers": {"companionCount": 1, "companionThrowsStones": true}},
     {"id": "strength-for-the-weary", "name": "Strength for the Weary", "effect": "The king walks 20% faster", "reference": "Isa 40:29", "modifiers": {"walkSpeedMult": 1.2}},
-    {"id": "harp-in-the-evening", "name": "Harp in the Evening", "effect": "The harp makes big rainbow rings", "reference": "Ps 141:2", "modifiers": {"harpRings": 3}}
+    {"id": "harp-in-the-evening", "name": "Harp in the Evening", "effect": "The harp makes big rainbow rings", "reference": "Ps 141:2", "modifiers": {"harpRings": 3}},
+    {"id": "two-are-better", "name": "Two Are Better", "effect": "A friend walks along", "reference": "Eccl 4:9", "modifiers": {"companionCount": 1}},
+    {"id": "walking-together", "name": "Walking Together", "effect": "A friend walks along", "reference": "Amos 3:3", "modifiers": {"companionCount": 1}},
+    {"id": "how-good-together", "name": "How Good Together", "effect": "A friend walks along", "reference": "Ps 133:1", "modifiers": {"companionCount": 1}},
+    {"id": "a-true-brother", "name": "A True Brother", "effect": "A friend walks along", "reference": "Prov 18:24", "modifiers": {"companionCount": 1}},
+    {"id": "through-the-waters", "name": "Through the Waters", "effect": "A friend walks along", "reference": "Isa 43:2", "modifiers": {"companionCount": 1}},
+    {"id": "one-lifts-the-other", "name": "One Lifts the Other", "effect": "A friend walks along", "reference": "Eccl 4:10", "modifiers": {"companionCount": 1}}
   ],
   "retired": [
     {"id": "smooth-stones", "name": "Smooth Stones", "effect": "Sling stones fly 25% faster", "reference": "1 Sam 17:40", "modifiers": {"stoneSpeedMult": 1.25}},

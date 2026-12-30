@@ -148,10 +148,10 @@ func _well_setup(t: TestRunner) -> void:
 	var s: StageBattle = pair[0]
 	t.eq(s.david.costume, &"mighty", "the player is one of the mighty men")
 	t.eq(s.allies.size(), 2, "with two comrades")
-	t.eq(s.foes_left(), 4, "four Philistines on their feet")
-	t.eq((pair[1]["ids"] as Array).slice(0, 2), [&"c4-4w-narr", &"c4-4w-david-thirst"], "the stronghold and David's wish")
+	t.eq(s.foes_left(), 6, "four Philistines and two archers on their feet")
+	t.eq((pair[1]["ids"] as Array).slice(0, 3), [&"c4-4w-heard", &"c4-4w-narr", &"c4-4w-david-thirst"], "the war begins, the stronghold and David's wish")
 	var order: Array = BalanceData.read_json("res://data/chapters/ch4.json")["stages"]
-	t.eq(order.find("4-4-well"), order.find("4-4-rephaim") + 1, "4.4b comes right after Rephaim")
+	t.eq(order.find("4-4-well"), order.find("4-5-perazim") - 1, "4.4 comes right before Baal-perazim")
 
 
 func _well_water(t: TestRunner) -> void:

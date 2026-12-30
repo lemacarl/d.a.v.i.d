@@ -105,7 +105,7 @@
       "blessingAfter": true,
       "blessingCards": {
         "normal": ["a-banner-for-those-who-fear-you", "joabs-brother", "over-the-hot-sand"],
-        "lamb": ["joabs-brother", "over-the-hot-sand", "song-of-the-lilies"]
+        "lamb": ["how-good-together", "over-the-hot-sand", "song-of-the-lilies"]
       },
       "next": "5-2-salt"
     },
@@ -269,7 +269,8 @@
       "modes": { "lamb": {"params": {"guideAfterWrong": 0}} },
       "blessingCards": {
         "normal": ["be-of-good-courage", "help-one-another", "run-to-the-horn"],
-        "lamb": ["help-one-another", "run-to-the-horn", "trumpet-and-harp"]
+        "lamb": ["a-true-brother", "run-to-the-horn", "trumpet-and-harp"],
+        "shepherd": ["help-one-another", "run-to-the-horn", "trumpet-and-harp"]
       },
       "next": "5-4-two-armies"
     },
@@ -401,7 +402,7 @@
       "blessingAfter": true,
       "blessingCards": {
         "normal": ["he-trains-my-hands", "all-israel-together", "feet-over-the-jordan"],
-        "lamb": ["all-israel-together", "feet-over-the-jordan", "harp-by-the-river"]
+        "lamb": ["through-the-waters", "feet-over-the-jordan", "harp-by-the-river"]
       },
       "next": "5-5-helam"
     },
@@ -527,7 +528,7 @@
       "blessingAfter": true,
       "blessingCards": {
         "normal": ["the-lamp-of-israel", "abishai-is-near", "strength-for-the-weary"],
-        "lamb": ["abishai-is-near", "strength-for-the-weary", "harp-in-the-evening"]
+        "lamb": ["one-lifts-the-other", "strength-for-the-weary", "harp-in-the-evening"]
       },
       "next": "5-6-giant"
     },

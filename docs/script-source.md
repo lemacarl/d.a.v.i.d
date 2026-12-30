@@ -4,7 +4,7 @@
  · 
 
 ## Overview
-Shepherd King follows David from the sheepfold at Bethlehem to the throne in Jerusalem in four chapters, each one a short run you can win in 10–15 minutes. Every story beat is drawn from 1 and 2 Samuel, and the reference sits beside each scene so the game can show it on screen.
+Shepherd King follows David from the sheepfold at Bethlehem to the throne in Jerusalem in five chapters, each one a short run you can win in 10–15 minutes. Every story beat is drawn from 1 and 2 Samuel, and the reference sits beside each scene so the game can show it on screen.
 Chapter | 
 David is… | 
 Core survival loop | 
@@ -29,7 +29,12 @@ Rescue at Ziklag |
 Anointed king over Israel | 
 Build and defend the kingdom | 
 Taking Jerusalem | 
-2 Sam 2; 5–7; 9 | 
+2 Sam 2; 5–7 | 
+5. The King's Battles | 
+King over all Israel, growing old | 
+Win long battles, part by part | 
+The last giant | 
+2 Sam 8–10; 21–22 | 
 How the roguelike loop carries the story. Each chapter is split into short stages (nights, days or hideouts). Between stages David picks one of three Blessing cards, so every run plays a little differently. If David falls, the run restarts from the chapter's first stage with a short encouragement line; finishing a chapter unlocks the next one for good.
 Controls (TV remote only). D-pad moves David. OK uses the main action for the chapter (sling, harp, hide, command). Back pauses. Nothing ever needs two buttons at once.
 Playing at three ages.
@@ -392,7 +397,8 @@ Narrator (end): David got back everything. Nothing was missing. (1 Sam 30:19)
 Chapter complete: "Chapter 3 complete — The Fugitive. Next: The King."
 
 ## Chapter 4: The King
-David mourns Saul and Jonathan, becomes king, takes Jerusalem, brings the ark home with dancing, receives God's promise, and shows kindness to Jonathan's son. The chapter ends by pointing forward to the Son of David whose kingdom never ends. Main action: OK commands David's men or acts.
+David mourns Saul and Jonathan, becomes king, takes Jerusalem, breaks the Philistines in the valley of Rephaim, brings the ark home with dancing and receives God's promise. Main action: OK commands David's men or acts.
+The battles of chapters 4 and 5 have parts. Each part begins with David's banner going up: whoever falls starts again at the last banner. One heart comes back between two parts (not in Hard). Soldiers run away; nobody is badly hurt. Shepherd: about half the enemies, slower, one hit each, and David cannot fall. Lamb: no enemies, a short walk and the last action. Everyone hears the same story lines; only the instructions on the screen change.
 
 ### 4.1 Opening — sad news
 Grey sky. A messenger runs up to David.
@@ -423,11 +429,61 @@ UI: Follow the gold arrow to the water shaft. Watch out for falling rocks!
 The shaft is climbed — Narrator: David's men climbed up through the shaft and opened the gate!
 UI: The last guards! Drive them off and the city is yours.
 UI: The way is free. Walk in through the gate!
+A banner goes up when the gate shuts and again when it opens from inside. If David falls, he starts again at the last banner.
+The fortress of Zion (its own stage, 4-3-zion). Inside the gate two shield men come, one after the other: the first shields in the game. A shield stops every hit from the front, but drops for a moment right after the man strikes. Then the leader of the guards fights with one more shield man beside him; he takes four hits.
+UI: His shield stops your spear! Strike right after he does!
+UI (the leader comes): Drive the leader of the guards away!
+UI (Lamb): Walk to the tower of Zion.
+Leader of the guards: You came through the water shaft? Impossible!
+David: The LORD opened the way for us!
+David's banner goes up on the tower.
 Narrator: David took the stronghold of Zion. It became the city of David. (2 Sam 5:7)
 
-### 4.4 Stage 2 — the sound in the treetops
-The Philistines gather in the valley of Rephaim.
+### 4.4 Stage 2 — water from Bethlehem
+Evening. The Philistines hold Bethlehem (2 Sam 23:13–17). The player is one of David's three mighty men, and the other two fight beside him. The Philistines are awake: the three break through them to the well (2 Sam 23:16), stand beside it to draw the water, and carry it back to David at the cave while more Philistines come after them. The spear (OK) drives soldiers off. In Lamb mode there are no soldiers.
+UI (Lamb): Walk to the well, stand beside it to draw the water, and bring it back to David.
+UI (the first soldier attacks): The Philistines are awake! Press OK to use your spear, and step back when they strike.
+UI (with the water): Carry the water home to David, at the cave on the left!
+Two archers stand by the well and shoot along red lanes, while the player draws the water and on the way home. A banner goes up when the jug is full.
+Narrator: The Philistines heard David was king. They came for him. (2 Sam 5:17)
+UI (the first archer aims): Archers! Step out of the red lane!
+Narrator: The Philistines held Bethlehem, and David was in his stronghold. (2 Sam 23:14)
+David: Oh, for a drink from the well of Bethlehem by the gate! (2 Sam 23:15)
+UI: Fight your way to the well and stand beside it to draw the water!
+The jug is taken — Mighty man: Got it! Now back to David!
+Back at the stronghold — Narrator: David would not drink it. He poured it out to the LORD. (2 Sam 23:16)
+David: These men risked their lives for this water.
+
+### 4.5 Stage 3 — Baal-perazim, the breakthrough
+(2 Sam 5:17-21)
+The wide valley of Rephaim. Philistine tents and wooden idols stand on the right. David's banner is on the left.
+Narrator: The Philistines filled the valley of Rephaim. (2 Sam 5:18)
+David: LORD, will you give them into my hand? (2 Sam 5:19)
+Gold light: Go up. I will surely give them into your hand. (2 Sam 5:19)
+Part 1, the valley. Eight Philistines come from the tents in pairs. Three of David's men fight beside him.
+UI: The Philistines are coming! Press OK to use your spear.
+Part 2, the wall. Six shield men stand shoulder to shoulder and march left. They stop, strike together, and lower their shields for a moment. One shield glows: that is the weak place. Each good hit sends one man running and the wall closes up, a little faster. Three hits break it. If the wall reaches David's banner, he loses a heart and the wall starts again.
+Abishai: Their shields are like a wall!
+UI: Wait until they strike. Then hit the glowing shield with OK!
+David: Again! The wall is cracking!
+Part 3, the breakthrough. The wall bursts. David's men pour through the gap like water. Six more Philistines and a captain make a last stand at the tents.
+UI: The wall is broken! Drive the captain away from the tents.
+When the field is clear, David walks to the three idols and presses OK beside each one to put it in the fire.
+UI: Walk to the idols and press OK to burn them.
+David: The LORD broke through my enemies like a flood! (2 Sam 5:20)
+Narrator: David named it Baal-perazim, the place of breaking through. (2 Sam 5:20)
+Narrator: The Philistines left their idols behind, and David burned them. (2 Sam 5:21)
+UI (Lamb): Walk to the idols and press OK to burn them.
+
+### 4.6 Stage 4 — the treetops and the chase
+The same valley (2 Sam 5:22-23, then 2 Sam 5:24-25), with a wood of mulberry trees behind the Philistine camp. Three stages, one after the other: behind the camp, the treetops, the chase.
+Narrator: But the Philistines came back to the valley again. (2 Sam 5:22)
 David: LORD, shall I go up against them?
+Gold light: Do not go straight up. Circle round behind them. (2 Sam 5:23)
+Part 1, behind the camp. David leads his men along the edge of the valley to the trees. Four lookouts walk the edge of the camp. If one sees David, he goes back to the last bush.
+UI: Lead your men behind the camp. Stay out of sight!
+UI (Lamb): Lead your men round the camp to the trees.
+Part 2, the sound in the treetops.
 Gold light: When you hear marching in the treetops, then go. (2 Sam 5:23–24)
 Patience stage: the trees sway on screen and the speaker plays wind. Pressing OK too early does nothing but make David's men say "Not yet!" When the treetops rustle with a marching sound, press OK and David's army charges; the Philistines flee.
 
@@ -441,34 +497,75 @@ A sign heard — Narrator: The Philistines fall back! Wait for the next sign.
 Sometimes only one, two or three trees glow and nobody marches. Pressing OK then is a false start too.
 The first false sign — Narrator: Only some of the trees glow. That is not the sign. Wait...
 Every sign missed lets the Philistines come closer. Three missed in a row — UI: The Philistines came too close. Listen for the LORD's sign and be quick!
+Part 3, the chase. After the third sign the army charges and the Philistines run. David chases them across three fields. In each field four or five turn round to fight, and David has 45 seconds to beat them before the next group is ready. A captain and two shield men wait at the gate of Gezer. If the time runs out, that field starts again.
+UI (between two fields): After them! Run on to the right!
+UI (the time runs out): They were ready for you. Beat them before the time runs out!
+UI: They are running! Follow them and press OK to fight!
+David's men: The LORD goes ahead of us! (2 Sam 5:24)
+Narrator: David chased them all the way from Geba to Gezer. (2 Sam 5:25)
+UI (Lamb): They are running! Walk after them to the gate.
 
-### 4.4b Stage — water from Bethlehem
-Evening. The Philistines hold Bethlehem (2 Sam 23:13–17). The player is one of David's three mighty men, and the other two fight beside him. The Philistines are awake: the three break through them to the well (2 Sam 23:16), stand beside it to draw the water, and carry it back to David at the cave while more Philistines come after them. The spear (OK) drives soldiers off. In Lamb mode there are no soldiers.
-UI (Lamb): Walk to the well, stand beside it to draw the water, and bring it back to David.
-UI (the first soldier attacks): The Philistines are awake! Press OK to use your spear, and step back when they strike.
-UI (with the water): Carry the water home to David, at the cave on the left!
-Narrator: The Philistines held Bethlehem, and David was in his stronghold. (2 Sam 23:14)
-David: Oh, for a drink from the well of Bethlehem by the gate! (2 Sam 23:15)
-UI: Fight your way to the well and stand beside it to draw the water!
-The jug is taken — Mighty man: Got it! Now back to David!
-Back at the stronghold — Narrator: David would not drink it. He poured it out to the LORD. (2 Sam 23:16)
-David: These men risked their lives for this water.
-
-### 4.5 Stage 3 — the ark comes home
+### 4.7 Stage 5 — the ark comes home
 A joyful parade. Priests carry the ark of the covenant. Trumpets and singing.
 Narrator: David danced before the LORD with all his might. (2 Sam 6:14)
 The rhythm stage again, now a celebration: arrow prompts (up, down, left, right) make David dance, and every hit adds musicians and dancers to the parade. Misses never end the stage; all three boys can play it.
 Narrator: When an arrow reaches the gold circle, press that arrow on the remote.
 
-### 4.6 Cutscene — God's promise
+### 4.8 Cutscene — God's promise
 Night. David in his palace. Nathan stands before him.
 David: I live in a house of cedar, but God's ark lives in a tent.
 Nathan: The LORD says: I will build a house for you.
 Gold light. Caption: "Thy throne shall be established for ever." — 2 Samuel 7:16
 David kneels in his palace.
 David: Who am I, O Lord GOD, that you have brought me this far? (2 Sam 7:18)
+Chapter complete: "Chapter 4 complete — The King. Next: The King's Battles."
 
-### 4.7 Final stage — kindness to Mephibosheth
+## Chapter 5: The King's Battles
+King over all Israel, growing old. David wins long battles against the armies round Israel, shows kindness to Jonathan's son between them, and grows tired in his last fight, where Abishai saves him. The chapter ends by pointing forward to the Son of David whose kingdom never ends. Core loop: Win long battles, part by part. Boss: The last giant. Scripture: 2 Sam 8–10; 21–22. Main action: OK uses the spear or acts.
+
+### 5.1 Stage 1 — the chariots of Zobah
+(2 Sam 8:3-8)
+A dry plain in the north with three heaps of rocks. Dust rises on the horizon.
+Narrator: King Hadadezer of Zobah had a thousand chariots. (2 Sam 8:4)
+David: Some trust in chariots. We trust the name of the LORD! (Ps 20:7)
+Part 1, the foot soldiers. Six soldiers and two archers come first. The archers stay back and shoot along red lanes.
+UI: Step out of red lanes. Press OK to use your spear.
+Part 2, the chariots. Three chariots, one after another. Each turns at the edge and charges again, faster each time. David stands in front of rocks and steps aside. The chariot crashes, its horses run free, and the two men in it fight on foot.
+Abishai: Here they come! Get out of the lane!
+UI: Stand before the rocks. Step aside when the red lane appears!
+UI: The chariot is stuck! Press OK to drive them off!
+Part 3, the second army. While the last chariot is still charging, eight Syrians come in from the left, behind David.
+Narrator: Syrians came from Damascus to help the king of Zobah. (2 Sam 8:5)
+UI: They are behind you! Turn around and press OK!
+Part 4, the golden shields. Hadadezer's guard: four shield men with golden shields, and a captain.
+UI: Their shields stop your spear! Strike right after they do!
+UI: Walk to the golden shields. Press OK to take them.
+David: Stand firm! The LORD is with us!
+Narrator: The LORD kept David safe wherever he went. (2 Sam 8:6)
+Narrator: David took the golden shields and brought them to Jerusalem. (2 Sam 8:7)
+UI (Lamb): Walk to the golden shields. Press OK to take them.
+
+### 5.2 Stage 2 — the Valley of Salt
+(1 Chr 18:12-13; Psalm 60)
+A narrow white valley between high cliffs, bright and hot. Israel's banner stands alone in the middle.
+Narrator: In the Valley of Salt, the men of Edom waited.
+Soldier: There are too many! We are scattered! (Ps 60:1)
+Part 1, the ambush. Archers shoot from the cliffs, where David cannot reach them. He runs from rock to rock to the banner while four Edomites block the way.
+UI: Run to the banner. Hide behind rocks when arrows fly!
+David: God has given us a banner. Stand by it! (Ps 60:4)
+Part 2, hold the banner. Ninety seconds. Sixteen Edomites come from the left, the right and the far end, at most six at a time. Any who reach the banner pull at it, and a bar over it shrinks. David cannot be everywhere, so he must choose which side to help. A jar of water at the cliff gives back one heart, once. If the banner falls, this part starts again.
+UI: Keep them from the banner! Press OK to use your spear.
+Abishai: Hold on, my king! My men are nearly there!
+Part 3, the horn. A captain and six men make the last push. David fights his way back to the banner and blows the horn. Abishai's men sweep down the valley and the Edomites run.
+UI: The last push! Drive the captain and his men back!
+UI (the banner falls): The banner fell. Stay close to it and try again!
+UI: The horn is ready! Go to the banner and press OK.
+David: Through God we shall do valiantly! (Ps 60:12)
+Narrator: Abishai won the battle in the Valley of Salt. (1 Chr 18:12)
+Narrator: And the LORD kept David safe wherever he went. (1 Chr 18:13)
+UI (Lamb): Walk to the banner and press OK to blow the horn.
+
+### 5.3 Stage 3 — kindness to Mephibosheth
 David: Is anyone left from Saul's family? I want to be kind for Jonathan's sake. (2 Sam 9:1)
 Gentle search stage: walk through the village of Lo-debar, talk to villagers (OK), and follow their hints to Mephibosheth's house. No enemies.
 Mephibosheth: Why would the king be kind to someone like me?
@@ -483,7 +580,78 @@ Villager: He hurt his feet when he was little. Be gentle with him. (2 Sam 4:4)
 Villager: Careful! There are two blue doors in our town.
 A wrong door — Villager: No one by that name lives here. / Villager: Not here, my lord. Try another door.
 
-### 4.8 Ending
+### 5.4 Stage 4 — two armies at once
+(2 Sam 10:6-14)
+The gate of the Ammonite city is on the right. The Syrians fill the open field on the left. Israel stands between them. The player is Joab, David's commander, as the player is one of the mighty men in 4.4.
+Narrator: David sent kind words to Ammon. Their king shamed his messengers. (2 Sam 10:2–4)
+Narrator: Then Ammon hired the Syrians, and two armies marched out. (2 Sam 10:6–8)
+Soldier: Joab! They are in front of us and behind us! (2 Sam 10:9)
+Joab: If they are too strong for me, help me. (2 Sam 10:11)
+Joab: If they are too strong for you, I will come. (2 Sam 10:11)
+Joab: Be brave! Let us fight for our people and God's cities! (2 Sam 10:12)
+Part 1, the Syrians. Joab and two men face eight Syrians, two of them archers. Abishai holds the gate side alone.
+UI: You are Joab. Press OK to drive the Syrians back!
+Part 2, the two lines. Each side has a bar that shrinks while Joab is away. Abishai's horn calls Joab to the right, then his own men call him back to the left. There are four calls, each closer together, with ten enemies on each side in all. If either bar runs out, this part starts again.
+UI: Abishai's horn! Run to him on the right and help!
+Abishai: You came! Together now, brother!
+UI: Your men are calling! Run back to the left!
+UI (a line breaks): A line has broken. Listen, and run to the horn!
+Part 3, the break. The Syrian captain attacks with four shield men. When he runs, all the Syrians run. The Ammonites see it, and Joab and Abishai drive the last six back through their gate together.
+UI: Drive off the shield men, then their captain!
+UI: Drive the Ammonites back through their gate!
+Joab: The Syrians are running! Now the gate!
+Narrator: The Syrians ran. Then the Ammonites ran into their city. (2 Sam 10:13–14)
+UI (Lamb): You are Joab. Walk to Abishai. Press OK to greet him.
+
+### 5.5 Stage 5 — the Jordan and Helam
+(2 Sam 10:15-19)
+Dawn at the river Jordan. David, in armour and crown, stands in front of the whole army.
+Narrator: The Syrians came back with a bigger army and Captain Shobach. (2 Sam 10:15–16)
+Narrator: So King David himself led all Israel over the Jordan. (2 Sam 10:17)
+David: The LORD is my strength. Follow me across!
+Part 1, the river. The water pushes David downstream, as the brook did in 2.5. Four archers on the far bank shoot together, rest, and shoot again. David goes from rock to rock between the arrows, then drives the archers off.
+UI: Cross the river. Wait behind rocks until the arrows stop!
+Part 2, the battle line. Twelve Syrians: shield men in front, archers behind, and one chariot that keeps crossing the field. David can lure the chariot into the shield men to open their line.
+Shobach: The king himself? Bring him to me!
+UI: Let the chariot chase you into their shields!
+Part 3, Shobach's chariot. Shobach rides the fastest chariot yet and turns once in the middle of a charge. He must crash twice.
+UI: Make his chariot hit the rocks. Step out of its lane!
+Part 4, Shobach on foot. He takes eight hits and has two attacks: a long thrust down a red lane, and a wide swing inside a red ring. After every third hit he shouts and two of his men come back. While they stand beside him, his shield is up.
+Shobach: Syrians, to me! Stand and fight!
+UI: First drive his men off. Then press OK to strike Shobach!
+Shobach sways and falls behind his broken chariot. The Syrians drop their banners and run.
+Narrator: Shobach fell, and the whole Syrian army ran. (2 Sam 10:18)
+Narrator: Their kings made peace with Israel. (2 Sam 10:19)
+UI (Lamb): Walk across the river to the banner on the other side.
+
+### 5.6 Stage 6 — the last giant
+(2 Sam 21:15-17)
+Evening light. David has grey in his beard. Across the field stands a giant in new bronze armour, with a huge bronze spear.
+Narrator: Years went by. The Philistines came to fight once more. (2 Sam 21:15)
+David: My arms are heavy, but the LORD is strong.
+Part 1, the tired king. Ten Philistines. David now has a breath bar: each thrust uses some, and it fills again when he stands still. Pressing OK too often leaves him bent over, unable to strike for two seconds.
+UI: David gets tired. Stand still to catch your breath!
+Part 2, Ishbi-benob. David's spear bounces off the new armour. The giant stabs at a red circle, and sometimes his spear sticks in the ground. That is the only time to hit him. David must land three hits while two Philistines keep coming.
+Ishbi-benob: You beat Goliath. You will not beat me!
+UI: Step out of the red circle! Strike when his spear sticks.
+UI: His spear is stuck! Press OK now!
+Part 3, Abishai runs. After the third hit David sinks to one knee. The giant lifts his spear and walks slowly towards him. The picture jumps across the field and the player is now Abishai. He has 45 seconds to fight past six Philistines and reach the king. If time runs out, the picture fades before anything happens and this part starts again. The clock runs in Shepherd mode too.
+Narrator: David grew tired, and the giant came to strike him. (2 Sam 21:15–16)
+UI (the time runs out): Abishai must be faster. Run to the king!
+UI: You are Abishai. Run to David and save him!
+Part 4, for the king. Abishai stands between David and the giant. The giant is faster now, and his spear sticks for a shorter time. If he gets past Abishai to David, Abishai loses a heart and pushes him back. Four hits and the giant falls with a crash that shakes the screen.
+Abishai: Not my king! Get behind me, David!
+UI: Keep the giant away from David! Strike when his spear sticks.
+Narrator: Abishai saved David, and the giant fell. (2 Sam 21:17)
+David's men help him up and kneel around him.
+David's men: No more battles, my king. You are Israel's light! (2 Sam 21:17)
+Narrator: David's men beat three more giants after that. (2 Sam 21:18–22)
+A lamp is lit beside David. He takes up his harp.
+David: The LORD is my lamp. He lights my darkness. (2 Sam 22:29)
+Caption: "The LORD is my rock, and my fortress, and my deliverer." — 2 Samuel 22:2
+UI (Lamb): You are Abishai. Walk to David. Press OK to help him.
+
+### 5.7 Ending
 King David on the height of Zion, all Israel before him.
 Narrator: The shepherd boy became the shepherd of all Israel.
 David with his young son Solomon beside the throne.
