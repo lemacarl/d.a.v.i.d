@@ -11,6 +11,8 @@ func run(t: TestRunner) -> void:
 	_stages_show_every_line(t)
 	_gold_waits_its_turn(t)
 	_repeated_pending_line_deduped(t)
+	_spoken_lines_are_heard_out(t)
+	_every_story_line_is_recorded(t)
 
 
 func _recorder(q: LineQueue) -> Array:
@@ -156,3 +158,41 @@ func _repeated_pending_line_deduped(t: TestRunner) -> void:
 	q.tick(3.1)
 	q.tick(3.1)
 	t.eq(shown, ["busy", "Got you!"], "identical pending lines are queued once")
+
+
+## A line stays until its recording has been heard; God's words and a verse of its own are spoken too.
+func _spoken_lines_are_heard_out(t: TestRunner) -> void:
+	var q: LineQueue = LineQueue.new()
+	var shown: Array = _recorder(q)
+	var voiced: Array = []
+	q.narration_started.connect(func(id: StringName) -> void: voiced.append(id))
+	q.voice_seconds = func(id: StringName) -> float: return 5.0 if id == &"long" else 0.0
+	q.push(&"narrator", "one", "", false, &"long")
+	q.push(&"narrator", "two", "", false, &"silent")
+	q.tick(5.2)
+	t.eq(shown, ["one"], "a line waits for its recording to end")
+	q.tick(0.2)
+	t.eq(shown, ["one", "two"], "the next line follows once it has been said")
+	q.tick(3.1)
+	t.truthy(q.is_idle(), "a line without a recording keeps the reading time")
+	q.request_gold("gold words", "ref", 4.0, &"long")
+	q.tick(4.5)
+	t.falsy(q.is_idle(), "God's words are held until they have been said")
+	q.tick(1.0)
+	q.request(&"caption", "verse", "ref", &"verse")
+	q.request(&"caption", "verse", "ref")
+	t.eq(voiced, [&"long", &"silent", &"long", &"verse"], "only a caption with an id of its own is spoken")
+
+
+func _every_story_line_is_recorded(t: TestRunner) -> void:
+	var ids: Dictionary = {}
+	for n in range(1, 5):
+		for l in (BalanceData.read_json("res://data/dialogue/ch%d.json" % n)["lines"] as Array):
+			var id: String = str((l as Dictionary)["id"])
+			if str((l as Dictionary)["speaker"]) == "ui":
+				continue
+			ids[id + ".ogg"] = true
+			var sec: float = Audio.narration_seconds(StringName(id))
+			t.truthy(sec > 0.3 and sec < 12.0, "%s has a recording of a sensible length (%.1f s)" % [id, sec])
+	for f in DirAccess.get_files_at("res://audio/narration"):
+		t.truthy(f.ends_with(".import") or ids.has(f), "recording %s belongs to a line" % f)

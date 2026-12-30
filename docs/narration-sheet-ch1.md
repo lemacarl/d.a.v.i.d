@@ -1,5 +1,7 @@
 # Narration recording sheet (Chapter 1)
 
+The lines are now read by AI voices (`tools/make-voices.py`). This sheet is only needed to replace one with a person's recording: save it over the file of the same name.
+
 Record each line in a calm, warm, slow voice (the Narrator: like a bedtime story). Name each file with the id, e.g. `c1-1-narr-long-ago.ogg`. Lines are short (under 12 words where the script allows). Text is verbatim from the script; do not change it.
 
 Chapters 2 to 4 sheets are added when their data lands.

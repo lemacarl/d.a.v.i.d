@@ -540,10 +540,12 @@ func _wait(kind: Wait, seconds: float) -> void:
 	_wait_total = seconds
 
 
-## How long a line stays when nobody presses OK: never shorter than the subtitle box holds its words.
+## How long a line stays when nobody presses OK: never shorter than the subtitle box holds its words
+## or than it takes to say them.
 func _wait_line(beat: Dictionary) -> void:
 	var text: String = str(StageUtil.line_of(str(beat.get("line", ""))).get("text", ""))
-	_wait(Wait.LINE, maxf(float(beat.get("seconds", _line_sec)), LineQueue.hold_for(text)))
+	var hold: float = maxf(float(beat.get("seconds", _line_sec)), LineQueue.hold_for(text))
+	_wait(Wait.LINE, LineQueue.hold_with_voice(hold, voice_seconds, StringName(str(beat.get("line", "")))))
 
 
 func _show_line(beat: Dictionary, gold: bool) -> void:
@@ -551,7 +553,7 @@ func _show_line(beat: Dictionary, gold: bool) -> void:
 	if l.is_empty():
 		return
 	if gold:
-		request_gold_light(str(l.get("text", "")), str(l.get("reference", "")), float(beat.get("seconds", 0.0)))
+		request_gold_light(str(l.get("text", "")), str(l.get("reference", "")), float(beat.get("seconds", 0.0)), StringName(str(l.get("id", ""))))
 	else:
 		emit_story_line(l)
 

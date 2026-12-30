@@ -70,7 +70,7 @@ The game is fully offline: the exported app requests no permissions (no INTERNET
 | `autoload/` | RunState, SaveData, Settings, Audio singletons |
 | `model/`, `modifiers/` | Run model and Blessing / mode modifiers |
 | `data/` | All story, stage, balance, audio and Blessing data (JSON) |
-| `audio/` | Music (one track per kind of scene, made by `tools/make-music.py`) and sound effects (CC0); narration goes in `audio/narration/` |
+| `audio/` | Music (one track per kind of scene, made by `tools/make-music.py`) and sound effects (CC0); the spoken lines, one per line id, are in `audio/narration/` (made by `tools/make-voices.py`) |
 | `tests/` | Headless test suite and data fidelity check |
 | `tools/` | Icon generator, music generator |
 | `docs/` | Design and engineering documents |

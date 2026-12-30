@@ -56,7 +56,7 @@ func _setup(stage: StageBase, stage_id: String, mode: RunModel.Mode, blessing: S
 	stage.hit_taken.connect(func(_n: int) -> void: rec["hits"] = int(rec["hits"]) + 1)
 	stage.line_requested.connect(func(_s: StringName, _tx: String, _r: String, id: StringName) -> void: (rec["ids"] as Array).append(id))
 	stage.sfx_requested.connect(func(cue: StringName) -> void: (rec["sfx"] as Array).append(cue))
-	stage.gold_light_requested.connect(func(_tx: String, _r: String, sec: float) -> void: (rec["gold"] as Array).append(sec))
+	stage.gold_light_requested.connect(func(_tx: String, _r: String, sec: float, _id: StringName) -> void: (rec["gold"] as Array).append(sec))
 	var rm: RunModel = RunModel.new()
 	rm.mode = mode
 	rm.rng_seed = seed_value
@@ -419,7 +419,8 @@ func _audio_data(t: TestRunner) -> void:
 	t.near(float((buses["Sfx"] as Dictionary)["baseDb"]), -6.0, "sfx bus about -6 dB")
 	t.truthy(bool(((d["cues"] as Dictionary)["music-main"] as Dictionary)["loop"]), "music loops")
 	t.eq(Audio.narration_path(&"c1-2-sunrise"), "res://audio/narration/c1-2-sunrise.ogg", "narration path is audio/narration/<line-id>.ogg")
-	Audio.narrate(&"c1-2-sunrise")
+	Audio.narrate(&"no-such-line")
+	t.eq(Audio.narration_seconds(&"no-such-line"), 0.0, "a line without a recording takes no speaking time")
 	Audio.narrate(&"")
 	Audio.play_sfx(&"no-such-cue")
 	t.truthy(true, "missing narration and unknown cues are silent no-ops")

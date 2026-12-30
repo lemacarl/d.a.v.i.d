@@ -16,7 +16,7 @@ signal followers_scattered(count: int)
 ## line_id is the data line id (empty for lines that have no recording, such as a verse caption).
 signal line_requested(speaker: StringName, text: String, reference: String, line_id: StringName)
 ## seconds = hold time from the data beat (0 = the data default).
-signal gold_light_requested(text: String, reference: String, seconds: float)
+signal gold_light_requested(text: String, reference: String, seconds: float, line_id: StringName)
 ## A sound cue id from data/audio.json. The host plays it; a stage never plays sound itself.
 signal sfx_requested(cue: StringName)
 ## A music cue for the host to play now (guards give chase); an empty cue means the stage's own music again.
@@ -45,6 +45,8 @@ var _prompt_covered: bool = false
 ## Set by the host before begin(): the stage may hold its timed phases until the host line queue
 ## has shown the lines requested while beginning (see on_lines_drained).
 var wait_for_lines: bool = false
+## Set by the host: seconds of the recording of a line id (0 = none), for stages that time their own lines.
+var voice_seconds: Callable = Callable()
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -256,8 +258,8 @@ func emit_story_line(l: Dictionary) -> void:
 	request_line(&"caption", caption, reference)
 
 
-func request_gold_light(text: String, reference: String = "", seconds: float = 0.0) -> void:
-	gold_light_requested.emit(text, reference, seconds)
+func request_gold_light(text: String, reference: String = "", seconds: float = 0.0, line_id: StringName = &"") -> void:
+	gold_light_requested.emit(text, reference, seconds, line_id)
 
 
 ## Plays the data beats of an event trigger ("start", "win", ...): narration, dialogue,
@@ -277,7 +279,7 @@ func play_event(trigger: StringName) -> Array:
 			if l.is_empty():
 				continue
 			if t == "gold-light":
-				request_gold_light(str(l.get("text", "")), str(l.get("reference", "")), float(beat.get("seconds", 0.0)))
+				request_gold_light(str(l.get("text", "")), str(l.get("reference", "")), float(beat.get("seconds", 0.0)), StringName(str(l.get("id", ""))))
 			else:
 				emit_story_line(l)
 		else:

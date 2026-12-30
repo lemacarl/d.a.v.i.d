@@ -124,7 +124,7 @@ func _gold_light_and_caption(t: TestRunner) -> void:
 	var s: StageCutscene = pair[0]
 	var gold: Array = []
 	var order: Array = []
-	s.gold_light_requested.connect(func(tx: String, r: String, sec: float) -> void:
+	s.gold_light_requested.connect(func(tx: String, r: String, sec: float, _id: StringName) -> void:
 		gold.append([tx, r, sec])
 		order.append("gold"))
 	s.line_requested.connect(func(_sp: StringName, _tx: String, _r: String, id: StringName) -> void: order.append(str(id)))
