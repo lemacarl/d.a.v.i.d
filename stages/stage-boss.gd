@@ -77,6 +77,7 @@ var _enrage_rest: float = 1.0
 var _rock: ActorRocks = null
 var _gather_radius: float = 0.0
 var _min_lamb_distance: float = 0.0
+var _lamb_arrow: Polygon2D = null
 var _flee_speed: float = 0.0
 var _margin: float = 0.0
 
@@ -89,8 +90,11 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	lamb_dropped = false
 	fled = false
 	hits_to_drop = def.param_int("hitsToDrop", 0)
+	if hits_to_drop > 0:
+		# Save the Lamb.
+		hits_to_drop = maxi(1, hits_to_drop - int(get_feature(&"lambDropSooner", 0)))
 	hits_to_flee = def.param_int("hitsToFlee", 0)
-	_gather_radius = BalanceData.feel("gatherRadius")
+	_gather_radius = BalanceData.feel("gatherRadius") * float(get_feature(&"gatherRadiusMult", 1.0))
 	_min_lamb_distance = BalanceData.feel("minLambDistance")
 	_flee_speed = BalanceData.feel("bossFleeSpeed")
 	_margin = BalanceData.feel("bossOffscreenMargin")
@@ -139,6 +143,9 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 			l.held = false
 		else:
 			l.held = true
+	_lamb_arrow = null
+	if gather and bool(get_feature(&"lambArrow", false)):
+		_lamb_arrow = StageUtil.make_arrow(world, Color(1.0, 0.88, 0.45, 0.85))
 	if boss_present:
 		if variant == "charge-lanes":
 			var b: ActorBear = BEAR_SCENE.instantiate() as ActorBear
@@ -389,7 +396,21 @@ func _end_charge(bear: ActorBear) -> void:
 
 # --- Gather (Lamb mode) ---
 
+## Where Is the Lamb? (Lamb mode): an arrow beside David points to the nearest lost lamb.
+func _point_to_lamb() -> void:
+	if _lamb_arrow == null:
+		return
+	var best: ActorLamb = null
+	for l in lambs:
+		if not l.collected and (best == null or l.position.distance_to(david.position) < best.position.distance_to(david.position)):
+			best = l
+	_lamb_arrow.visible = best != null
+	if best != null:
+		StageUtil.aim_arrow(_lamb_arrow, david.position, best.position, elapsed)
+
+
 func _gather_step() -> void:
+	_point_to_lamb()
 	for l in lambs:
 		if l.collected:
 			continue

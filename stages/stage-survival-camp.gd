@@ -69,6 +69,8 @@ var _carry_max: int = 1
 var _spot_sec: float = 0.0
 var _notice: float = 1.0
 var _telegraph_sec: float = 0.0
+## Open Door (Lamb mode): people come to David from this much farther away.
+var _welcome_reach: float = 1.0
 var _scatter_fraction: float = 0.0
 var _shelter: float = 0.0
 var _brush_radius: float = 0.0
@@ -156,6 +158,7 @@ func _read_params() -> void:
 	elif task == Task.WELCOME:
 		goal = mini(goal, GROUP_MAX)
 	_telegraph_sec = maxf(float(get_feature(&"enemyTelegraphSec", 0.0)), 0.0)
+	_welcome_reach = float(get_feature(&"gatherRadiusMult", 1.0))
 	_shelter = BalanceData.feel("campShelterRadius")
 	_brush_radius = BalanceData.feel("campBrushRadius")
 	# Followers stay closer with Shepherd's Staff (follow-distance); the ring is data-scaled once.
@@ -407,7 +410,7 @@ func _step_welcome(delta: float) -> void:
 		var place: int = following.find(g)
 		if place < 0:
 			g.position = g.position.move_toward(_group_home[i], walk_speed() * delta)
-			if g.position.distance_to(david.position) <= PICK_RADIUS * 1.2:
+			if g.position.distance_to(david.position) <= PICK_RADIUS * 1.2 * _welcome_reach:
 				following.append(g)
 				request_sfx(&"pickup")
 				_tell_joined()
@@ -471,8 +474,12 @@ func _step_attackers(delta: float) -> void:
 		# Only `attackersMax` go for David at once; the others press on to the cave.
 		var walking: bool = s.state == ActorSoldier.State.PATROL or s.state == ActorSoldier.State.BACK
 		if near and busy < _attackers_max and walking:
-			s.raise_alarm()
 			busy += 1
+			if _telegraph_sec > 0.0:
+				# Watchmen: he stops and glows for a moment before he comes for David.
+				_react(s, s.hunt(delta, david.position, true, _telegraph_sec, FIELD))
+				continue
+			s.raise_alarm()
 			_react(s, &"alarm")
 		_react(s, s.hunt(delta, david.position, near and s.is_hunting(), 0.1, FIELD))
 		if s.can_be_hit() and s.position.distance_to(MOUTH) <= PICK_RADIUS and not s.is_hunting():
@@ -545,7 +552,7 @@ func _strike_soldier(s: ActorSoldier) -> void:
 	# Pushed back a step, he needs a moment before he strikes again.
 	s.position = (s.position + david.position.direction_to(s.position) * 90.0).clamp(FIELD.position, FIELD.end)
 	s.state = ActorSoldier.State.REST
-	s.timer = ActorSoldier.REST_SEC
+	s.timer = ActorSoldier.REST_SEC + float(get_feature(&"soldierRestSec", 0.0))
 
 
 ## A soldier got to the cave: some of the men scatter, and he goes back to fetch help.

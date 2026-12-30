@@ -87,7 +87,7 @@ static func blessing_cards() -> Array:
 
 
 static func blessing_card(id: StringName) -> Dictionary:
-	for c in blessing_cards():
+	for c in blessing_cards() + (_blessing_file().get("retired", []) as Array):
 		if c is Dictionary and StringName(str((c as Dictionary).get("id", ""))) == id:
 			return c as Dictionary
 	return {}

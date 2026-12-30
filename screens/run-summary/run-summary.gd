@@ -49,7 +49,9 @@ func _label(text: String) -> Label:
 func _summary_text() -> String:
 	var names: PackedStringArray = PackedStringArray()
 	for id in RunState.model.blessings:
-		names.append(str(BalanceData.blessing_card(id).get("name", String(id))))
+		var card_name: String = str(BalanceData.blessing_card(id).get("name", String(id)))
+		if not names.has(card_name):
+			names.append(card_name)
 	var stats: Dictionary = RunState.model.stats
 	return UiText.summary_template() \
 		.replace("{sheepSaved}", str(stats.get("sheep_saved", 0))) \

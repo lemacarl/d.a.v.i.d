@@ -14,13 +14,9 @@ static func stage_def(stage_id: String, mode: RunModel.Mode) -> StageDef:
 	return null
 
 
-## The Chapter 4 Blessing pool from data, preceded by "" (no Blessing).
+## The Chapter 4 Blessings from data, preceded by "" (no Blessing).
 static func blessings() -> Array:
-	var out: Array = [""]
-	var ch: Dictionary = BalanceData.read_json("res://data/chapters/ch4.json")
-	for b in (ch.get("blessingPool", []) as Array):
-		out.append(str(b))
-	return out
+	return preload("res://tests/blessing-util.gd").with_none(4)
 
 
 static func tag(mode: RunModel.Mode, blessing: String) -> String:

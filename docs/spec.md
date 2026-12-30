@@ -33,7 +33,7 @@ Source: "Shepherd King: Game Script" (Claude Doc, rev 10, 2026-10-23). Values ma
 | 1.5 | cutscene | lines + gold light + caption 1 Sam 16:7 | — |
 | 1.6 Harp | rhythm | 60 s elapses; always completes | never fails |
 
-Blessings: Smooth Stones, Shepherd's Staff, Quick Feet, Song of Courage, Watchful Eyes, Still Waters, Strength of the LORD.
+Blessings, three for each pick: after `1-2-night-1`: Shepherd's Staff, Shepherd's Sling, Quick Feet; after `1-2-night-2`: Watchful Eyes, Song in the Night, Still Waters; after `1-2-night-3`: Save the Lamb, Strength of the LORD, Shepherd's Sling; after `1-3-lion`: Paw of the Lion, Strength of the LORD, Watchful Eyes; after `1-4-bear`: Skilful Hands, Strong Strings, Song of Peace.
 Modes: Lamb — no predators, sheep gather, harp free-play, all cutscenes play. Shepherd — slower predators, David tires not falls; boss still ends in flee.
 
 ## Chapter 2 — The Hero (1 Sam 17)
@@ -47,7 +47,7 @@ Modes: Lamb — no predators, sheep gather, harp free-play, all cutscenes play. 
 | 2.7 | cutscene | slow-mo, cut-away, THUD, no body shown | — |
 
 Stones in boss = stones collected in 2.5 (0–5). **[Q4]**: 0 stones collected, and contradiction with "restart from chapter's first stage".
-Blessings: Smooth Stones, Quick Feet, Song of Courage, Watchful Eyes, Still Waters, Strength of the LORD (stun is moot vs Goliath — fall is one-stone).
+Blessings, three for each pick: after `2-2-road`: Jesse's Errand, Cheese for the Captain, Run to the Camp; after `2-5-brook`: Five Smooth Stones, No Heavy Armour, In the Name of the LORD.
 Modes: Lamb — **[Q1]**. Shepherd — spear slower, stones never run out **[A]**.
 
 ## Chapter 3 — The Fugitive (1 Sam 18–30)
@@ -60,7 +60,7 @@ Modes: Lamb — **[Q1]**. Shepherd — spear slower, stones never run out **[A]*
 | 3.8 camp | stealth | take spear + jug and reach far hill on dark path | **[A]** off-path/noticed >N s → return to path start |
 | 3.9 Ziklag | boss (rescue) | untie the families and lead them to David's men within 3 min, keeping raiders away; every family adds a follower | timeout **[Q3]** or out of hearts; both restart 3.9 (not the chapter) **[A]**: a deliberate deviation from the global out-of-hearts rule, limited to the final Chapter 3 boss, so a young child never loses the whole chapter (hearts refill, the men David entered with are kept) |
 
-Blessings: Smooth Stones, Shepherd's Staff, Quick Feet, Song of Courage, Watchful Eyes, Still Waters, Hidden in the Rock, Faithful Friend, Goliath's Sword (after 3.4), Mighty Men, Gift of Abigail (after 3.7), Mercy.
+Blessings, three for each pick: after `3-2-spear`: Michal's Warning, The Bed Trick, Slip Away; after `3-5-day-1`: Captain of the Cave, Holy Bread, Goliath's Sword; after `3-5-day-2`: Mighty Man, Shelter in the Cave, Watchmen; after `3-5-day-3`: Quiet Steps, Deep in the Cave, Quick Feet; after `3-6-en-gedi`: Deep Sleep, Abishai Goes Too, Goliath's Sword; after `3-8-camp`: Gift of Abigail, The Egyptian Guide, Goliath's Sword.
 Modes: Lamb — no patrols/raiders, families follow David. Shepherd — patrols slow, sight time doubled.
 
 ## Chapter 4 — The King (2 Sam 2; 5–7; 9)
@@ -76,7 +76,7 @@ Modes: Lamb — no patrols/raiders, families follow David. Shepherd — patrols 
 | 4.7 Lo-debar | search | talk to villagers **[A: 4]**, reach Mephibosheth's house | never fails |
 | 4.8 | cutscene | ending lines, Luke 1:32–33 caption, "The End…" | — |
 
-Blessings: Smooth Stones, Quick Feet, Song of Courage, Watchful Eyes, Still Waters, Goliath's Sword, Mighty Men, Mercy.
+Blessings, three for each pick: after `4-3-jerusalem`: Ask the LORD, Listening Ears, Behind the Trees; after `4-4-rephaim`: The Three Mighty Men, Break Through, Like Rushing Water; after `4-4-well`: Harps and Cymbals, Linen Ephod, Shouts and Trumpets; after `4-5-ark`: Ziba's Help, For Jonathan's Sake, The King's Messenger.
 Modes: Lamb — Jerusalem guards drop no rocks; otherwise identical. Shepherd — rocks slower.
 
 ## Acceptance criteria (testable, examples; full IDs in test plan at milestone start)

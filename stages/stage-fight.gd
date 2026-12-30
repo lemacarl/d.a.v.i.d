@@ -232,7 +232,7 @@ func _strike_soldier(s: ActorSoldier, from: Vector2) -> void:
 	s.position = _keep_in(s.position + from.direction_to(s.position) * PUSH_PX)
 	s.state = ActorSoldier.State.REST
 	s.notice = 1.0
-	s.timer = ActorSoldier.REST_SEC
+	s.timer = ActorSoldier.REST_SEC + float(get_feature(&"soldierRestSec", 0.0))
 
 
 ## Override: a soldier has lost his courage and runs.

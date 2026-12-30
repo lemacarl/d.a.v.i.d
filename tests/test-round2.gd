@@ -499,17 +499,8 @@ func _processing_stops(t: TestRunner) -> void:
 
 # --- outcomes: every mode x every Chapter 1 Blessing ---
 
-func _chapter1_blessings() -> Array:
-	var out: Array = [""]
-	for c in BalanceData.blessing_cards():
-		if (c as Dictionary).get("chapters", []).has(1) or ((c as Dictionary).get("chapters", []) as Array).has(1.0):
-			out.append(str((c as Dictionary)["id"]))
-	return out
-
-
 func _outcomes(t: TestRunner) -> void:
-	var blessings: Array = _chapter1_blessings()
-	t.eq(blessings.size(), 8, "seven Chapter 1 Blessings plus none")
+	var blessings: Array = preload("res://tests/blessing-util.gd").with_none(1)
 	for mode in [RunModel.Mode.NORMAL, RunModel.Mode.SHEPHERD, RunModel.Mode.LAMB, RunModel.Mode.HARD]:
 		for card in blessings:
 			var tag: String = "%s/%s" % [RunModel.mode_key(mode), card if not card.is_empty() else "none"]

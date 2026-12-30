@@ -6,8 +6,8 @@ extends StagePlayBase
 ## `rustleDelaySecRange` the treetops rustle with a marching sound (cue `marching`, trees lit); OK within
 ## `rustleWindowSec` sends the army charging and the Philistines flee (no gore), then the stage is won. If
 ## the window passes the rustle goes quiet and comes again after the shortest delay of the range, so the
-## stage can never stall (see `falseStartLimit` and `missLimit` for losing). Watchful Eyes, Smooth Stones,
-## Song of Courage and the other Blessings change nothing here. Params: rustleDelaySecRange, rustleWindowSec,
+## stage can never stall (see `falseStartLimit` and `missLimit` for losing). Blessings may allow
+## one more false start or missed sign, or make the sign last longer or come sooner. Params: rustleDelaySecRange, rustleWindowSec,
 ## earlyLine, earlyCooldownSec, windSfx. Events: `enter`, `win`.
 ##
 ## Wind gusts (`gusts {everySecRange [a, b], sec}`): while David waits, gusts bend every tree hard the same
@@ -94,6 +94,9 @@ var _decoy_told: bool = false
 var _push_left: float = 0.0
 var _foe_home: Array[Vector2] = []
 var _creep: float = 0.0
+## Blessings: the sign lasts longer (Listening Ears); missed signs the Philistines start farther away for.
+var _window_mult: float = 1.0
+var _far_signs: int = 0
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -103,6 +106,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		delay_range = Vector2(float(r[0]), float(r[1]))
 	delay_range.x = maxf(delay_range.x, 0.5)
 	delay_range.y = maxf(delay_range.y, delay_range.x)
+	delay_range *= float(get_feature(&"signWaitMult", 1.0))
 	window_sec = maxf(def.param_float("rustleWindowSec", 1.5), 0.1)
 	_cooldown_sec = def.param_float("earlyCooldownSec", DEFAULT_COOLDOWN_SEC)
 	_early_line = StringName(def.param_string("earlyLine", ""))
@@ -123,6 +127,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_lurch = 0.0
 	_gust_told = false
 	_false_limit = maxi(0, def.param_int("falseStartLimit", 0))
+	if _false_limit > 0:
+		_false_limit += int(get_feature(&"extraFalseStarts", 0))
 	var gr: Array = def.param_array("gusts.everySecRange")
 	_gust_range = Vector2(float(gr[0]), float(gr[1])) if gr.size() >= 2 else Vector2.ZERO
 	_gust_sec = def.param_float("gusts.sec", 1.2)
@@ -133,7 +139,12 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_windows = def.param_array("windowsSec")
 	if not _windows.is_empty():
 		window_sec = maxf(float(_windows[0]), 0.1)
+	_window_mult = float(get_feature(&"signWindowMult", 1.0))
+	window_sec *= _window_mult
 	_miss_limit = maxi(0, def.param_int("missLimit", 0))
+	_far_signs = int(get_feature(&"extraMissedSigns", 0))
+	if _miss_limit > 0:
+		_miss_limit += _far_signs
 	_misses_now = 0
 	_badge_marches = def.param_int("badgeMarches", 99)
 	_decoy_share = clampf(def.param_float("decoys.share", 0.0), 0.0, 1.0)
@@ -196,7 +207,7 @@ func _build_foes() -> void:
 		var f: ActorFigure = ActorFigure.new().setup(190.0, Color(0.5, 0.25, 0.25), Color(0.2, 0.15, 0.1))
 		f.soldier = true
 		f.scale.x = -1.0
-		f.position = Vector2(1250.0 + float(i) * 120.0, 800.0 + float(i % 3) * 60.0)
+		f.position = Vector2(1250.0 + float(i) * 120.0 + CREEP_PX * float(_far_signs), 800.0 + float(i % 3) * 60.0)
 		world.add_child(f)
 		foes.append(f)
 
@@ -270,7 +281,7 @@ func _start_push() -> void:
 	for i in foes.size():
 		_foe_home[i].x += PUSH_PX * 0.45
 	if not _windows.is_empty():
-		window_sec = maxf(float(_windows[mini(march, _windows.size() - 1)]), 0.1)
+		window_sec = maxf(float(_windows[mini(march, _windows.size() - 1)]), 0.1) * _window_mult
 	_apply_visuals(play_event(&"pushed"))
 
 

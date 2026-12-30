@@ -62,7 +62,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_wander_radius = BalanceData.feel("sheepWanderRadius")
 	_drift_range = BalanceData.feel("sheepDriftRange")
 	_catch_radius = BalanceData.feel("predatorCatchRadius")
-	_rescue_radius = BalanceData.feel("sheepRescueRadius")
+	_rescue_radius = BalanceData.feel("sheepRescueRadius") * float(get_feature(&"gatherRadiusMult", 1.0))
 	_flee_mult = BalanceData.feel("predatorFleeSpeedMult")
 	_margin = BalanceData.feel("offscreenMargin")
 	_follow_pull = BalanceData.feel("flockFollowPullPxPerSec")

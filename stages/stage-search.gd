@@ -70,6 +70,8 @@ var _wrong_ids: Array = []
 var _wrong_next: int = 0
 var _march_speed: float = 0.0
 var _march_push: float = 0.0
+## Cheese for the Captain: the ranks let David through.
+var _let_pass: bool = false
 var _march_dir: Array[float] = []
 var _shown_sec: int = -1
 var _timed_out: bool = false
@@ -147,8 +149,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		_village.add_child(v)
 		villagers.append(v)
 	_build_marchers()
-	_guide = _make_arrow(Color(1.0, 0.88, 0.45, 0.85))
-	_pointer = _make_arrow(Color(1.0, 0.95, 0.6, 0.95))
+	_guide = StageUtil.make_arrow(world, Color(1.0, 0.88, 0.45, 0.85))
+	_pointer = StageUtil.make_arrow(world, Color(1.0, 0.95, 0.6, 0.95))
 	_pointer.scale = Vector2(1.6, 1.6)
 	_pointer.visible = false
 	_ok_badge = StageUtil.make_ok_badge(world)
@@ -209,6 +211,7 @@ func _build_marchers() -> void:
 	var gap: float = float(cfg.get("gapPx", 240.0))
 	_march_speed = float(cfg.get("speed", 150.0))
 	_march_push = float(cfg.get("pushPx", 140.0))
+	_let_pass = bool(get_feature(&"marchersLetPass", false))
 	for r in rows.size():
 		var y: float = field_point(Vector2(0.5, float(rows[r]))).y
 		var dir: float = 1.0 if r % 2 == 0 else -1.0
@@ -238,15 +241,6 @@ func _make_chain(n: int) -> void:
 		chain.clear()
 		for i in n:
 			chain.append(i)
-
-
-func _make_arrow(color: Color) -> Polygon2D:
-	var a: Polygon2D = Polygon2D.new()
-	a.polygon = PackedVector2Array([Vector2(-18, -9), Vector2(2, -9), Vector2(2, -20), Vector2(24, 0), Vector2(2, 20), Vector2(2, 9), Vector2(-18, 9)])
-	a.color = color
-	a.z_index = 4
-	world.add_child(a)
-	return a
 
 
 func _build_table() -> void:
@@ -294,7 +288,7 @@ func on_action_tap() -> void:
 ## The nearest villager close enough to talk to, or -1.
 func _villager_in_reach() -> int:
 	var best: int = -1
-	var best_d: float = TALK_REACH
+	var best_d: float = TALK_REACH * float(get_feature(&"talkReachMult", 1.0))
 	for i in villagers.size():
 		var d: float = villagers[i].position.distance_to(david.position)
 		if d <= best_d:
@@ -421,6 +415,10 @@ func _talk(i: int) -> void:
 		var l: Dictionary = LineBook.line(StringName(str(_clue_ids[i])))
 		if not l.is_empty():
 			emit_story_line(l)
+	if targets.is_empty() and bool(get_feature(&"markWrongDoors", false)):
+		# For Jonathan's Sake: the wrong doors go dark after the first clue.
+		for h in houses.size():
+			houses[h].knocked = houses[h].knocked or h != target_house
 	if targets.has(i) and not found.has(i):
 		found.append(i)
 		talked_count = found.size()
@@ -455,6 +453,21 @@ func guide_shown() -> bool:
 	return guide_after_wrong >= 0 and wrong_knocks >= guide_after_wrong
 
 
+## Jesse's Errand and Ziba's Help: the villager the guide arrow points to, or -1. In the camp the nearest
+## brother until as many are found as the Blessing guides to; in the village the nearest person not asked yet.
+func person_to_guide() -> int:
+	var n: int = int(get_feature(&"guideToPerson", 0))
+	if n <= 0 or (not targets.is_empty() and found.size() >= n):
+		return -1
+	var best: int = -1
+	for i in villagers.size():
+		if villagers[i].talked or (not targets.is_empty() and not targets.has(i)):
+			continue
+		if best < 0 or villagers[i].position.distance_to(david.position) < villagers[best].position.distance_to(david.position):
+			best = i
+	return best
+
+
 ## Where the guide points: the right door, or the nearest target nobody has found yet.
 func clue_goal() -> Vector2:
 	if targets.is_empty():
@@ -480,7 +493,10 @@ func _clue_step(delta: float) -> void:
 	_pointer.visible = false
 	var to: Vector2 = clue_goal()
 	var dir: Vector2 = (to - david.position).normalized()
-	_guide.visible = guide_shown() and dir != Vector2.ZERO
+	var ask: int = -1 if guide_shown() else person_to_guide()
+	if ask >= 0:
+		dir = (villagers[ask].position - david.position).normalized()
+	_guide.visible = (guide_shown() or ask >= 0) and dir != Vector2.ZERO
 	_guide.position = david.position + dir * GUIDE_RADIUS + Vector2(0.0, -40.0)
 	_guide.rotation = dir.angle()
 	_guide.modulate.a = 0.55 + 0.35 * sin(elapsed * 5.0)
@@ -511,7 +527,7 @@ func _march(delta: float) -> void:
 		elif m.position.x < left:
 			m.position.x = right
 		m.scale.x = _march_dir[i]
-		if m.position.distance_to(david.position) < MARCH_RADIUS:
+		if not _let_pass and m.position.distance_to(david.position) < MARCH_RADIUS:
 			var side: float = 1.0 if david.position.y >= m.position.y else -1.0
 			david.position = (david.position + Vector2(0.0, side * _march_push)).clamp(FIELD.position, FIELD.end)
 			request_sfx(&"bump")

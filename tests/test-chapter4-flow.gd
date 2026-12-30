@@ -61,24 +61,14 @@ func _restart(t: TestRunner) -> void:
 
 
 func _blessings(t: TestRunner) -> void:
-	var pool: Array = BalanceData.read_json("res://data/chapters/ch4.json")["blessingPool"]
 	var rs: Node = U.new_run_state()
 	rs.call("start_chapter", 4, RunModel.Mode.NORMAL)
 	U.go_to(rs, "4-5-ark")
-	for card in rs.call("available_blessings"):
-		var id: String = str((card as Dictionary)["id"])
-		t.truthy(pool.has(id), "%s is in the Chapter 4 pool" % id)
-		var in_four: bool = false
-		for ch in ((card as Dictionary)["chapters"] as Array):
-			in_four = in_four or int(ch) == 4
-		t.truthy(in_four, "%s is a Chapter 4 card" % id)
-	t.falsy(_ids(rs.call("available_blessings")).has("shepherds-staff"), "a Chapter 1 and 3 card is not offered")
-	t.falsy(_ids(rs.call("available_blessings")).has("gift-of-abigail"), "...nor a Chapter 3 card")
-	t.falsy(_ids(rs.call("available_blessings")).has("goliaths-sword"), "the Sword card needs the unlock")
+	t.eq(_ids(rs.call("offer_blessings")), ["zibas-help", "for-jonathans-sake", "the-kings-messenger"], "4.5 offers the cards for finding Mephibosheth")
 	# 4.5 offers cards, picks last until the chapter ends and reset on a new chapter.
 	rs.call("advance")
 	t.truthy(rs.get("awaiting_blessing"), "cards are offered after 4.5")
-	var first: StringName = &"quick-feet"
+	var first: StringName = &"the-kings-messenger"
 	rs.call("add_blessing", first)
 	t.eq((rs.get("model") as RunModel).blessings, [first], "the pick is kept")
 	rs.call("start_chapter", 4, RunModel.Mode.NORMAL)
@@ -102,14 +92,12 @@ func _sword(t: TestRunner) -> void:
 	rs.call("start_chapter", 4, RunModel.Mode.NORMAL)
 	t.truthy(model.sword_unlocked, "the Sword carries from Chapter 3 into Chapter 4")
 	U.go_to(rs, "4-5-ark")
-	t.truthy(_ids(rs.call("available_blessings")).has("goliaths-sword"), "...and its card can be offered in Chapter 4")
 	rs.call("restart_chapter")
 	t.truthy(model.sword_unlocked, "a Chapter 4 restart keeps the Sword")
 	rs.call("start_chapter", 1, RunModel.Mode.NORMAL)
 	t.falsy(model.sword_unlocked, "starting another chapter drops it")
 	rs.call("start_chapter", 4, RunModel.Mode.NORMAL)
 	t.falsy(model.sword_unlocked, "Chapter 4 without Chapter 3 first has no Sword")
-	t.falsy(_ids(rs.call("available_blessings")).has("goliaths-sword"), "...and no Sword card")
 	model.sword_unlocked = true
 	rs.call("end_run")
 	t.falsy(model.sword_unlocked, "the end of the run clears the Sword")

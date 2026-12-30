@@ -121,11 +121,8 @@ func resume_run(d: Dictionary, mode: RunModel.Mode) -> bool:
 	_entry_followers = int(d.get("entry_followers", 0))
 	_entry_food = int(d.get("entry_food", 0))
 	_emit_counters()
-	var options: Array = []
-	for id in (d.get("offer", []) as Array):
-		var card: Dictionary = BalanceData.blessing_card(StringName(str(id)))
-		if not card.is_empty():
-			options.append(card)
+	# Saved on a pick: the same three cards again, or this mode's cards when the mode has changed since.
+	var options: Array = [] if (d.get("offer", []) as Array).is_empty() else offer_blessings()
 	if options.is_empty():
 		stage_changed.emit(current_stage)
 	else:
@@ -176,53 +173,19 @@ func skip_blessing() -> void:
 		_go_next()
 
 
-## Cards that may be offered now: chapter, chapter pool, mode relevance, unlock and availability rules.
-func available_blessings() -> Array:
-	return _eligible_cards(true)
-
-
-func _eligible_cards(mode_filter: bool) -> Array:
+## The cards offered after the current stage: its own `blessingCards` for this mode, in order, without the
+## ones David already holds, up to offerCount.
+func offer_blessings() -> Array:
 	var out: Array = []
-	var pool: Array = []
-	var p: Variant = chapter_data.get("blessingPool", [])
-	if p is Array:
-		pool = p as Array
-	var mode_key: String = RunModel.mode_key(model.mode)
-	for c in BalanceData.blessing_cards():
-		var card: Dictionary = c as Dictionary
-		var id: StringName = StringName(str(card.get("id", "")))
-		if model.blessings.has(id):
-			continue
-		if not _in_chapter(card):
-			continue
-		if not pool.is_empty() and not pool.has(String(id)):
-			continue
-		if mode_filter and not bool(BalanceData.as_dict(card.get("modeRelevance", {})).get(mode_key, true)):
-			continue
-		var after: String = str(card.get("availableAfterStage", ""))
-		if not after.is_empty() and not model.cleared_stages.has(StringName(after)):
-			continue
-		if card.has("unlock") and id == &"goliaths-sword" and not model.sword_unlocked:
+	if current_stage == null:
+		return out
+	for id in current_stage.blessing_cards:
+		var card: Dictionary = BalanceData.blessing_card(id)
+		if card.is_empty() or model.blessings.has(id):
 			continue
 		out.append(card)
-	return out
-
-
-## Up to offerCount random cards (seeded by rng_seed). Mode-relevant cards come first; if
-## fewer than offerCount exist (Lamb), the rest are filled from the other eligible cards.
-func offer_blessings() -> Array:
-	var cards: Array = available_blessings()
-	var n: int = BalanceData.offer_count()
-	var out: Array = []
-	while out.size() < n and not cards.is_empty():
-		out.append(cards.pop_at(_rng.randi_range(0, cards.size() - 1)))
-	if out.size() < n:
-		var rest: Array = []
-		for c in _eligible_cards(false):
-			if not out.has(c):
-				rest.append(c)
-		while out.size() < n and not rest.is_empty():
-			out.append(rest.pop_at(_rng.randi_range(0, rest.size() - 1)))
+		if out.size() >= BalanceData.offer_count():
+			break
 	return out
 
 
@@ -407,13 +370,6 @@ func end_run() -> void:
 	mods.clear_blessings()
 	awaiting_blessing = false
 	current_stage = null
-
-
-func _in_chapter(card: Dictionary) -> bool:
-	for ch in (card.get("chapters", []) as Array):
-		if int(ch) == model.chapter:
-			return true
-	return false
 
 
 func _apply_unlocks(def: StageDef) -> void:
