@@ -157,6 +157,10 @@ func _on_driven_off(s: ActorSoldier) -> void:
 		s.away = Vector2(-1.0 if s.position.x < GATE.x else 1.0, 0.25).normalized()
 
 
+func _goal_prompt() -> String:
+	return str({Phase.SHAFT: "shaftLine", Phase.LAST: "lastLine", Phase.ENTER: "enterLine", Phase.HOME: "homeLine"}.get(phase, "goalLine"))
+
+
 # --- 4.3: the city ---
 
 func _setup_city() -> void:

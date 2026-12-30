@@ -214,6 +214,9 @@ func _prompt_and_music(t: TestRunner) -> void:
 		t.eq(str(s._prompt_line["id"]), s.def.param_string("alarmLine"), "%s: the tip is still there after 5 s" % id)
 		P.run_for(s, 4.0)
 		t.eq(str(s._prompt_line["id"]), s.def.param_string("goalLine"), "%s: then the goal" % id)
+		s.phase = StageBattle.Phase.HOME if id == "4-4-well" else StageBattle.Phase.LAST
+		t.eq(s._goal_prompt(), "homeLine" if id == "4-4-well" else "lastLine", "%s: ...the goal of that moment" % id)
+		s.phase = StageBattle.Phase.OUT if id == "4-4-well" else StageBattle.Phase.FIELD
 		Bot.play(s, 90.0)
 		t.eq(cues, [], "%s: the music does not flip" % id)
 	var l: StageBattle = _make("4-3-jerusalem", RunModel.Mode.LAMB)[0]
