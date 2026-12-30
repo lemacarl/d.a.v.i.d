@@ -158,11 +158,14 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_foe_home.clear()
 	for f in foes:
 		_foe_home.append(f.position)
-	david.position = Vector2(300.0, 880.0)
+	# The king stands in front of his men, as tall as they are.
+	david.position = Vector2(470.0, 880.0)
+	david.tall = 1.5
+	david.facing = Vector2.RIGHT
 	world.move_child(david, -1)
 	_badge_on = run == null or run.mode != RunModel.Mode.HARD
 	_ok_badge = StageUtil.make_ok_badge(world)
-	_ok_badge.position = Vector2(480.0, 680.0)
+	_ok_badge.position = Vector2(470.0, 530.0)
 
 
 func _on_begin() -> void:
@@ -282,7 +285,14 @@ func _start_charge() -> void:
 
 # ---- Time ----------------------------------------------------------------------------------------------
 
+## David goes where his men go: he leads every advance.
 func _step(delta: float) -> void:
+	var line_x: float = men[0].position.x
+	_time_step(delta)
+	david.position.x = clampf(david.position.x + men[0].position.x - line_x, FIELD.position.x, FIELD.end.x)
+
+
+func _time_step(delta: float) -> void:
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
 	var amount: float = 0.05
 	var speed: float = 1.6

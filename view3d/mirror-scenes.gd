@@ -391,7 +391,7 @@ class Parade extends SceneSet:
 			n.add_child(mu)
 			_musicians.append(mu)
 		var dm: float = view.m_per_px(Vector2(960, 930))
-		_david = Kit3D.person({"height": fig * 1.25 / 0.88 * dm, "robe": Color(0.92, 0.92, 0.9), "sash": Color(0.25, 0.4, 0.75), "hair": Color(0.45, 0.22, 0.1)})
+		_david = Kit3D.person({"height": fig * 1.25 / 0.88 * dm, "robe": Color(0.92, 0.92, 0.9), "sash": Color(0.25, 0.4, 0.75), "hair": Color(0.45, 0.22, 0.1), "beard": Color(0.45, 0.22, 0.1)})
 		_david.position = view.ground(Vector2(960, 930))
 		n.add_child(_david)
 		return n

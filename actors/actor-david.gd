@@ -11,6 +11,8 @@ var radius: float = 30.0
 ## a spear, no staff; &"court" in Saul's palace: nothing in his hands; &"mighty" for one of his mighty men
 ## (4.4b): armour and a helmet in the 3D view; &"king" from Chapter 4: a crown and a long robe. Set before the 3D view attaches (param `costume`).
 var costume: StringName = &""
+## How much bigger than usual the 3D view draws him, for stages with large figures (4.4). Set before it attaches.
+var tall: float = 1.0
 ## A spear in his hand whatever he wears (param `spear`).
 var armed: bool = false
 var facing: Vector2 = Vector2.RIGHT
