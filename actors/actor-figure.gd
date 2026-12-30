@@ -18,6 +18,8 @@ var staff: bool = false
 var horn: bool = false
 var harp: bool = false
 var bow: bool = false
+## How far a figure with a bow has drawn it: 0 at rest, 1 fully bent with an arrow on the string.
+var bow_pull: float = 0.0
 var seated: bool = false
 ## Horn angle in radians (0 = held upright at the side, positive tips it toward +x).
 var horn_tilt: float = 0.0:

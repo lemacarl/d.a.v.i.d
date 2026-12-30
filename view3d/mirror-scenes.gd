@@ -45,9 +45,9 @@ class Hills extends SceneSet:
 		Sets3D.sky(view, n, Color(0.45, 0.62, 0.85), Color(1.0, 0.82, 0.55))
 		Sets3D.far_hills(view, n, Color(0.55, 0.68, 0.55), Color(0.4, 0.6, 0.38))
 		Sets3D.ground_plane(n, Color(0.36, 0.6, 0.27))
-		# The low rock the boy sits on: small, and just behind him so it never hides him.
-		var rock: Node3D = Kit3D.boulder(0.5, Color(0.56, 0.54, 0.5))
-		rock.position = view.ground(Vector2(430, 688))
+		# The rock the boy sits on, a little behind his knees.
+		var rock: Node3D = Kit3D.boulder(0.6, Color(0.56, 0.54, 0.5))
+		rock.position = view.ground(Vector2(400, 756))
 		n.add_child(rock)
 		Sets3D.scatter_grass(view, n, Rect2(80, 700, 1760, 360), 40, Color(0.25, 0.48, 0.2))
 		for x in [140.0, 1780.0, 1900.0]:
@@ -96,17 +96,23 @@ class NightHills extends SceneSet:
 			var o: MeshInstance3D = Kit3D.orb(0.35 + rng.randf() * 0.3, Color(1.0, 1.0, 0.9))
 			o.position = view.on_ray(Vector2(rng.randf_range(0, 1920), rng.randf_range(0, 520)), 150.0)
 			n.add_child(o)
-		_star = Kit3D.orb(3.0, Color(1.0, 0.97, 0.8))
+		_star = Kit3D.orb(2.2, Color(1.0, 0.97, 0.8))
 		# Nearer than 140 m: at that depth something in the set covered it. Scale below keeps its size.
 		_star.position = view.on_ray(ActorArkNightHills.STAR_POS, 110.0)
 		n.add_child(_star)
 		var halo: MeshInstance3D = Kit3D.orb(9.0, Color(1.0, 0.92, 0.55))
-		halo.material_override = Kit3D.glow_mat(Color(1.0, 0.92, 0.55, 0.22))
+		halo.material_override = Kit3D.glow_mat(Color(1.0, 0.92, 0.55, 0.1))
 		_star.add_child(halo)
-		halo.scale = Vector3.ONE * 3.0
+		halo.scale = Vector3.ONE * 2.6
+		# Long thin rays: a bright one down toward Bethlehem, short ones across.
+		for q in [[Vector3(0.16, 4.6, 0.1), 0.0], [Vector3(0.14, 3.0, 0.1), PI * 0.5], [Vector3(0.1, 1.9, 0.1), PI * 0.25], [Vector3(0.1, 1.9, 0.1), -PI * 0.25]]:
+			var ray: MeshInstance3D = Kit3D.orb(1.0, Color(1.0, 0.96, 0.78))
+			ray.scale = q[0]
+			ray.rotation.z = q[1]
+			_star.add_child(ray)
 		for p in ActorArkNightHills.SHEEP_SPOTS:
 			var s: Node3D = Kit3D.sheep()
-			s.scale = Vector3.ONE * 1.3
+			s.scale = Vector3.ONE * 1.1
 			s.position = view.ground(p)
 			s.rotation.y = 1.2 + p.x * 0.01
 			# Resting: lying down.
@@ -124,7 +130,7 @@ class NightHills extends SceneSet:
 	func update(_d: float) -> void:
 		_star.scale = Vector3.ONE * 4.7 * (1.0 + 0.06 * sin(view.clock * 2.0))
 		for i in _sheep.size():
-			_sheep[i].scale = Vector3.ONE * 1.3 * Vector3(1.0, 1.0 + 0.03 * sin(view.clock * 1.4 + float(i)), 1.0)
+			_sheep[i].scale = Vector3.ONE * 1.1 * Vector3(1.0, 1.0 + 0.03 * sin(view.clock * 1.4 + float(i)), 1.0)
 
 
 class House extends SceneSet:

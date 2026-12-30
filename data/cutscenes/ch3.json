@@ -17,6 +17,11 @@
           "line": "c3-1-women"
         },
         {
+          "type": "visual",
+          "cue": "saul-watches-jealous",
+          "note": "Saul turns away from the dancing with a dark face."
+        },
+        {
           "type": "dialogue",
           "line": "c3-1-saul"
         },
@@ -46,7 +51,7 @@
           "kind": "hide-from-boy",
           "spots": [
             1300,
-            880,
+            1060,
             1560
           ],
           "runnerSpeed": 420,
@@ -75,7 +80,8 @@
             }
           ],
           "okLine": "c3-3-tut-run",
-          "hideLine": "c3-3-tut-hide"
+          "hideLine": "c3-3-tut-hide",
+          "cue": "field-hide"
         }
       ]
     },
@@ -86,16 +92,36 @@
       "skippable": true,
       "beats": [
         {
+          "type": "visual",
+          "cue": "nob-david-asks-bread",
+          "note": "David comes to Ahimelech the priest at Nob, before the table of holy bread."
+        },
+        {
           "type": "dialogue",
           "line": "c3-4-david-hungry"
+        },
+        {
+          "type": "visual",
+          "cue": "nob-ahimelech-gives-bread",
+          "note": "The priest puts a loaf into David's hands."
         },
         {
           "type": "dialogue",
           "line": "c3-4-ahimelech-1"
         },
         {
+          "type": "visual",
+          "cue": "nob-ahimelech-brings-sword",
+          "note": "The priest carries out a long sword wrapped in cloth."
+        },
+        {
           "type": "dialogue",
           "line": "c3-4-ahimelech-2"
+        },
+        {
+          "type": "visual",
+          "cue": "nob-david-takes-sword",
+          "note": "David takes the sword and lifts it."
         },
         {
           "type": "dialogue",
@@ -123,8 +149,18 @@
           "line": "c3-7-narr"
         },
         {
+          "type": "visual",
+          "cue": "abigail-bows-with-gifts",
+          "note": "Abigail gets down and bows, the baskets of food before her."
+        },
+        {
           "type": "dialogue",
           "line": "c3-7-abigail"
+        },
+        {
+          "type": "visual",
+          "cue": "david-accepts-the-gift",
+          "note": "David opens his arms and takes the gift."
         },
         {
           "type": "dialogue",

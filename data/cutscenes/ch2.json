@@ -17,8 +17,18 @@
           "line": "c2-1-narr"
         },
         {
+          "type": "visual",
+          "cue": "jesse-gives-david-bread",
+          "note": "At home in Bethlehem Jesse holds out a basket of bread to David."
+        },
+        {
           "type": "dialogue",
           "line": "c2-1-jesse"
+        },
+        {
+          "type": "visual",
+          "cue": "david-takes-the-bread",
+          "note": "David takes the basket and runs off."
         },
         {
           "type": "dialogue",
@@ -51,6 +61,11 @@
           "line": "c2-3-david"
         },
         {
+          "type": "visual",
+          "cue": "eliab-scolds-david",
+          "note": "Eliab, David's oldest brother, scolds him."
+        },
+        {
           "type": "dialogue",
           "line": "c2-3-eliab"
         },
@@ -67,6 +82,11 @@
       "skippable": true,
       "beats": [
         {
+          "type": "visual",
+          "cue": "saul-and-david-in-tent",
+          "note": "David stands before King Saul in his tent."
+        },
+        {
           "type": "dialogue",
           "line": "c2-4-saul"
         },
@@ -76,8 +96,18 @@
         },
         {
           "type": "visual",
+          "cue": "saul-armor-on-david",
+          "note": "Saul puts his armor on David. It is far too big: he wobbles and clanks.",
+          "holdSec": 2.2
+        },
+        {
+          "type": "sfx",
+          "cue": "thud"
+        },
+        {
+          "type": "visual",
           "cue": "saul-armor-david-falls",
-          "note": "Saul puts his armor on David. David wobbles, clanks and falls over."
+          "note": "David falls over."
         },
         {
           "type": "dialogue",
@@ -98,7 +128,13 @@
         {
           "type": "visual",
           "cue": "slow-motion-stone-flies",
-          "note": "Slow motion. The stone flies."
+          "note": "Slow motion. The stone flies from David's sling to the giant's forehead."
+        },
+        {
+          "type": "visual",
+          "cue": "goliath-falls-on-his-face",
+          "note": "Goliath sways and falls forward on his face.",
+          "holdSec": 1.3
         },
         {
           "type": "sfx",
@@ -109,18 +145,18 @@
           "cue": "screen-shake"
         },
         {
-          "type": "visual",
-          "cue": "soldiers-faces-eyes-wide",
-          "note": "Cut to the Israelite soldiers' faces: eyes wide."
+          "type": "narration",
+          "line": "c2-7-narr-fall"
         },
         {
           "type": "visual",
-          "cue": "huge-thud-screen-shake",
-          "note": "A huge THUD shakes the screen."
+          "cue": "david-takes-goliaths-sword",
+          "note": "David runs up, takes the giant's own sword and cuts off his head. One stroke, no blood.",
+          "holdSec": 3.2
         },
         {
           "type": "narration",
-          "line": "c2-7-narr-fall"
+          "line": "c2-7-narr-sword"
         },
         {
           "type": "visual",

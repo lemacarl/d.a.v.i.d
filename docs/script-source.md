@@ -192,7 +192,9 @@ David carries food to his brothers, gathers five smooth stones, and faces Goliat
 
 ### 2.1 Opening — the errand
 Narrator: The Philistines came to fight Israel in the valley of Elah.
+At home in Bethlehem Jesse holds out a basket of bread to David.
 Jesse: Take this grain and bread to your brothers at the camp. (1 Sam 17:17)
+David takes the basket and runs off.
 David: Yes, Father! I'll run the whole way.
 
 ### 2.2 Stage 1 — the road to the camp
@@ -220,14 +222,17 @@ Two armies on two hills. A giant in bronze armor walks into the valley.
 Goliath: Send me a man! Who will fight me?
 The Israelite soldiers step back, afraid.
 David: Who is he, to defy the armies of the living God? (1 Sam 17:26)
+Eliab, David's oldest brother, scolds him.
 Eliab: Why are you here? Go back to your little sheep!
 David: What have I done now? I only asked a question.
 
 ### 2.4 Cutscene — before King Saul
+David stands before King Saul in his tent.
 Saul: You are only a boy. He is a warrior.
 David: I fought a lion and a bear. God saved me then.
 Caption: "The LORD that delivered me out of the paw of the lion… he will deliver me." — 1 Samuel 17:37
-Saul puts his armor on David. David wobbles, clanks and falls over.
+Saul puts his armor on David. It is far too big: he wobbles and clanks.
+David falls over.
 David: I can't walk in this! I'll take it off.
 
 ### 2.5 Stage 2 — the brook
@@ -255,9 +260,14 @@ Miss — David: Again! The battle is the LORD's.
 Out of stones: run ends; restart from 2.5 with "Go back to the brook and try again."
 
 ### 2.7 Victory
-Slow motion. The stone flies. Cut to the Israelite soldiers' faces: eyes wide. A huge THUD shakes the screen.
+Slow motion. The stone flies from David's sling to the giant's forehead. He sways and falls forward on his face. A huge THUD shakes the screen.
+Goliath sways and falls forward on his face.
 Narrator: The stone hit Goliath in the forehead, and he fell on his face. (1 Sam 17:49)
-The Philistine army turns and runs. Israel cheers. The script does not show 17:51 on screen; the narrator says only: "David won, and the Philistines ran away." For the 8-year-old, the end-of-chapter card can include the full verse reference so you can read the rest together.
+David runs up, takes the giant's sword in both hands and brings it down once. The helmeted head rolls clear. No blood and no wound is shown.
+David runs up, takes the giant's own sword and cuts off his head. One stroke, no blood.
+Narrator: David took the giant's own sword and cut off his head. (1 Sam 17:51)
+The Philistine army turns and runs. Israel cheers.
+Narrator: David won, and the Philistines ran away.
 Soldiers: David! David!
 Chapter complete: "Chapter 2 complete — The Hero. Next: The Fugitive."
 
@@ -267,6 +277,7 @@ Saul turns against David, and David survives in the wilderness with a growing ba
 ### 3.1 Opening — the song that made Saul angry
 Women dance in the streets with tambourines.
 Women (singing): Saul has slain his thousands, and David his ten thousands! (1 Sam 18:7)
+Saul turns away from the dancing with a dark face.
 Saul (quietly): They give him more than me.
 Narrator: From that day, Saul watched David with jealous eyes.
 
@@ -303,9 +314,13 @@ David comes out. The two friends hug.
 Jonathan: Go in peace. The LORD is between you and me forever. (1 Sam 20:42)
 
 ### 3.4 Cutscene — bread and a sword at Nob
+David comes to Ahimelech the priest at Nob, before the table of holy bread.
 David: I am hungry. Do you have any bread?
+The priest puts a loaf into David's hands.
 Ahimelech: Only the holy bread. Take it.
+The priest carries out a long sword wrapped in cloth.
 Ahimelech: And here is Goliath's sword, wrapped in cloth. (1 Sam 21:9)
+David takes the sword and lifts it.
 David: There is none like it. Give it to me.
 Unlocks the Goliath's Sword Blessing (see Blessings).
 
@@ -336,7 +351,9 @@ Saul: You are more righteous than I. (1 Sam 24:17)
 ### 3.7 Cutscene — Abigail
 David's men march, angry. A woman rides up on a donkey with bread, raisins and cakes of figs.
 Narrator: A rich man named Nabal was rude to David's men.
+Abigail gets down and bows, the baskets of food before her.
 Abigail: Please, my lord, don't take revenge. Take this gift.
+David opens his arms and takes the gift.
 David: Blessed be the LORD who sent you today. (1 Sam 25:32)
 After this scene, the next stage starts with extra food.
 
@@ -362,12 +379,15 @@ David mourns Saul and Jonathan, becomes king, takes Jerusalem, brings the ark ho
 ### 4.1 Opening — sad news
 Grey sky. A messenger runs up to David.
 Narrator: Saul and Jonathan died in a battle on Mount Gilboa.
+David goes down on his knees and hides his face. His men bow their heads.
 David: How are the mighty fallen! (2 Sam 1:19)
 David: Jonathan, my brother. You were so kind to me.
 David plays a slow song on the harp. A 12-second quiet moment that OK can end early.
+David sits on a stone and plays his harp.
 UI: David plays a slow song for Jonathan. Press OK to go on.
 
 ### 4.2 Cutscene — crowned at Hebron
+The elders of Israel before David at Hebron.
 Narrator: The men of Judah anointed David king at Hebron. (2 Sam 2:4)
 Narrator: Later, all the tribes of Israel came too. (2 Sam 5:1–3)
 Elders: We are your bone and your flesh. You will lead us.
@@ -412,6 +432,7 @@ Night. David in his palace. Nathan stands before him.
 David: I live in a house of cedar, but God's ark lives in a tent.
 Nathan: The LORD says: I will build a house for you.
 Gold light. Caption: "Thy throne shall be established for ever." — 2 Samuel 7:16
+David kneels in his palace.
 David: Who am I, O Lord GOD, that you have brought me this far? (2 Sam 7:18)
 
 ### 4.7 Final stage — kindness to Mephibosheth
@@ -430,11 +451,13 @@ Villager: Careful! There are two blue doors in our town.
 A wrong door — Villager: No one by that name lives here. / Villager: Not here, my lord. Try another door.
 
 ### 4.8 Ending
+King David on the height of Zion, all Israel before him.
 Narrator: The shepherd boy became the shepherd of all Israel.
+David with his young son Solomon beside the throne.
 Narrator: And God kept His promise to David.
+The last picture: the hills of Bethlehem at night, sheep resting, a star overhead.
 Narrator: From David's family, God sent a King whose kingdom never ends.
 Caption: "The Lord God shall give unto him the throne of his father David… and of his kingdom there shall be no end." — Luke 1:32–33
-Final shot: the hills of Bethlehem at night, sheep resting, a star overhead.
 Game complete: "The End. Thank you for playing Shepherd King."
 
 ## Blessings

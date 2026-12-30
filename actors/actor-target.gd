@@ -1,13 +1,19 @@
 class_name ActorTarget
 extends Node2D
-## Placeholder practice target for the throw tutorial: a wooden post with a round board.
-## The node origin is the centre of the board (that is where the stone flies). `hit()` pops it.
+## The practice target of the throw tutorial: a small round board on a post, chest high to David.
+## The node origin is the foot of the post; the stone flies to the board `BOARD_UP` above it. `hit()` pops it.
 
 const POP_SEC: float = 0.6
 const BOARD_RADIUS: float = 52.0
+const BOARD_UP: float = 135.0
 
 var _pop_left: float = 0.0
 var _pop_color: Color = Color(1.0, 0.85, 0.3)
+
+
+func _init() -> void:
+	# The stone rises to this height on its way (see MirrorActors.Stone).
+	set_meta(&"height_px", BOARD_UP)
 
 
 ## Plays the hit pop (a burst of rays and a wobble). `color` is the burst colour.
@@ -30,8 +36,9 @@ func advance(delta: float) -> void:
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2(0.0, -BOARD_UP))
 	if not View3D.active:
-		draw_rect(Rect2(-12.0, BOARD_RADIUS - 6.0, 24.0, 150.0), Color(0.5, 0.33, 0.15))
+		draw_rect(Rect2(-8.0, BOARD_RADIUS - 6.0, 16.0, BOARD_UP - BOARD_RADIUS + 6.0), Color(0.5, 0.33, 0.15))
 		draw_circle(Vector2.ZERO, BOARD_RADIUS + 6.0, Color(0.35, 0.22, 0.1))
 		draw_circle(Vector2.ZERO, BOARD_RADIUS, Color(0.85, 0.2, 0.2))
 		draw_circle(Vector2.ZERO, BOARD_RADIUS * 0.7, Color(0.97, 0.95, 0.9))

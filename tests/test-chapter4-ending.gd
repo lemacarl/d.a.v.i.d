@@ -73,7 +73,7 @@ func _quiet_moment(t: TestRunner) -> void:
 		s2.begin()
 		while not s2.quiet_active():
 			s2.tick(H.STEP)
-		t.truthy(s2.david.visible, "%s: David is there, playing" % k)
+		t.falsy(s2.david.visible, "%s: the acted scene shows David at his harp, not the shepherd boy" % k)
 		var at: Vector2 = s2.david.position
 		s2.input_dir = Vector2.RIGHT
 		s2.on_action_tap()
@@ -172,7 +172,7 @@ func _final_shot(t: TestRunner) -> void:
 			if cues.has(&"bethlehem-night-star"):
 				shot_seen = shot_seen or (s._scene != null and s._scene is ActorArkNightHills)
 			s.on_action_tap()
-	t.eq(cues, [&"bethlehem-night-star"], "the final shot is the Bethlehem night cue")
+	t.eq(cues, [&"king-david-over-israel", &"david-with-young-solomon", &"bethlehem-night-star"], "the king, his son, and the final shot is the Bethlehem night cue")
 	t.truthy(shot_seen, "the night hills scene (sheep and a star) is drawn for it")
 	t.truthy(s._scene is ActorArkNightHills, "...and stays behind the end card")
 	t.truthy(s._scene.get_child_count() == 0, "the scene is drawn, not built from nodes")

@@ -458,15 +458,6 @@ static func _draw_head(p: Ink3D.Pen, hat: StringName, beard: bool, fine: bool = 
 				[Vector3(0, 0.1, -0.004), 0.07, 0.08], [Vector3(0, 0.125, -0.006), 0.045, 0.05], [Vector3(0, 0.132, -0.006), 0.001, 0.001]], 16)
 
 
-## The 2.7 cut-away: a soldier's head with wide eyes and an open mouth.
-static func draw_frightened(p: Ink3D.Pen) -> void:
-	_draw_head(p, &"helmet", true, true)
-	for x in [-0.026, 0.026]:
-		p.ball(EYE_WHITE, Vector3(x, 0.012, 0.071), Vector3(0.036, 0.034, 0.018), 10)
-		p.ball(DARK, Vector3(x, 0.012, 0.08), Vector3(0.012, 0.013, 0.006), 8, false)
-	p.ball("lips", Vector3(0, -0.055, 0.078), Vector3(0.036, 0.034, 0.02), 10)
-
-
 ## Raises both arms: 0 = down, 1 = straight up (cheering, throwing, dancing).
 static func arms_up(root: Node3D, k: float) -> void:
 	var body: Node3D = root.get_node_or_null("Body")

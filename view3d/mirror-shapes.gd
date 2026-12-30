@@ -119,10 +119,6 @@ class Patch extends Mirror3D:
 				var m: Node3D = Kit3D.person({"height": 0.85, "robe": Color(0.22, 0.22, 0.3), "hat": &"wrap", "hat_color": Color(0.3, 0.3, 0.36)})
 				m.position = foot
 				node.add_child(m)
-			&"boy":
-				var by: Node3D = Kit3D.person({"height": 0.7, "robe": Color(0.75, 0.6, 0.45), "hair": Color(0.3, 0.2, 0.1)})
-				by.position = foot
-				node.add_child(by)
 			&"water":
 				var w: MeshInstance3D = Kit3D.ground_poly(MirrorShapes.rect_ground(view, r), c.lightened(0.05), 0.02, &"water")
 				node.add_child(w)

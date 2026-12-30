@@ -85,7 +85,10 @@ class Sheep extends Mirror3D:
 
 	func build() -> Node3D:
 		var n: Node3D = Kit3D.sheep(lamb)
+		# Side by side with people in a story scene a sheep comes up to David's waist.
 		n.scale = Vector3.ONE * k()
+		if view.look_key == &"cutscene":
+			(n.get_node("Body") as Node3D).scale = Vector3.ONE * 0.8
 		return n
 
 	func attach() -> void:
@@ -265,18 +268,18 @@ class Target extends Mirror3D:
 		var post: Node3D = Node3D.new()
 		post.name = "Post"
 		n.add_child(post)
-		Kit3D.part(post, Kit3D.cyl_mesh(), Kit3D.WOOD, Vector3(0, 0.5, 0), Vector3(0.1, 1.0, 0.1))
-		Kit3D.part(post, Kit3D.cyl_mesh(), Color(0.35, 0.22, 0.1), Vector3(0, 1.1, 0), Vector3(1.0, 0.08, 1.0), Vector3(PI * 0.5, 0, 0))
-		Kit3D.part(post, Kit3D.cyl_mesh(), Color(0.85, 0.2, 0.2), Vector3(0, 1.1, 0.045), Vector3(0.9, 0.02, 0.9), Vector3(PI * 0.5, 0, 0))
-		Kit3D.part(post, Kit3D.cyl_mesh(), Color(0.97, 0.95, 0.9), Vector3(0, 1.1, 0.06), Vector3(0.6, 0.02, 0.6), Vector3(PI * 0.5, 0, 0))
-		Kit3D.part(post, Kit3D.cyl_mesh(), Color(0.85, 0.2, 0.2), Vector3(0, 1.1, 0.075), Vector3(0.32, 0.02, 0.32), Vector3(PI * 0.5, 0, 0))
+		# Chest high to David, on a post with two struts.
+		var face: Node3D = Kit3D.model("practice-target", func(p: Ink3D.Pen) -> void:
+			p.rod(Kit3D.WOOD, Vector3(0, 0.36, -0.03), 0.74, 0.028, 0.024)
+			for x in [-1.0, 1.0]:
+				Kit3D._strut(p, Kit3D.WOOD, Vector3(x * 0.2, 0.0, -0.12), Vector3(0, 0.4, -0.04), 0.018)
+			for q in [[0.27, Color(0.42, 0.27, 0.13), 0.0], [0.24, Color(0.93, 0.88, 0.74), 0.022], [0.165, Color(0.78, 0.22, 0.18), 0.036], [0.085, Color(0.93, 0.88, 0.74), 0.05]]:
+				p.rod(q[1], Vector3(0, 0.72, float(q[2])), 0.04, float(q[0]), float(q[0]), Vector3(PI * 0.5, 0, 0), 20))
+		post.add_child(face)
+		face.scale = Vector3.ONE * 0.8
 		Kit3D.blob_shadow(n, 0.3)
 		n.scale = Vector3.ONE * k()
 		return n
-
-	func feet() -> Vector2:
-		# The 2D origin is the board's centre; its post stands about 150 px lower.
-		return view.plane_pos(src) + Vector2(0, 150)
 
 	func update(_d: float) -> void:
 		node.get_node("Post").rotation.z = -(src as Node2D).rotation
@@ -699,6 +702,12 @@ class Villager extends Mirror3D:
 class Figure extends Mirror3D:
 	## Cutscene people keep their 2D height on screen (body_height is in pixels at their feet).
 	var _horn: Node3D = null
+	var _h: float = 1.0
+	var _bow: Node3D = null
+	var _bow_at: float = -1.0
+	var _aim: float = 0.0
+	var _run: float = 0.0
+	var _last_feet: Vector2 = Vector2.ZERO
 
 	func _init(s: CanvasItem, v: View3D) -> void:
 		super(s, v)
@@ -708,54 +717,58 @@ class Figure extends Mirror3D:
 	func build() -> Node3D:
 		var f: ActorFigure = src as ActorFigure
 		var h: float = f.body_height / 0.88 * view.m_per_px(feet())
-		var o: Dictionary = {"height": h, "robe": f.robe, "trim": f.trim, "hair": f.hair, "staff": f.staff, "harp": f.harp}
+		var o: Dictionary = {"height": h, "robe": f.robe, "trim": f.trim, "hair": f.hair, "staff": f.staff, "harp": f.harp, "short": f.seated}
 		if f.beard:
 			o["beard"] = f.beard_color
 		var n: Node3D = Kit3D.person(o)
-		if f.bow:
-			for i in 7:
-				var a: float = lerpf(-1.1, 1.1, float(i) / 6.0)
-				Kit3D.part(n.get_node("Body"), Kit3D.cyl_mesh(), Kit3D.WOOD, Vector3(h * 0.2 + cos(a) * h * 0.16, h * 0.42 + sin(a) * h * 0.26, h * 0.12), Vector3(h * 0.025, h * 0.1, h * 0.025), Vector3(0, 0, a * 0.9))
-			Kit3D.part(n.get_node("Body"), Kit3D.cyl_mesh(), Color(0.95, 0.92, 0.8), Vector3(h * 0.265, h * 0.42, h * 0.12), Vector3(h * 0.008, h * 0.46, h * 0.008))
+		_h = h
 		if f.horn:
 			_horn = Node3D.new()
 			Kit3D.part(_horn, Kit3D.cone_mesh(), Color(0.93, 0.82, 0.55), Vector3(0, h * 0.15, 0), Vector3(h * 0.07, h * 0.3, h * 0.07), Vector3(PI, 0, 0))
 			_horn.position = Vector3(h * 0.2, h * 0.55, h * 0.1)
 			n.add_child(_horn)
 		if f.seated:
-			n.get_node("Body").scale.y = 0.8
+			Props3D.sit(n, h * 0.34, h)
+			(n.get_node("Body/Head") as Node3D).rotation = Vector3(0.2, 0.15, 0)
+			Props3D.arms(n, Vector2(0.9, -0.2), Vector2(0.75, 0.1))
 		Kit3D.blob_shadow(n, h * 0.25)
 		return n
 
-	func update(_d: float) -> void:
+	func update(d: float) -> void:
 		var f: ActorFigure = src as ActorFigure
+		if f.seated and f.harp:
+			# His right hand walks over the strings.
+			Props3D.arm(node, "R").rotation = Vector3(-0.95 - 0.12 * sin(view.clock * 2.6), 0, -0.3 + 0.12 * sin(view.clock * 1.7))
 		var sx: float = (src as Node2D).global_scale.x
 		yaw = 0.35 * signf(sx) if absf(sx) > 0.01 else 0.0
 		node.rotation.y = yaw
 		if _horn != null:
 			_horn.rotation.z = -f.horn_tilt
+		if f.bow:
+			_draw_bow(f.bow_pull, d)
+		elif not f.seated:
+			var moved: float = feet().distance_to(_last_feet)
+			_last_feet = feet()
+			_run = lerpf(_run, 1.0 if moved > 1.0 else 0.0, 0.3)
+			if _run > 0.05:
+				Props3D.walk(node, view.clock * 13.0, 0.8 * _run)
+				yaw = 1.3 * signf(sx)
+				node.rotation.y = yaw
 
-
-class Face extends Mirror3D:
-	## The 2.7 cut-away: a soldier's head close to the camera, eyes wide. A face only, never a body.
-	func _init(s: CanvasItem, v: View3D) -> void:
-		super(s, v)
-		face_motion = false
-		walk_anim = false
-		auto_scale = false
-
-	func build() -> Node3D:
-		var n: Node3D = Node3D.new()
-		var r: float = 0.5
-		var head: Node3D = Kit3D.model("frightened", Kit3D.draw_frightened, {"skin": Kit3D.SKIN, "hair": Color(0.2, 0.13, 0.09), "lips": Color(0.3, 0.1, 0.1), "hat": Color(0.65, 0.55, 0.3), "beard": Color(0.2, 0.13, 0.09)}, false)
-		head.scale = Vector3.ONE * r * 11.0
-		n.add_child(head)
-		return n
-
-	func sync(delta: float) -> void:
-		super(delta)
-		var p: Vector2 = view.plane_pos(src)
-		var dist: float = 5.0
-		node.position = view.on_ray(p, dist)
-		node.scale = Vector3.ONE * 240.0 * dist / view.focal()
-		node.look_at(view.ray_origin(), Vector3.UP, true)
+	## Side on to the field: the bow arm stretched toward the target, the other hand drawing the string
+	## back past the cheek, then an easy stance again.
+	func _draw_bow(pull: float, d: float) -> void:
+		_aim = move_toward(_aim, 1.0 if pull > 0.0 else 0.25, d * 4.0)
+		node.rotation.y = 1.25
+		var step: float = snappedf(pull, 0.25)
+		if _bow == null or not is_equal_approx(step, _bow_at):
+			if _bow != null:
+				_bow.free()
+			_bow = Props3D.bow(1.0, step, pull > 0.0)
+			_bow.scale = Vector3.ONE * _h * 0.8
+			node.get_node("Body").add_child(_bow)
+			_bow_at = step
+		_bow.position = Vector3(-0.1, lerpf(0.42, 0.62, _aim), lerpf(0.18, 0.36, _aim)) * _h
+		_bow.rotation = Vector3(lerpf(0.9, -0.12, _aim), 0, 0)
+		Props3D.arms(node, Vector2(1.45 * _aim, -0.35 * _aim + 0.12 + 0.5 * pull), Vector2(lerpf(0.6, 1.5, _aim), 0.02))
+		(node.get_node("Body") as Node3D).rotation.x = -0.1 * pull

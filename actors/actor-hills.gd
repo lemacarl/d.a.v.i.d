@@ -23,10 +23,10 @@ func _init() -> void:
 	_halo = StageUtil.make_disc(self, SUN_FROM, 190.0, Color(1.0, 0.85, 0.5, 0.28))
 	_sun = StageUtil.make_disc(self, SUN_FROM, 95.0, Color(1.0, 0.93, 0.62))
 	boy = ActorFigure.new()
-	boy.setup(110.0, Color(0.25, 0.4, 0.75), Color(0.45, 0.28, 0.12))
+	boy.setup(165.0, Color(0.25, 0.4, 0.75), Color(0.45, 0.28, 0.12))
 	boy.harp = true
 	boy.seated = true
-	boy.position = Vector2(430, 700)
+	boy.position = Vector2(400, 770)
 	add_child(boy)
 	for p in SHEEP_SPOTS:
 		var s: ActorSheep = ActorSheep.new()

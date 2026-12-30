@@ -116,6 +116,12 @@
       "reference": "1 Sam 17:49"
     },
     {
+      "id": "c2-7-narr-sword",
+      "speaker": "narrator",
+      "text": "David took the giant's own sword and cut off his head.",
+      "reference": "1 Sam 17:51"
+    },
+    {
       "id": "c2-7-narr-ran",
       "speaker": "narrator",
       "text": "David won, and the Philistines ran away."

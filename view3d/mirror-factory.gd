@@ -97,8 +97,6 @@ static func _pick(ci: CanvasItem, v: View3D) -> Mirror3D:
 		return MirrorShapes.ValleyTree.new(ci, v)
 	if ci is ActorFigure:
 		return MirrorActors.Figure.new(ci, v)
-	if ci is ActorFace:
-		return MirrorActors.Face.new(ci, v)
 	var role: StringName = StringName(ci.get_meta(&"role", &""))
 	if ci is ColorRect:
 		if ci.get_parent() is ActorDavid:

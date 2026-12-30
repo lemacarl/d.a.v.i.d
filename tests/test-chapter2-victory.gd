@@ -1,5 +1,5 @@
 extends RefCounted
-## Stage 2.7 and the other Chapter 2 cutscenes: no body is ever shown, slow motion always restores
+## Stage 2.7 and the other Chapter 2 cutscenes: Goliath falls without blood and no other body is shown, slow motion always restores
 ## the clock, the shake is bounded, lines go through the line queue and the host waits for them.
 
 const U := preload("res://tests/ch2-util.gd")
@@ -11,7 +11,7 @@ func run(t: TestRunner) -> void:
 	_slow_motion(t)
 	_shake(t)
 	_line_gating(t)
-	_thud_on_the_faces(t)
+	_thud_after_the_fall(t)
 	_outcomes(t)
 	t.near(Engine.time_scale, 1.0, "no victory test leaves the clock slowed")
 	Engine.time_scale = 1.0
@@ -41,31 +41,17 @@ func _no_body(t: TestRunner) -> void:
 		for b in U.stage_def(id, RunModel.Mode.NORMAL).cutscene_beats():
 			var cue: String = str((b as Dictionary).get("cue", ""))
 			t.falsy(StageUtil.is_body_cue(cue), "%s: cue '%s' is not a body" % [id, cue])
-	# The stage: played end to end, 2.7 emits no body cue and never builds a Goliath.
+	# The stage: Goliath falls, David takes his sword, and nobody is left lying in a cue of its own.
 	var pair: Array = _make("2-7-victory")
 	var s: StageCutscene = pair[0]
 	var rec: Dictionary = pair[1]
 	s.begin()
-	var faces_seen: bool = false
-	var goliath_drawn: bool = false
-	var el: float = 0.0
-	while el < 300.0 and not s.is_finished():
-		s.tick(U.STEP)
-		s.on_action_tap()
-		el += U.STEP
-		for f in s._faces:
-			faces_seen = faces_seen or f.visible
-		for c in s.world.get_children():
-			if c is ActorGoliath or c is ActorShield:
-				goliath_drawn = true
+	_play(s)
 	t.eq(rec["won"], 1, "2.7 finishes")
-	t.truthy(rec["visuals"].size() >= 4, "2.7 emitted its visual cues (%d)" % rec["visuals"].size())
+	t.eq(rec["visuals"], [&"slow-motion-stone-flies", &"goliath-falls-on-his-face", &"david-takes-goliaths-sword", &"philistines-run-israel-cheers"], "the stone, the fall, the sword, the flight")
 	for c in (rec["visuals"] as Array):
 		t.falsy(StageUtil.is_body_cue(String(c)), "2.7 emitted no body cue (%s)" % c)
-	t.truthy((rec["visuals"] as Array).has(&"soldiers-faces-eyes-wide"), "the soldiers' faces cue is shown")
-	t.truthy(faces_seen, "wide-eyed faces were drawn")
-	t.falsy(goliath_drawn, "Goliath is never drawn in the cut-away")
-	t.eq(s._faces.size(), 3, "three placeholder faces, reused")
+		t.eq(StorySets.scene_of(String(c))[0], &"duel", "%s is acted out" % c)
 	s.free()
 	# A cue that names a body would be dropped, not drawn.
 	var bad: Array = _make("2-7-victory")
@@ -186,34 +172,31 @@ func _line_gating(t: TestRunner) -> void:
 	t.eq(advanced[0], 1, "advance runs exactly once after the queue drains")
 	t.truthy(q.is_idle(), "...and only when the queue is idle")
 	var expect: Array = []
-	for id in ["c2-7-narr-fall", "c2-7-narr-ran", "c2-7-soldiers", "c2-7-card-complete"]:
+	for id in ["c2-7-narr-fall", "c2-7-narr-sword", "c2-7-narr-ran", "c2-7-soldiers", "c2-7-card-complete"]:
 		expect.append(str(LineBook.line(StringName(id)).get("text", "")))
 	t.eq(shown, expect, "every 2.7 line was shown, in order, ending on the Chapter 2 complete card")
 	s.free()
 
 
-## D-2: the THUD shakes the screen on the soldiers' faces, not on the next narrator beat.
-func _thud_on_the_faces(t: TestRunner) -> void:
+## The THUD comes once the giant is down, not while he still stands.
+func _thud_after_the_fall(t: TestRunner) -> void:
 	var pair: Array = _make("2-7-victory")
 	var s: StageCutscene = pair[0]
+	var rec: Dictionary = pair[1]
 	s.begin()
-	var shake_on_faces: bool = false
-	var faces_done: bool = false
-	var shake_after: bool = false
+	var early: bool = false
+	var held: float = 0.0
 	var el: float = 0.0
-	while el < 300.0 and not s.is_finished():
+	while el < 60.0 and not (rec["sfx"] as Array).has(&"thud"):
 		s.tick(U.STEP)
 		el += U.STEP
-		if s._cutaway == &"faces":
-			shake_on_faces = shake_on_faces or s._shake_left > 0.0
-		elif shake_on_faces:
-			faces_done = true
-		if faces_done and s._shake_left > 0.0:
-			shake_after = true
-		if s.waiting == StageCutscene.Wait.LINE and el > 0.0:
-			s.on_action_tap()
-	t.truthy(shake_on_faces, "the screen shakes while the soldiers' faces are shown")
-	t.falsy(shake_after, "no second shake on the beats after the faces")
+		if (rec["visuals"] as Array).has(&"goliath-falls-on-his-face"):
+			held += U.STEP
+		elif s._shake_left > 0.0:
+			early = true
+	t.falsy(early, "no shake before he falls")
+	t.truthy(held >= 1.2, "he has the time to fall first (%.2f s)" % held)
+	t.truthy(s._shake_left > 0.0, "the screen shakes with the THUD")
 	s.free()
 
 
