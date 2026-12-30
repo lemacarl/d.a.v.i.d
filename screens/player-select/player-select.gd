@@ -11,6 +11,8 @@ enum Step { CHOOSE, REMOVE, CONFIRM }
 const COLUMNS: int = 3
 const PLAYER_SIZE: Vector2 = Vector2(560, 168)
 const ACTION_SIZE: Vector2 = Vector2(480, 100)
+## Fits the longest name on one line.
+const CONFIRM_SIZE: int = 54
 const PICTURE_WIDTH: float = 176.0
 const PROGRESS_SIZE: int = 32
 
@@ -74,7 +76,7 @@ func _build_players() -> void:
 
 
 func _build_confirm() -> void:
-	MenuScreen.heading(_box, UiText.text("players", "removeConfirm").replace("{name}", SaveData.players[_removing].player_name))
+	MenuScreen.heading(_box, UiText.text("players", "removeConfirm").replace("{name}", SaveData.players[_removing].player_name), CONFIRM_SIZE)
 	var row: HBoxContainer = MenuScreen.row(_box)
 	var keep: Button = MenuScreen.button(row, UiText.text("players", "removeNo"), ACTION_SIZE)
 	keep.pressed.connect(_show_step.bind(Step.CHOOSE))

@@ -11,8 +11,10 @@
 [sub_resource type="FontVariation" id="text"]
 base_font = ExtResource("alegreya")
 variation_opentype = {
-1819178349: 1,
 2003265652: 560
+}
+opentype_features = {
+1819178349: 1
 }
 
 [sub_resource type="FontVariation" id="carved"]

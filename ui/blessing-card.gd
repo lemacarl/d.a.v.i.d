@@ -15,7 +15,7 @@ func setup(card: Dictionary) -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	MenuScreen.fill_card(self, box, 28)
-	MenuScreen.label(box, str(card.get("name", "")), &"CardTitle")
+	MenuScreen.label(box, str(card.get("name", "")), &"CardTitle").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var effect: Label = MenuScreen.label(box, str(card.get("effect", "")), &"CardText")
 	effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	effect.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

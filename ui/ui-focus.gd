@@ -27,7 +27,7 @@ static func _scale_to(c: Control, s: float) -> void:
 	c.set_meta(&"focus_tween", tw)
 
 
-## LEFT on the first and RIGHT on the last of these controls stay put instead of jumping to
+## LEFT and RIGHT walk along these controls in order and stay put at the ends, instead of jumping to
 ## another row. The controls must already be in the tree.
 static func stop_at_ends(row: Array) -> void:
 	if row.is_empty():
@@ -36,6 +36,11 @@ static func stop_at_ends(row: Array) -> void:
 	var last: Control = row[row.size() - 1]
 	first.focus_neighbor_left = first.get_path_to(first)
 	last.focus_neighbor_right = last.get_path_to(last)
+	for i in range(1, row.size()):
+		var a: Control = row[i - 1]
+		var b: Control = row[i]
+		a.focus_neighbor_right = a.get_path_to(b)
+		b.focus_neighbor_left = b.get_path_to(a)
 
 
 ## The same for every line of a grid.

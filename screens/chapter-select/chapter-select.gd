@@ -9,6 +9,8 @@ signal start_over_requested
 const CHAPTER_COUNT: int = 5
 const CHAPTER_PATH: String = "res://data/chapters/ch%d.json"
 const CARD_SIZE: Vector2 = Vector2(326, 384)
+## After the end: no status line, which leaves room for the Start again row.
+const CARD_SIZE_FINISHED: Vector2 = Vector2(326, 332)
 const PICTURE_WIDTH: float = 298.0
 ## Portraits of the chapters that cannot be opened yet.
 const LOCKED_SHADE: Color = Color(0.45, 0.42, 0.5)
@@ -92,7 +94,7 @@ func _status(n: int) -> String:
 func _make_card(n: int) -> Button:
 	var data: Dictionary = BalanceData.read_json(CHAPTER_PATH % n)
 	var b: Button = Button.new()
-	b.custom_minimum_size = CARD_SIZE
+	b.custom_minimum_size = CARD_SIZE_FINISHED if SaveData.model.finished else CARD_SIZE
 	UiFocus.bind(b)
 	var status: String = _status(n)
 	var box: VBoxContainer = VBoxContainer.new()
@@ -104,7 +106,8 @@ func _make_card(n: int) -> Button:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	MenuScreen.label(box, UiText.text("journey", status), &"CardText")
+	if not SaveData.model.finished:
+		MenuScreen.label(box, UiText.text("journey", status), &"CardText")
 	if status == "locked":
 		picture.modulate = LOCKED_SHADE
 	# A chapter without data (not built yet) stays locked even when the player has reached it.

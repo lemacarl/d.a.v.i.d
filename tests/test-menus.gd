@@ -20,6 +20,8 @@ func run(t: TestRunner) -> void:
 	_fits(t, "name-entry")
 	_fits(t, "player-select")
 	_fits(t, "chapter-select")
+	_remove_player(t)
+	_after_the_end(t)
 	_every_chapter_card(t)
 	_summary(t)
 	_blessings(t)
@@ -45,13 +47,45 @@ func _open(name: String, set_up: Callable = Callable()) -> Control:
 func _fits(t: TestRunner, name: String, set_up: Callable = Callable()) -> void:
 	var s: Control = _open(name, set_up)
 	t.root.add_child(s)
+	_check(t, name, s)
+	s.free()
+
+
+func _check(t: TestRunner, name: String, s: Control) -> void:
 	var sky: Control = s.find_children("*", "CenterContainer", true, false)[0] as Control
 	var need: Vector2 = sky.get_combined_minimum_size()
 	t.truthy(need.x <= SKY.x and need.y <= SKY.y, "%s fits above David and his flock (%s in %s)" % [name, need, SKY])
 	for b in s.find_children("*", "Button", true, false):
 		for column in b.find_children("*", "VBoxContainer", true, false):
 			_words_fit(t, name, b as Button, column as VBoxContainer)
+
+
+func _remove_player(t: TestRunner) -> void:
+	var s: Control = _open("player-select")
+	t.root.add_child(s)
+	s.call("_show_step", 1)
+	_check(t, "remove a player", s)
+	s.call("_on_player", 0)
+	_check(t, "remove, asked again", s)
 	s.free()
+
+
+## The journey after the last chapter has one more row. Left and right walk the whole mode row.
+func _after_the_end(t: TestRunner) -> void:
+	SaveData.model.finished = true
+	var s: Control = _open("chapter-select")
+	t.root.add_child(s)
+	_check(t, "journey after the end", s)
+	var modes: Array = s.get("_mode_buttons")
+	for i in range(1, modes.size()):
+		t.eq((modes[i - 1] as Control).find_valid_focus_neighbor(SIDE_RIGHT), modes[i], "RIGHT reaches mode %d" % (i + 1))
+		t.eq((modes[i] as Control).find_valid_focus_neighbor(SIDE_LEFT), modes[i - 1], "LEFT goes back to mode %d" % i)
+	for b in s.find_children("*", "Button", true, false):
+		if (b as Button).text == UiText.text("journey", "startOver"):
+			(b as Button).pressed.emit()
+	_check(t, "journey, start again asked", s)
+	s.free()
+	SaveData.model.finished = false
 
 
 ## Wrapped words only know their height after a layout pass, so it is worked out from the font here.
@@ -68,6 +102,9 @@ func _words_fit(t: TestRunner, name: String, card: Button, column: VBoxContainer
 		if l == null:
 			height += (c as Control).custom_minimum_size.y
 			continue
+		var one_line: float = l.get_theme_font(&"font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size(&"font_size")).x
+		if l.autowrap_mode == TextServer.AUTOWRAP_OFF and not l.clip_text:
+			t.truthy(one_line <= width, "%s: \"%s\" is not wider than its card" % [name, l.text])
 		var lines: int = -1 if l.autowrap_mode != TextServer.AUTOWRAP_OFF else 1
 		height += l.get_theme_font(&"font").get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, width, l.get_theme_font_size(&"font_size"), lines).y
 	t.truthy(height <= card.custom_minimum_size.y - 24.0, "%s: the words fit on the card (%d px in %s)" % [name, height, card.custom_minimum_size])
@@ -80,10 +117,12 @@ func _every_chapter_card(t: TestRunner) -> void:
 	s.free()
 
 
-## With every Blessing there is, and as the end card. Blessings are left out when there are none.
+## With a chapter full of Blessings, and as the end card. Blessings are left out when there are none.
 func _summary(t: TestRunner) -> void:
 	for n in [1, 4, 5]:
 		RunState.start_chapter(n, RunModel.Mode.NORMAL)
+		for card in BalanceData.read_json("res://data/blessings.json").get("cards", []).slice(0, 6):
+			RunState.model.blessings.append(StringName(str(card["id"])))
 		var last: Callable = func(s: Control) -> void: s.set("game_complete", n == 5)
 		_fits(t, "run-summary", last)
 	RunState.start_chapter(1, RunModel.Mode.NORMAL)
