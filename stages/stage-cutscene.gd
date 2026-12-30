@@ -125,6 +125,8 @@ var _choose_marker: ActorReachRing = null
 var _choose_idle: float = 0.0
 var _choose_lines: int = 0
 var _choose_done_left: float = -1.0
+## True from asking about a son until the host has shown (and spoken) every line of it.
+var _choose_talking: bool = false
 var _prev_x: float = 0.0
 ## `hide-from-boy` (3.3): rounds of arrows the boy runs to fetch while David keeps the stone between them.
 enum HidePhase { RUN, DRAW, ARROW, PICK, BACK }
@@ -540,10 +542,12 @@ func _wait(kind: Wait, seconds: float) -> void:
 	_wait_total = seconds
 
 
-## How long a line stays when nobody presses OK: never shorter than the subtitle box holds its words.
+## How long a line stays when nobody presses OK: never shorter than the subtitle box holds its words
+## or than it takes to say them.
 func _wait_line(beat: Dictionary) -> void:
 	var text: String = str(StageUtil.line_of(str(beat.get("line", ""))).get("text", ""))
-	_wait(Wait.LINE, maxf(float(beat.get("seconds", _line_sec)), LineQueue.hold_for(text)))
+	var hold: float = maxf(float(beat.get("seconds", _line_sec)), LineQueue.hold_for(text))
+	_wait(Wait.LINE, LineQueue.hold_with_voice(hold, voice_seconds, StringName(str(beat.get("line", "")))))
 
 
 func _show_line(beat: Dictionary, gold: bool) -> void:
@@ -551,7 +555,7 @@ func _show_line(beat: Dictionary, gold: bool) -> void:
 	if l.is_empty():
 		return
 	if gold:
-		request_gold_light(str(l.get("text", "")), str(l.get("reference", "")), float(beat.get("seconds", 0.0)))
+		request_gold_light(str(l.get("text", "")), str(l.get("reference", "")), float(beat.get("seconds", 0.0)), StringName(str(l.get("id", ""))))
 	else:
 		emit_story_line(l)
 
@@ -819,6 +823,7 @@ func _start_choose(beat: Dictionary) -> bool:
 	if house == null:
 		return false
 	_choose_beat = beat
+	_choose_talking = false
 	_choose_idle = 0.0
 	_choose_lines = 0
 	_choose_done_left = -1.0
@@ -855,7 +860,9 @@ func _choose_step(delta: float) -> void:
 		return
 	if _choose_done_left >= 0.0:
 		_choose_done_left -= delta
-		if _choose_done_left < 0.0:
+		if _choose_done_left < 0.0 and wait_for_lines and _choose_talking:
+			_choose_done_left = 0.0
+		elif _choose_done_left < 0.0:
 			_end_choose()
 			_next_beat()
 		return
@@ -896,6 +903,7 @@ func _ask_brother() -> void:
 			_choose_lines += 1
 	var l: Dictionary = StageUtil.line_of(id)
 	if not l.is_empty():
+		_choose_talking = true
 		emit_story_line(l)
 	request_sfx(&"pickup")
 	if house.asked_count() >= ActorHouse.BROTHER_COUNT:
@@ -953,6 +961,7 @@ func _start_hide(beat: Dictionary) -> bool:
 
 ## The whispered reminder was read: the hiding prompt comes back.
 func on_lines_drained() -> void:
+	_choose_talking = false
 	if waiting == Wait.HIDE:
 		restore_prompt()
 

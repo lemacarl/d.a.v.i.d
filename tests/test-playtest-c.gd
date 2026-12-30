@@ -25,7 +25,7 @@ func _make(stage_id: String, mode: RunModel.Mode = RunModel.Mode.NORMAL) -> Arra
 	s.line_requested.connect(func(_sp: StringName, _tx: String, _r: String, id: StringName) -> void: (rec["ids"] as Array).append(id))
 	s.sfx_requested.connect(func(cue: StringName) -> void: (rec["sfx"] as Array).append(cue))
 	s.visual_requested.connect(func(cue: StringName) -> void: (rec["visuals"] as Array).append(cue))
-	s.gold_light_requested.connect(func(_tx: String, _r: String, _sec: float) -> void: rec["gold"] = int(rec["gold"]) + 1)
+	s.gold_light_requested.connect(func(_tx: String, _r: String, _sec: float, _id: StringName) -> void: rec["gold"] = int(rec["gold"]) + 1)
 	var rm: RunModel = RunModel.new()
 	rm.mode = mode
 	rm.rng_seed = 7

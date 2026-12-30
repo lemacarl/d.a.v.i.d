@@ -144,7 +144,7 @@ func play_sfx(cue: StringName) -> void:
 
 ## Narration for a line id (bundled audio). No file means silence; subtitles still show.
 func narrate(line_id: StringName) -> void:
-	if String(line_id).is_empty():
+	if narration_seconds(line_id) <= 0.0:
 		return
 	var path: String = narration_path(line_id)
 	if not ResourceLoader.exists(path):
@@ -154,6 +154,19 @@ func narrate(line_id: StringName) -> void:
 		duck(true)
 		_voice_player.stream = stream
 		_voice_player.play()
+
+
+## Seconds a line's recording lasts, so the line is not taken away while it is still being spoken.
+## 0 when it has no recording or narration is turned off.
+func narration_seconds(line_id: StringName) -> float:
+	var st: Node = get_node_or_null("/root/Settings")
+	if String(line_id).is_empty() or (st != null and float(st.get("narration_volume")) <= 0.0):
+		return 0.0
+	var path: String = narration_path(line_id)
+	if not ResourceLoader.exists(path):
+		return 0.0
+	var stream: AudioStream = load(path) as AudioStream
+	return stream.get_length() if stream != null else 0.0
 
 
 func stop_narration() -> void:

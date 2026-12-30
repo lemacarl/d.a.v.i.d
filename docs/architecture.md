@@ -170,7 +170,7 @@ signal sheep_saved
 signal stone_thrown
 signal follower_added(count: int)
 signal line_requested(speaker, text, reference, line_id)  # subtitles; line_id selects the narration file
-signal gold_light_requested(text, reference, seconds)     # when God speaks
+signal gold_light_requested(text, reference, seconds, line_id)  # when God speaks
 signal sfx_requested(cue)                                  # sound cue id from data/audio.json
 func setup(def: StageDef, run: RunModel, mods: ModifierStack) -> void
 func begin() -> void

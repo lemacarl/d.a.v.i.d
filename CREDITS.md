@@ -18,7 +18,12 @@ All 21 tracks in `audio/music/` are original work for this project, composed as 
 In use: `sheep-baa.ogg` and the Kenney files listed in `data/audio.json` (stone throw and hit, hurt, harp and win bells and similar). The other Kenney files stay in the repository but are excluded from the exported game by `exclude_filter` in `export_presets.cfg`; they are CC0 like the rest. The Kenney licence text is kept next to the files in `audio/effects/license-kenney-impact-sounds.txt`.
 
 ## Narration
-To be recorded by Andrew (original work); files will be named by line id under `audio/narration/` (the folder does not exist yet). Until then the game is silent where narration would play and the subtitles show.
+The recordings in `audio/narration/` are AI voices, not real people, made with `tools/make-voices.py` from the game's own lines. The models are tools only and are not part of the game.
+
+| Speaker | Model | Author | Licence | Source |
+|---|---|---|---|---|
+| David | Qwen3-TTS 1.7B (voices invented from a description, kept in `tools/voices/`) | Qwen team, Alibaba Cloud | Apache 2.0 | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base |
+| Everyone else | Kokoro-82M v1.0 | hexgrad | Apache 2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
 
 ## Fonts
 No font is bundled; the engine default font is used (Open Sans through Godot, SIL OFL / Apache 2.0).
