@@ -111,6 +111,9 @@ static func field_camera(view: View3D) -> void:
 
 ## A visual cue of the stage (from its backdrop). Cutscene cues pick a diorama and a light.
 static func on_cue(view: View3D, cue: String) -> void:
+	if cue == "long-table-palace":
+		_enter_palace(view)
+		return
 	if view.look_key != &"cutscene":
 		return
 	if not StorySets.scene_of(cue).is_empty():
@@ -123,6 +126,15 @@ static func on_cue(view: View3D, cue: String) -> void:
 	if kind == &"":
 		return
 	show_diorama(view, kind)
+
+
+## The search of Lo-debar ends in David's palace (4.7): the village goes, and the camera comes down to the
+## height it has in the story scenes.
+static func _enter_palace(view: View3D) -> void:
+	for c in view.scenery.get_children():
+		c.free()
+	view.set_camera_horizon(45.0, 430.0, 1.7)
+	show_story(view, "long-table-palace")
 
 
 ## The cue a cutscene opens on: its first `visual` beat, so the scene is there before the first line.

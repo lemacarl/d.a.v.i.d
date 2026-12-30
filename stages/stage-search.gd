@@ -376,11 +376,12 @@ func _finish() -> void:
 		if b is Dictionary and str((b as Dictionary).get("type", "")) == "visual":
 			var cue: String = str((b as Dictionary).get("cue", ""))
 			if cue.contains("table"):
-				_show_table()
+				_show_table(cue)
 	win()
 
 
-func _show_table() -> void:
+## The palace with its long table. The 3D view builds its own from the cue; the flat one is drawn without it.
+func _show_table(cue: String) -> void:
 	table_shown = true
 	_village.visible = false
 	_guide.visible = false
@@ -388,7 +389,8 @@ func _show_table() -> void:
 	david.visible = false
 	for c in _companions:
 		c.visible = false
-	_table.visible = true
+	_table.visible = not View3D.active
+	StageUtil.set_backdrop(backdrop, cue)
 
 
 # ---- Clue mode ------------------------------------------------------------------------------------------

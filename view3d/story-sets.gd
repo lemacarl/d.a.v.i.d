@@ -42,6 +42,7 @@ const CUES: Dictionary = {
 	"david-plays-slow-song": [&"news", 2],
 	"night-palace-nathan": [&"palace", 0],
 	"david-kneels-before-the-lord": [&"palace", 1],
+	"long-table-palace": [&"table", 0],
 	"king-david-over-israel": [&"zion", 0],
 	"david-with-young-solomon": [&"zion", 1],
 }
@@ -132,6 +133,8 @@ static func build(view: View3D, kind: StringName, step: int) -> Story:
 			_news(s)
 		&"palace":
 			_palace(s)
+		&"table":
+			_table(s)
 		&"zion":
 			_zion(s)
 	tick(s, 0.0)
@@ -161,6 +164,8 @@ static func tick(s: Story, delta: float) -> void:
 			_tick_news(s)
 		&"palace":
 			_tick_palace(s)
+		&"table":
+			_tick_table(s)
 		&"zion":
 			_tick_zion(s)
 
@@ -765,7 +770,8 @@ static func _tick_news(s: Story) -> void:
 
 # ---------------------------------------------------------------- 4.6 God's promise
 
-static func _palace(s: Story) -> void:
+## The hall of David's house: cedar beams, columns, lamps, and windows onto the night.
+static func _hall(s: Story) -> void:
 	Sets3D.look(s.view, &"interior")
 	var wall_z: float = s.view.ground(Vector2(960, 640)).z
 	Sets3D.ground_plane(s, Color(0.4, 0.27, 0.17), &"plain").position.y = 0.0
@@ -783,8 +789,6 @@ static func _palace(s: Story) -> void:
 			wall.add_child(st)
 	for x in [500.0, 1330.0]:
 		s.put("", Props3D.column(4.2, Color(0.72, 0.58, 0.42)), Vector2(x, 700), 0.0, 0.4)
-	s.put("", Props3D.throne(1.0), Vector2(780, 760), 0.35, 0.0)
-	s.add_child(Kit3D.ground_poly(PackedVector3Array([s.view.ground(Vector2(600, 800)), s.view.ground(Vector2(1320, 800)), s.view.ground(Vector2(1420, 910)), s.view.ground(Vector2(500, 910))]), Color(0.55, 0.18, 0.2), 0.012))
 	for x in [380.0, 1560.0]:
 		var stand: Node3D = Kit3D.model("lampstand", func(p: Ink3D.Pen) -> void:
 			p.rod(Kit3D.BRONZE, Vector3(0, 0.6, 0), 1.2, 0.045, 0.03)
@@ -799,6 +803,12 @@ static func _palace(s: Story) -> void:
 		l.omni_range = 6.0
 		l.position = Vector3(0, 1.6, 0.5)
 		stand.add_child(l)
+
+
+static func _palace(s: Story) -> void:
+	_hall(s)
+	s.put("", Props3D.throne(1.0), Vector2(780, 760), 0.35, 0.0)
+	s.add_child(Kit3D.ground_poly(PackedVector3Array([s.view.ground(Vector2(600, 800)), s.view.ground(Vector2(1320, 800)), s.view.ground(Vector2(1420, 910)), s.view.ground(Vector2(500, 910))]), Color(0.55, 0.18, 0.2), 0.012))
 	s.person("david", KING, MAN, Vector2(830, 860), 0.95)
 	s.person("nathan", {"robe": Color(0.6, 0.52, 0.4), "trim": Color(0.42, 0.34, 0.26), "beard": Color(0.88, 0.87, 0.84), "hair": Color(0.8, 0.79, 0.76), "staff": true, "hat": &"wrap"}, MAN, Vector2(1130, 860), -0.95)
 
@@ -812,6 +822,68 @@ static func _tick_palace(s: Story) -> void:
 		return
 	Props3D.arms(d, Vector2(0.7 + 0.15 * sin(s.t * 2.0), 0.3), Vector2(0.1, 0.15))
 	Props3D.arms(s.who("nathan"), Vector2(0.0, 0.12), Vector2(1.2 * _k(s, 4.0, 5.0), 0.3))
+
+
+# ---------------------------------------------------------------- 4.7 Mephibosheth at the king's table
+
+## Everyone sits behind the long table and faces the screen: the king in the middle, Mephibosheth at his
+## right hand with his crutch beside him, David's men on both sides.
+static func _table(s: Story) -> void:
+	_hall(s)
+	var row: float = 805.0
+	s.put("", Props3D.throne(1.0), Vector2(960, row - 25.0), 0.0, 0.0)
+	# The robe he wore in the village a moment ago.
+	s.person("david", KING.merged({"robe": Color(0.42, 0.24, 0.62)}, true), MAN, Vector2(960, row), 0.0)
+	s.person("meph", {"robe": Color(0.36, 0.52, 0.36), "trim": Color(0.75, 0.68, 0.45), "sash": Color(0.75, 0.68, 0.45), "hair": Color(0.3, 0.18, 0.1), "beard": Color(0.3, 0.18, 0.1)}, MAN * 0.96, Vector2(800, row), 0.35)
+	var robes: Array[Color] = [Color(0.3, 0.45, 0.7), Color(0.6, 0.35, 0.25), Color(0.5, 0.45, 0.3), Color(0.25, 0.42, 0.45), Color(0.55, 0.3, 0.4)]
+	var at: Array[float] = [480.0, 640.0, 1120.0, 1280.0, 1440.0]
+	for i in at.size():
+		var c: Color = Color(0.22 + 0.06 * float(i % 3), 0.15, 0.1)
+		s.person("man%d" % i, {"robe": robes[i], "trim": robes[i].lightened(0.3), "hair": c, "beard": c}, MAN, Vector2(at[i], row), 0.25 if at[i] < 960.0 else -0.25)
+	for n in s.cast:
+		if not str(n).begins_with("lamp"):
+			Props3D.sit(s.who(n), 0.4, MAN)
+	var front: Vector2 = Vector2(960, 870)
+	var m: float = s.view.m_per_px(front)
+	var board: Node3D = Props3D.table(1130.0 * m, 0.56, 0.6, Color(0.93, 0.9, 0.8))
+	s.put("", board, front, 0.0, 0.0)
+	for i in 9:
+		var dish: Node3D = Kit3D.model("feast|%d" % (i % 3), _draw_dish.bind(i % 3))
+		dish.position = Vector3((float(i) - 4.0) * 122.0 * m, 0.59, 0.08 if i % 2 == 0 else -0.06)
+		board.add_child(dish)
+	var crutch: Node3D = Kit3D.model("crutch", func(p: Ink3D.Pen) -> void:
+		p.rod(Kit3D.WOOD, Vector3(0, 0.42, 0), 0.84, 0.022, 0.018)
+		p.rod(Kit3D.WOOD, Vector3(0, 0.84, 0), 0.2, 0.024, 0.024, Vector3(0, 0, PI * 0.5)))
+	s.put("", crutch, Vector2(722, 905), 0.0, 0.0).rotation.x = -0.14
+
+
+## What stands on the table: bread, a bowl of fruit, or a jug and a cup.
+static func _draw_dish(p: Ink3D.Pen, kind: int) -> void:
+	match kind:
+		0:
+			for q in [Vector3(-0.08, 0.04, 0), Vector3(0.08, 0.04, 0.02), Vector3(0, 0.1, 0)]:
+				p.ball(Color(0.8, 0.56, 0.28), q, Vector3(0.18, 0.09, 0.13), 9)
+		1:
+			p.loft(Kit3D.BRONZE, [[Vector3(0, 0, 0), 0.06, 0.06], [Vector3(0, 0.07, 0), 0.14, 0.14]], 12)
+			for q in [Vector3(-0.06, 0.1, 0), Vector3(0.06, 0.1, 0.01), Vector3(0, 0.11, 0.05), Vector3(0, 0.15, 0)]:
+				p.ball(Color(0.5, 0.2, 0.38), q, Vector3.ONE * 0.08, 7)
+		_:
+			var clay: Color = Color(0.68, 0.38, 0.24)
+			p.loft(clay, [[Vector3(0, 0, 0), 0.05, 0.05], [Vector3(0, 0.1, 0), 0.085, 0.085], [Vector3(0, 0.2, 0), 0.035, 0.035], [Vector3(0, 0.24, 0), 0.05, 0.05]], 12)
+			p.rod(Kit3D.BRONZE, Vector3(0.15, 0.045, 0.03), 0.09, 0.03, 0.038)
+
+
+## David turns to Mephibosheth and holds out a hand to him; the men lift their hands to eat.
+static func _tick_table(s: Story) -> void:
+	var d: Node3D = s.who("david")
+	(d.get_node("Body/Head") as Node3D).rotation.y = -0.6 * _k(s, 0.3, 1.0)
+	Props3D.arms(d, Vector2(0.9, 0.0), Vector2(1.1 * _k(s, 0.5, 1.4), 0.75))
+	(s.who("meph").get_node("Body/Head") as Node3D).rotation = Vector3(0.25 * (1.0 - _k(s, 3.0, 4.5)), 0.45, 0)
+	Props3D.arms(s.who("meph"), Vector2(0.9, -0.2), Vector2(0.9, -0.2))
+	var men: Array[Node3D] = s.all("man")
+	for i in men.size():
+		var up: float = maxf(0.0, sin(s.t * 1.3 + float(i) * 1.9))
+		Props3D.arms(men[i], Vector2(0.95 + 0.9 * up, -0.2), Vector2(0.9, -0.1))
 
 
 # ---------------------------------------------------------------- 4.8 the ending
