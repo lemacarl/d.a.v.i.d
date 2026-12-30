@@ -65,7 +65,7 @@ static func make_rect(parent: Node, rect: Rect2, color: Color, role: StringName 
 const BODY_CUE_WORDS: Array[String] = ["body", "corpse", "dead", "ground", "fallen", "lying", "blood", "gore"]
 
 
-## True for a visual cue that would show a fallen body. Such a cue is never drawn or emitted.
+## True for a visual cue that would show a corpse. Such a cue is never drawn or emitted.
 static func is_body_cue(cue: String) -> bool:
 	var c: String = cue.to_lower()
 	for w in BODY_CUE_WORDS:
@@ -74,12 +74,10 @@ static func is_body_cue(cue: String) -> bool:
 	return false
 
 
-## Kind of a timed cut-away visual cue: &"stone" (slow-motion flight), &"faces" (soldiers), or &"".
+## Kind of a timed cut-away visual cue: &"stone" (slow-motion flight) or &"".
 static func cutaway_kind(cue: String) -> StringName:
 	if cue.contains("stone-flies"):
 		return &"stone"
-	if cue.contains("faces"):
-		return &"faces"
 	return &""
 
 

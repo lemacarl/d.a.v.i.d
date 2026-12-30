@@ -93,6 +93,7 @@ func _never_fails(t: TestRunner) -> void:
 
 func _duration(t: TestRunner) -> void:
 	var s: StageRhythm = _stage(RunModel.Mode.NORMAL)
+	s.strings_max = 0
 	var secs: float = 0.0
 	while not s.is_finished() and secs < 120.0:
 		s.tick(STEP)

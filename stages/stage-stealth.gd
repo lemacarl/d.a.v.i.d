@@ -18,11 +18,10 @@ extends StagePlayBase
 ## which sits a guard down for a while. Reaching the town gate (`gate` rect) wins. `alarmLine` is the
 ## prompt shown at the first alarm.
 ##
-## Camp extras (4.4b, the well of Bethlehem): `pathFractions` replaces the dark path; `saul` false leaves
-## Saul out; `itemsAt` [0..1 along the path] places the items; `returnToStart` puts the goal back at the
-## start of the path (fetch and carry home): if David is noticed while carrying, the items drop back where
-## they lay. `well` true draws the well at the far end. `costume` "mighty" dresses the player as one of
-## David's mighty men.
+## Beside Saul (3.6, 3.8) David is asked what he does (`choice` {hint, right, strike}: line ids; ActorChoice):
+## the right thing (cut the robe, take the spear) or strike Saul. Striking him ends the stage with
+## `struck-saul`, or, where nothing can fail, plays the event `struck` and sends David back to the start.
+## `goalLine` is the prompt while David sneaks.
 
 const SCOUT_MAX: int = 6
 const ROCK_MAX: int = 8
@@ -60,6 +59,10 @@ const PATH_FRACTIONS: Array[Vector2] = [Vector2(0.06, 0.86), Vector2(0.32, 0.86)
 ## Where along the path (0..1) the thorn patches lie (kept away from the sleepers).
 const THORN_AT: Array[float] = [0.12, 0.88, 0.3, 0.7]
 const SAUL_AT: float = 0.5
+const CHOICE_AT: Vector2 = Vector2(960, 770)
+const STRIKE_SEC: float = 0.6
+## Two sleepers are at least this far apart (an oval: they lie on their sides).
+const LIE_APART: Vector2 = Vector2(300, 150)
 const HILL_SIZE: Vector2 = Vector2(240, 240)
 
 var collected: int = 0
@@ -110,16 +113,17 @@ var _hint_gate: bool = false
 var _hint_index: int = 1
 var _hint_points: PackedVector2Array = PackedVector2Array()
 var _spared_done: bool = false
-var _pickups_told: bool = false
 var _sight_on: bool = true
 var _wakes: bool = true
 var _near_saul_done: bool = false
 var _food: int = 0
 var _telegraph_sec: float = 0.0
 var _warn_seen: float = 0.0
-## En-gedi action prompt (text from the `in-reach` beat's data line) and the "not yet" ring flash.
-var _prompt: Label = null
-var _prompt_text: String = ""
+## Beside Saul (3.6, 3.8): the question, how often David chose to strike, and the arrow over the next goal.
+var choice: ActorChoice = null
+var strikes: int = 0
+var marker: ActorGoalMarker = null
+var _strike_left: float = 0.0
 var _current: float = 0.0
 ## STREETS: lantern guards, dark patches and the gate.
 var guards: Array[ActorSoldier] = []
@@ -130,7 +134,6 @@ var _guards_awake: bool = true
 var _gate_marker: ActorGoalMarker = null
 var shadows: Array[Rect2] = []
 var gate_rect: Rect2 = Rect2()
-var _return_home: bool = false
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -140,7 +143,6 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	alarms = 0
 	_guards_awake = true
 	shadows.clear()
-	_return_home = false
 	seen_time = 0.0
 	pushbacks = 0
 	sight_sec = def.param_float("sightSec", 1.0)
@@ -166,12 +168,13 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_hint_gate = false
 	_hint_index = 1
 	_spared_done = false
-	_pickups_told = false
 	_near_saul_done = false
 	_food = 0
 	_warn_seen = 0.0
-	_prompt = null
-	_prompt_text = ""
+	choice = null
+	marker = null
+	strikes = 0
+	_strike_left = 0.0
 	_telegraph_sec = maxf(float(get_feature(&"enemyTelegraphSec", 0.0)), 0.0)
 	notice_sec = def.param_float("noticeSec", sight_sec)
 	kind = _detect_kind()
@@ -179,6 +182,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	if kind != Kind.COLLECT:
 		_hint_budget = maxi(0, int(get_feature(&"arrowHintPerStage", 0)))
 		_hint_sec = def.param_float("hintSec", DEFAULT_HINT_SEC)
+		if kind == Kind.ROBE or kind == Kind.CAMP:
+			_build_choice()
 		if kind == Kind.ROBE:
 			_setup_robe()
 		elif kind == Kind.STREETS:
@@ -194,6 +199,10 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_build_scouts()
 	_build_rocks()
 	_build_stones()
+	marker = ActorGoalMarker.new()
+	marker.position = exit_rect.get_center() + Vector2(0.0, -70.0)
+	marker.visible = false
+	world.add_child(marker)
 
 
 func _detect_kind() -> Kind:
@@ -220,7 +229,7 @@ func _build_scenery() -> void:
 	backdrop.color = Color(0.3, 0.46, 0.27)
 	StageUtil.make_rect(world, FAR_BANK, Color(0.45, 0.4, 0.26), &"ground")
 	StageUtil.make_rect(world, STREAM, Color(0.22, 0.42, 0.62), &"water")
-	StageUtil.make_rect(world, exit_rect, Color(0.8, 0.7, 0.4, 0.55))
+	StageUtil.make_rect(world, exit_rect, Color(0.62, 0.5, 0.33), &"goal-road")
 	# The scouts, rocks and stones are added after the terrain so they draw on top of it.
 
 
@@ -266,6 +275,9 @@ func _build_stones() -> void:
 
 func _step(delta: float) -> void:
 	if kind != Kind.COLLECT:
+		if choosing():
+			_choice_step(delta)
+			return
 		_hint_step(delta)
 		if kind == Kind.ROBE:
 			_robe_step(delta)
@@ -298,6 +310,7 @@ func _collect() -> void:
 			request_sfx(&"pickup")
 			_apply_visuals(play_event(&"each-stone"))
 			if collected >= stone_total:
+				marker.visible = true
 				_apply_visuals(play_event(&"stones-complete"))
 
 
@@ -345,12 +358,6 @@ func _pushed_back() -> void:
 		david.position = Vector2(david.position.x, _start.y)
 	else:
 		david.position = _start
-	if _return_home and items_taken > 0:
-		# Carrying home and noticed: the water jug is dropped back where it lay.
-		for it in items:
-			it.taken = false
-			it.visible = true
-		items_taken = 0
 	for s in scouts:
 		s.alert = false
 
@@ -360,19 +367,21 @@ func _pushed_back() -> void:
 func _on_begin() -> void:
 	if kind == Kind.COLLECT:
 		_apply_visuals(play_event(&"enter"))
+		show_prompt("goalLine")
 		return
 	_hint_gate = not wait_for_lines
 	_guards_awake = not wait_for_lines
 	if kind == Kind.CAMP:
 		_eat_food()
 	_apply_visuals(play_event(&"enter"))
+	if kind != Kind.STREETS:
+		show_prompt("goalLine")
 
 
 func on_lines_drained() -> void:
 	_hint_gate = true
 	_guards_awake = true
-	if kind == Kind.STREETS:
-		restore_prompt()
+	restore_prompt()
 
 
 ## Food for this stage (the scripted grant from 3.7 plus Gift of Abigail) restores hearts David
@@ -391,9 +400,14 @@ func _eat_food() -> void:
 func on_action_tap() -> void:
 	if _finished:
 		return
+	if choosing():
+		if choice.is_open:
+			_choose()
+		return
 	match kind:
 		Kind.ROBE:
-			_try_cut_robe()
+			# Not yet: the reach ring flashes around Saul (no words).
+			saul.reach_glow = 1.0
 		Kind.CAMP:
 			_try_clear_thorn()
 		_:
@@ -507,42 +521,16 @@ func _setup_robe() -> void:
 	saul.configure(_cone_range if (enemies_enabled() and _sight_on) else 0.0, half, Vector2.LEFT)
 	world.add_child(saul)
 	world.move_child(david, -1)
-	_build_prompt()
+	marker.position = saul.position + Vector2(0.0, -130.0)
 	# The safe route: along the cave wall, then up to Saul from behind.
 	_hint_points = PackedVector2Array([_start, Vector2(_start.x + 380.0, FIELD.position.y + 110.0), Vector2(spos.x + 260.0, FIELD.position.y + 110.0), spos + Vector2(_reach * 0.6, -40.0)])
 
 
-## The action prompt: the data line of the stage's `in-reach` beat, drawn above Saul while David can cut.
-func _build_prompt() -> void:
-	for b in def.beats(&"in-reach"):
-		if b is Dictionary and str((b as Dictionary).get("type", "")) == "dialogue":
-			_prompt_text = str(LineBook.line(StringName(str((b as Dictionary).get("line", "")))).get("text", ""))
-			break
-	if _prompt_text.is_empty():
-		return
-	_prompt = Label.new()
-	_prompt.text = _prompt_text
-	_prompt.size = Vector2(640, 60)
-	_prompt.position = saul.position + Vector2(-320.0, -170.0)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.add_theme_font_size_override(&"font_size", 44)
-	_prompt.add_theme_color_override(&"font_color", Color(1.0, 0.95, 0.7))
-	_prompt.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0))
-	_prompt.add_theme_constant_override(&"outline_size", 10)
-	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt.visible = false
-	world.add_child(_prompt)
-
-
-## True while the "cut a corner of his robe" prompt is on screen (David can cut now).
-func prompt_visible() -> bool:
-	return _prompt != null and _prompt.visible
-
-
 func _robe_step(delta: float) -> void:
-	var in_reach: bool = not robe_cut and saul.position.distance_to(david.position) <= _reach
-	if _prompt != null:
-		_prompt.visible = in_reach
+	marker.visible = true
+	if not robe_cut and saul.position.distance_to(david.position) <= _reach:
+		_ask_choice()
+		return
 	if saul.reach_glow > 0.0:
 		saul.reach_glow = maxf(saul.reach_glow - delta / REACH_FLASH_SEC, 0.0)
 	var seen: bool = false
@@ -572,23 +560,85 @@ func saul_sees() -> bool:
 	return true
 
 
-func _try_cut_robe() -> void:
-	if robe_cut:
-		return
-	if saul.position.distance_to(david.position) > _reach:
-		# Not yet: the reach ring flashes around Saul (no words).
-		saul.reach_glow = 1.0
-		return
+func _cut_robe() -> void:
 	robe_cut = true
 	saul.robe_cut = true
-	if _prompt != null:
-		_prompt.visible = false
+	marker.visible = false
 	request_sfx(&"pickup")
 	# Saul is spared in every mode with every Blessing; Mercy turns this into a heart (host).
 	report_spared()
 	_apply_visuals(play_event(&"spare"))
 	_apply_visuals(play_event(&"win"))
 	win()
+
+
+# --- David's choice beside Saul (3.6 the robe, 3.8 the spear) ---
+
+func _build_choice() -> void:
+	choice = ActorChoice.new()
+	choice.position = CHOICE_AT
+	world.add_child(choice)
+	marker = ActorGoalMarker.new()
+	world.add_child(marker)
+
+
+## Opens the question: the right thing on the left, striking Saul on the right. Lamb has the right one picked.
+func _ask_choice() -> void:
+	var c: Dictionary = def.param_dict("choice")
+	var words: Array[String] = []
+	for key in ["hint", "right", "strike"]:
+		words.append(str(LineBook.line(StringName(str(c.get(key, "")))).get("text", "")))
+	choice.ask(words[0], words[1], words[2], 0 if lamb_harp_mode() else -1)
+	marker.visible = false
+	request_sfx(&"pickup")
+
+
+## True while the question is open or David's blow falls: nobody else moves then.
+func choosing() -> bool:
+	return choice != null and (choice.is_open or _strike_left > 0.0)
+
+
+func _choice_step(delta: float) -> void:
+	if choice.is_open:
+		choice.steer(input_dir.x)
+		return
+	_strike_left -= delta
+	david.thrust = maxf(0.0, _strike_left / STRIKE_SEC)
+	david.queue_redraw()
+	if _strike_left > 0.0:
+		return
+	david.thrust = 0.0
+	# The LORD's anointed: striking Saul is always wrong, and the stage starts again. Where nothing can
+	# fail (Shepherd, Lamb) David hears why and goes back to where he came in.
+	if not fail(&"struck-saul"):
+		_apply_visuals(play_event(&"struck"))
+		_pushed_back()
+
+
+func _choose() -> void:
+	if choice.selected < 0:
+		choice.nudge()
+		return
+	choice.close()
+	if choice.selected == 0:
+		if kind == Kind.ROBE:
+			_cut_robe()
+		else:
+			_take_item(_spear_item())
+			_apply_visuals(play_event(&"take-spear"))
+		return
+	strikes += 1
+	_strike_left = STRIKE_SEC
+	david.set_facing(david.position.direction_to(saul.position))
+	_hit_feedback(saul.position + Vector2(0, -40))
+
+
+## Saul's spear while it still stands beside him, or null.
+func _spear_item() -> ActorSleeperItem:
+	for it in items:
+		if it.kind == &"spear" and not it.taken:
+			return it
+	return null
 
 
 # --- Chapter 3: Saul's camp (3.8) ---
@@ -600,39 +650,27 @@ func _setup_camp() -> void:
 	_wakes = def.param_bool("sleepers.wakes", true)
 	_clear_reach = def.param_float("clearReachPx", DEFAULT_CLEAR_REACH)
 	path_points = PackedVector2Array()
-	var custom: Array = def.param_array("pathFractions")
-	if custom.size() >= 2:
-		for f in custom:
-			path_points.append(FIELD.position + FIELD.size * Vector2(float((f as Array)[0]), float((f as Array)[1])))
-	else:
-		for f in PATH_FRACTIONS:
-			path_points.append(FIELD.position + FIELD.size * f)
-	_return_home = def.param_bool("returnToStart", false)
+	for f in PATH_FRACTIONS:
+		path_points.append(FIELD.position + FIELD.size * f)
 	_start = path_points[0]
 	david.position = _start
 	_hint_points = path_points
 	var line: Line2D = Line2D.new()
 	line.points = path_points
 	line.width = path_half * 2.0
-	line.default_color = Color(0.06, 0.06, 0.08)
+	line.default_color = Color(0.36, 0.31, 0.24)
 	line.joint_mode = Line2D.LINE_JOINT_ROUND
 	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND
 	line.set_meta(&"role", &"path")
 	world.add_child(line)
-	var goal_at: Vector2 = path_points[0] if _return_home else path_points[path_points.size() - 1]
-	goal_rect = Rect2(goal_at - HILL_SIZE * 0.5, HILL_SIZE)
-	StageUtil.make_rect(world, goal_rect, Color(0.5, 0.45, 0.3, 0.55))
+	goal_rect = Rect2(path_points[path_points.size() - 1] - HILL_SIZE * 0.5, HILL_SIZE)
+	StageUtil.make_rect(world, goal_rect, Color(0.36, 0.42, 0.28), &"goal-hill")
 	var total: float = _path_length()
-	if def.param_bool("well", false):
-		var end: Vector2 = path_points[path_points.size() - 1]
-		StageUtil.make_rect(world, Rect2(end + Vector2(-70, -150), Vector2(140, 80)), Color(0.3, 0.5, 0.8), &"water-pool")
-	if def.param_bool("saul", true):
-		var saul_pos: Vector2 = _off_path_point(total * SAUL_AT, 1.0, _wake_px + 10.0)
-		saul = ActorSaul.new()
-		saul.asleep = true
-		saul.position = saul_pos
-		world.add_child(saul)
+	saul = ActorSaul.new()
+	saul.asleep = true
+	saul.position = _off_path_point(total * SAUL_AT, 1.0, _wake_px + 10.0)
+	world.add_child(saul)
 	# The spear and the water jug lie on the path, one on each side of where Saul sleeps.
 	var names: Array = _pickup_names()
 	var need: Variant = def.win.get("requireItems", null)
@@ -641,28 +679,53 @@ func _setup_camp() -> void:
 		items_required = mini((need as Array).size(), names.size())
 	elif need != null:
 		items_required = mini(names.size(), 2)
-	var at: Array = def.param_array("itemsAt")
 	for i in mini(names.size(), 2):
 		var it: ActorSleeperItem = ActorSleeperItem.new()
 		it.kind = StringName(str(names[i]))
-		if i < at.size():
-			it.position = _path_point_at(total * float(at[i]))
-		else:
-			it.position = _path_point_at(total * SAUL_AT + (-70.0 if i == 0 else 70.0))
+		it.position = _path_point_at(total * SAUL_AT + (-70.0 if i == 0 else 70.0))
 		world.add_child(it)
 		items.append(it)
 	var sn: int = mini(_count_param("sleepers"), SLEEPER_MAX)
 	for i in sn:
-		var frac: float = lerpf(0.36, 0.64, (float(i) + 0.5) / float(maxi(sn, 1)))
-		if absf(frac - SAUL_AT) < 0.03:
-			frac += 0.04
+		var frac: float = lerpf(0.26, 0.78, (float(i) + 0.5) / float(maxi(sn, 1)))
 		var sl: ActorSleeper = ActorSleeper.new()
+		sl.tone = i
 		sl.wake_px = _wake_px if (enemies_enabled() and _wakes) else 0.0
-		sl.position = _off_path_point(total * frac, 1.0 if i % 2 == 0 else -1.0, _wake_px + 10.0)
+		sl.position = _sleeping_place(_off_path_point(total * frac, 1.0 if i % 2 == 0 else -1.0, _wake_px + 10.0))
 		world.add_child(sl)
 		sleepers.append(sl)
 	_build_thorns(total)
 	world.move_child(david, -1)
+
+
+## The free spot nearest to `want` where a soldier can lie: off the path, and apart from Saul, the goal and
+## every other sleeper, so each one is seen as one man.
+func _sleeping_place(want: Vector2) -> Vector2:
+	var best: Vector2 = want
+	var best_d: float = INF
+	var area: Rect2 = Rect2(FIELD.position + Vector2(110, 110), FIELD.size - Vector2(220, 300))
+	var y: float = area.position.y
+	while y <= area.end.y:
+		var x: float = area.position.x
+		while x <= area.end.x:
+			var p: Vector2 = Vector2(x, y)
+			var d: float = p.distance_squared_to(want)
+			if d < best_d and path_distance(p) >= _wake_px + 10.0 and not goal_rect.grow(90.0).has_point(p) and _room_to_lie(p):
+				best = p
+				best_d = d
+			x += 30.0
+		y += 30.0
+	return best
+
+
+func _room_to_lie(p: Vector2) -> bool:
+	var taken: Array[Vector2] = [saul.position]
+	for sl in sleepers:
+		taken.append(sl.position)
+	for q in taken:
+		if ((p - q) / LIE_APART).length_squared() < 1.0:
+			return false
+	return true
 
 
 ## Thorn patches from `obstacles`: a list of `{kind: thorns, count: n}` or `{thorns: n}`.
@@ -772,10 +835,13 @@ func _camp_step(delta: float) -> void:
 			_pushed_back()
 	else:
 		seen_time = maxf(seen_time - delta, 0.0)
-	_take_items()
+	_point_marker()
 	if not _near_saul_done and saul != null and saul.position.distance_to(david.position) <= _wake_px * 2.0:
 		_near_saul_done = true
 		_apply_visuals(play_event(&"reach-saul"))
+	_take_items()
+	if choosing():
+		return
 	if goal_rect.grow(2.0).has_point(david.position) and items_taken >= items_required:
 		_apply_visuals(play_event(&"win"))
 		win()
@@ -785,20 +851,33 @@ func _take_items() -> void:
 	for it in items:
 		if it.taken or it.position.distance_to(david.position) > _pickup_radius:
 			continue
-		it.taken = true
-		it.visible = false
-		items_taken += 1
-		request_sfx(&"pickup")
-		if items_taken >= items.size():
-			# Retaking the jug after being noticed does not replay the line.
-			if not _pickups_told:
-				_pickups_told = true
-				_apply_visuals(play_event(&"pickups-complete"))
-			# Both items taken and nobody woke: Saul and his men were spared (only where Saul sleeps).
-			if saul != null and sleepers_woken == 0 and not _spared_done:
-				_spared_done = true
-				report_spared()
-				_apply_visuals(play_event(&"spare"))
+		if it.kind == &"spear":
+			# Saul's own spear is in David's hand now. What will he do with it?
+			_ask_choice()
+			return
+		_take_item(it)
+
+
+func _take_item(it: ActorSleeperItem) -> void:
+	it.taken = true
+	it.visible = false
+	items_taken += 1
+	request_sfx(&"pickup")
+	# Both items taken and nobody woke: Saul and his men were spared.
+	if items_taken >= items.size() and sleepers_woken == 0 and not _spared_done:
+		_spared_done = true
+		report_spared()
+		_apply_visuals(play_event(&"spare"))
+
+
+## The arrow shows the next thing to do: the spear, the water jug, the far hill.
+func _point_marker() -> void:
+	marker.visible = true
+	for it in items:
+		if not it.taken:
+			marker.position = it.position + Vector2(0.0, -50.0)
+			return
+	marker.position = goal_rect.get_center() + Vector2(0.0, -110.0)
 
 
 func _blocked(p: Vector2) -> bool:
@@ -810,6 +889,8 @@ func _blocked(p: Vector2) -> bool:
 
 ## Thorn patches block David (CAMP only; the other modes walk as in StagePlayBase).
 func _move_david(delta: float) -> void:
+	if choosing():
+		return
 	if kind != Kind.CAMP or thorns.is_empty():
 		super(delta)
 		return
@@ -885,7 +966,7 @@ func _setup_streets() -> void:
 		gate_rect = Rect2(FIELD.position + FIELD.size * Vector2(float(g[0]), float(g[1])), FIELD.size * Vector2(float(g[2]), float(g[3])))
 	else:
 		gate_rect = Rect2(FIELD.end.x - 180.0, FIELD.get_center().y - 120.0, 180.0, 240.0)
-	StageUtil.make_rect(world, gate_rect, Color(0.85, 0.72, 0.4, 0.45))
+	StageUtil.make_rect(world, gate_rect, Color(0.5, 0.42, 0.32), &"goal-gate")
 	var st: Array = def.param_array("start")
 	_start = FIELD.position + FIELD.size * (Vector2(float(st[0]), float(st[1])) if st.size() >= 2 else Vector2(0.05, 0.9))
 	david.position = _start

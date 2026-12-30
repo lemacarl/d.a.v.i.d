@@ -184,12 +184,27 @@
     {
       "id": "c4-4w-tut",
       "speaker": "ui",
-      "text": "Fetch the water and bring it back. Stay on the dark path. Don't wake the soldiers!"
+      "text": "Fight your way to the well and stand beside it to draw the water!"
     },
     {
       "id": "c4-4w-got-it",
       "speaker": "mighty-man",
-      "text": "Got it! Now back to David, quietly."
+      "text": "Got it! Now back to David!"
+    },
+    {
+      "id": "c4-4w-tut-fight",
+      "speaker": "ui",
+      "text": "The Philistines are awake! Press OK to use your spear, and step back when they strike."
+    },
+    {
+      "id": "c4-4w-tut-home",
+      "speaker": "ui",
+      "text": "Carry the water home to David, at the cave on the left!"
+    },
+    {
+      "id": "c4-4w-tut-lamb",
+      "speaker": "ui",
+      "text": "Walk to the well, stand beside it to draw the water, and bring it back to David."
     },
     {
       "id": "c4-4w-narr-pour",
@@ -205,7 +220,7 @@
     {
       "id": "c4-4-tut",
       "speaker": "ui",
-      "text": "Wait until the treetops glow, then press OK! Not when it is only the wind."
+      "text": "Wait until ALL the treetops glow, then press OK fast!"
     },
     {
       "id": "c4-4-gust",
@@ -218,14 +233,64 @@
       "text": "Too soon! Wait for the LORD's sign."
     },
     {
+      "id": "c4-4-decoy",
+      "speaker": "narrator",
+      "text": "Only some of the trees glow. That is not the sign. Wait..."
+    },
+    {
+      "id": "c4-4-pushed",
+      "speaker": "narrator",
+      "text": "The Philistines fall back! Wait for the next sign."
+    },
+    {
+      "id": "c4-4-late",
+      "speaker": "ui",
+      "text": "The Philistines came too close. Listen for the LORD's sign and be quick!"
+    },
+    {
       "id": "c4-3-tut",
       "speaker": "ui",
-      "text": "Find the secret way in! Follow the gold arrows to the water shaft."
+      "text": "The Jebusites are coming out! Press OK to fight them with your spear."
     },
     {
       "id": "c4-3-rock",
       "speaker": "david-men",
-      "text": "Red square? A rock is falling! Step off it."
+      "text": "Red circle? A rock is falling! Step out of it."
+    },
+    {
+      "id": "c4-3-tut-fight",
+      "speaker": "ui",
+      "text": "Step back when a spear is raised, then press OK to strike!"
+    },
+    {
+      "id": "c4-3-shut",
+      "speaker": "narrator",
+      "text": "The gate is shut. But there is a secret way in: the water shaft."
+    },
+    {
+      "id": "c4-3-tut-shaft",
+      "speaker": "ui",
+      "text": "Follow the gold arrow to the water shaft. Watch out for falling rocks!"
+    },
+    {
+      "id": "c4-3-open",
+      "speaker": "narrator",
+      "text": "David's men climbed up through the shaft and opened the gate!"
+    },
+    {
+      "id": "c4-3-tut-last",
+      "speaker": "ui",
+      "text": "The last guards! Drive them off and the city is yours."
+    },
+    {
+      "id": "c4-3-tut-enter",
+      "speaker": "ui",
+      "text": "The way is free. Walk in through the gate!"
+    },
+    {
+      "id": "c4-3-tut-lamb",
+      "speaker": "ui",
+      "text": "Find the secret way in: follow the gold arrow to the water shaft."
     },
     {
       "id": "c4-1-quiet",
@@ -235,7 +300,7 @@
     {
       "id": "c4-4-missed",
       "speaker": "ui",
-      "text": "That was the sign! Next time the treetops glow, press OK."
+      "text": "That was the sign! Press OK as soon as all the treetops glow."
     },
     {
       "id": "c4-5-how",

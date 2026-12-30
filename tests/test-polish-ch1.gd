@@ -18,6 +18,7 @@ func run(t: TestRunner) -> void:
 	_bear_enrage(t)
 	_samuel_chooses(t)
 	_harp_patterns(t)
+	_harp_strings(t)
 	for n in _made:
 		n.free()
 
@@ -290,10 +291,64 @@ func _samuel_chooses(t: TestRunner) -> void:
 	t.eq(rec2["won"], 1, "with no input at all the scene still ends")
 
 
+## Every dark note played and every bright one missed snaps a string; six good notes mend one.
+func _harp_strings(t: TestRunner) -> void:
+	var s: StageRhythm = StageRhythm.new()
+	_made.append(s)
+	var rec: Dictionary = P.build(s, 1, "1-6-harp")
+	s.wait_for_lines = true
+	s.begin()
+	t.eq(s.strings, 6, "the harp starts with six strings")
+	P.run_for(s, 8.0)
+	t.eq(s.strings, 6, "nothing breaks while the opening lines are read")
+	s.on_lines_drained()
+	var before: int = s.misses
+	while s.misses == before:
+		s.tick(P.STEP)
+	t.eq(s.strings, 5, "a missed bright note breaks a string")
+	t.truthy((rec["sfx"] as Array).has(&"bump"), "...with a sour sound")
+	s.on_action_press()
+	s.on_action_tap()
+	var run_of: int = 0
+	var g: float = 0.0
+	while run_of < 6 and g < 40.0:
+		s.tick(P.STEP)
+		g += P.STEP
+		if s.note_in_window() and not s.shadow_in_window():
+			var h: int = s.hits
+			s.on_action_press()
+			s.on_action_tap()
+			run_of += s.hits - h
+	t.eq(s.strings, 6, "six bright notes in a row mend it")
+	g = 0.0
+	var had: int = 0
+	while g < 40.0 and s.sour_notes == 0:
+		s.tick(P.STEP)
+		g += P.STEP
+		if s.note_in_window():
+			had = s.strings
+			s.on_action_press()
+			s.on_action_tap()
+	t.eq(s.strings, had - 1, "a dark note played breaks a string")
+	P.run_for(s, 30.0)
+	t.eq(rec["failed"], 1, "no strings left: the song starts again")
+	t.eq(rec["reason"], &"too-dark", "...because the music stopped helping")
+	# Shepherd keeps its last string; Lamb has none to lose.
+	for mode in [RunModel.Mode.SHEPHERD, RunModel.Mode.LAMB]:
+		var m: StageRhythm = StageRhythm.new()
+		_made.append(m)
+		var r: Dictionary = P.build(m, 1, "1-6-harp", mode)
+		m.begin()
+		P.run_for(m, 100.0)
+		t.eq(r["failed"], 0, "%s: mistakes never end the song" % RunModel.mode_key(mode))
+		t.eq(m.strings, 1 if mode == RunModel.Mode.SHEPHERD else 0, "%s: strings at the end" % RunModel.mode_key(mode))
+
+
 func _harp_patterns(t: TestRunner) -> void:
 	var s: StageRhythm = StageRhythm.new()
 	_made.append(s)
 	var rec: Dictionary = P.build(s, 1, "1-6-harp")
+	s.strings_max = 0
 	s.begin()
 	# Watch the gaps between notes: they follow the pattern, not one fixed beat.
 	var gaps: Array = []

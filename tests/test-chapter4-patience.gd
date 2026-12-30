@@ -1,7 +1,8 @@
 extends RefCounted
-## 4.4 Rephaim (patience): OK before the rustle only makes David's men say "Not yet!", the stage never
-## fails, the rustle window is 1.5 s in Normal and 3.0 s in Shepherd and Lamb, a missed window repeats the
-## rustle, and no mode or Blessing changes the story.
+## 4.4 Rephaim (patience): OK before the rustle makes David's men say "Not yet!", the army marches three
+## times (two in Shepherd, one in Lamb) with a shorter window each time, false signs light only some trees,
+## three missed signs in a row start the stage again (never in Shepherd or Lamb), and no mode or Blessing
+## changes the story.
 
 const U := preload("res://tests/ch4-play-util.gd")
 const ID: String = "4-4-rephaim"
@@ -48,6 +49,15 @@ func _to_rustle(s: StagePatience) -> float:
 	return secs
 
 
+## Answers every sign until the stage is won.
+func _march_on(s: StagePatience) -> void:
+	for i in s.marches:
+		_to_rustle(s)
+		s.on_action_press()
+		s.on_action_tap()
+		U.run_for(s, 4.0 if i == s.marches - 1 else 0.2)
+
+
 func _early_press(t: TestRunner) -> void:
 	var pair: Array = _make(RunModel.Mode.NORMAL)
 	var s: StagePatience = pair[0]
@@ -81,33 +91,45 @@ func _never_fails(t: TestRunner) -> void:
 		var rec: Dictionary = pair[1]
 		s.begin()
 		U.run_for(s, 400.0)
-		t.eq(rec["failed"], 0, "%s: 400 s of waiting never fails" % RunModel.mode_key(mode))
+		var harsh: bool = mode == RunModel.Mode.NORMAL
+		t.eq(rec["failed"], 1 if harsh else 0, "%s: missing every sign fails only where failing is allowed" % RunModel.mode_key(mode))
+		if harsh:
+			t.eq(rec["reason"], &"too-late", "...too late")
+			t.eq(s.misses, 3, "...after three missed signs")
+			continue
 		t.eq(rec["hits"], 0, "%s: nothing hurts David" % RunModel.mode_key(mode))
 		t.truthy(s.rustles >= 20, "%s: the rustle keeps coming (%d)" % [RunModel.mode_key(mode), s.rustles])
 		t.eq(s.misses, s.rustles - (1 if s.phase == StagePatience.Phase.RUSTLE else 0), "%s: each unanswered rustle is a miss" % RunModel.mode_key(mode))
-	# Waiting never fails; only false starts can (see test-polish-ch4).
+	# False starts are in test-polish-ch4.
 	var d: StageDef = U.stage_def(ID, RunModel.Mode.NORMAL)
-	t.eq(d.lose.size(), 1, "the only lose condition is false starts")
+	t.eq(d.lose.size(), 2, "two lose conditions: false starts and missed signs")
 	t.eq(str((d.lose[0] as Dictionary).get("cond", "")), "too-early", "...too-early")
+	t.eq(str((d.lose[1] as Dictionary).get("cond", "")), "too-late", "...too-late")
 
 
 func _window_per_mode(t: TestRunner) -> void:
-	var expect: Dictionary = {RunModel.Mode.NORMAL: 1.5, RunModel.Mode.SHEPHERD: 3.0, RunModel.Mode.LAMB: 3.0}
+	var expect: Dictionary = {RunModel.Mode.NORMAL: 1.2, RunModel.Mode.SHEPHERD: 2.5, RunModel.Mode.LAMB: 3.0}
+	var marches: Dictionary = {RunModel.Mode.NORMAL: 3, RunModel.Mode.SHEPHERD: 2, RunModel.Mode.LAMB: 1}
 	for mode in U.modes():
 		var w: float = expect[mode]
 		var s: StagePatience = _make(mode)[0]
+		t.eq(s.marches, marches[mode], "%s: marches (data)" % RunModel.mode_key(mode))
 		t.near(s.window_sec, w, "%s: rustle window %s s (data)" % [RunModel.mode_key(mode), w])
 		# OK just inside the window wins.
 		var pair: Array = _make(mode)
 		var s2: StagePatience = pair[0]
 		s2.begin()
 		var took: float = _to_rustle(s2)
-		t.truthy(took >= 8.0 - U.STEP and took <= 14.0 + U.STEP, "%s: rustle after 8 to 14 s (got %s)" % [RunModel.mode_key(mode), took])
+		t.truthy(took >= 4.0 - U.STEP and took <= 9.0 + StagePatience.WIND_PERIOD_SEC, "%s: rustle after 4 to 9 s (got %s)" % [RunModel.mode_key(mode), took])
 		U.run_for(s2, w - 0.3)
 		t.eq(s2.phase, StagePatience.Phase.RUSTLE, "%s: still inside the window" % RunModel.mode_key(mode))
 		s2.on_action_tap()
+		t.eq(s2.march, 1, "%s: OK inside the window sends the army forward" % RunModel.mode_key(mode))
+		_march_on(s2)
 		U.run_for(s2, 4.0)
-		t.eq(pair[1]["won"], 1, "%s: OK inside the window wins" % RunModel.mode_key(mode))
+		t.eq(pair[1]["won"], 1, "%s: every sign answered wins" % RunModel.mode_key(mode))
+		if s2.marches > 1:
+			t.truthy(s2.window_sec < w, "%s: the last sign is shorter" % RunModel.mode_key(mode))
 		t.eq(_count(pair[1]["ids"], NOT_YET), 0, "%s: no 'Not yet!' for the right press" % RunModel.mode_key(mode))
 		# OK just after the window is late: no win, no scolding, and the rustle comes again.
 		var pair3: Array = _make(mode)
@@ -115,7 +137,7 @@ func _window_per_mode(t: TestRunner) -> void:
 		s3.begin()
 		_to_rustle(s3)
 		U.run_for(s3, w + 0.25)
-		t.eq(s3.phase, StagePatience.Phase.WAIT, "%s: the window has closed" % RunModel.mode_key(mode))
+		t.truthy(s3.phase != StagePatience.Phase.RUSTLE, "%s: the window has closed" % RunModel.mode_key(mode))
 		s3.on_action_tap()
 		t.eq(pair3[1]["won"], 0, "%s: a late OK does not win" % RunModel.mode_key(mode))
 		t.eq(pair3[1]["failed"], 0, "%s: a late OK does not fail" % RunModel.mode_key(mode))
@@ -131,16 +153,18 @@ func _miss_repeats(t: TestRunner) -> void:
 	var s: StagePatience = pair[0]
 	s.begin()
 	_to_rustle(s)
+	var near: float = s.foes[0].position.x
 	U.run_for(s, 1.7)
 	t.eq(s.misses, 1, "a missed window is counted")
-	t.eq(s.phase, StagePatience.Phase.WAIT, "...and the stage waits again")
+	t.truthy(s.phase != StagePatience.Phase.RUSTLE, "...and the stage waits again")
 	var again: float = _to_rustle(s)
-	t.truthy(again >= 7.8 and again <= 8.3, "the rustle repeats after the shortest delay (got %s)" % again)
+	t.truthy(again >= 3.4 and again <= 4.5, "the rustle repeats after the shortest delay (got %s)" % again)
 	t.eq(s.rustles, 2, "second rustle")
-	s.on_action_tap()
-	U.run_for(s, 4.0)
-	t.eq(pair[1]["won"], 1, "OK in the second window wins")
-	t.eq(pair[1]["failed"], 0, "a miss never fails")
+	t.truthy(absf(s.foes[0].position.x - (near - StagePatience.CREEP_PX)) < 1.0, "a miss lets the Philistines come closer")
+	_march_on(s)
+	t.eq(pair[1]["won"], 1, "OK from the second window on wins")
+	t.eq(pair[1]["failed"], 0, "one miss never fails")
+	t.truthy((pair[1]["ids"] as Array).has(&"c4-4-pushed"), "the narrator says the Philistines fall back")
 
 
 func _press_and_tap(t: TestRunner) -> void:
@@ -153,7 +177,18 @@ func _press_and_tap(t: TestRunner) -> void:
 	t.eq(s.early_presses, 1, "press then release counts once")
 	_to_rustle(s)
 	s.on_action_press()
-	t.eq(s.phase, StagePatience.Phase.CHARGE, "OK on the press inside the window starts the charge")
+	t.eq(s.phase, StagePatience.Phase.PUSH, "the first sign only pushes the Philistines back")
+	var man_x: float = s.men[0].position.x
+	s.on_action_press()
+	t.eq(s.march, 1, "OK while they march does nothing")
+	U.run_for(s, 0.2)
+	_to_rustle(s)
+	t.truthy(absf(s.men[0].position.x - (man_x + StagePatience.PUSH_PX)) < 1.0, "David's men take the ground")
+	s.on_action_press()
+	U.run_for(s, 0.2)
+	_to_rustle(s)
+	s.on_action_press()
+	t.eq(s.phase, StagePatience.Phase.CHARGE, "OK on the press inside the last window starts the charge")
 	s.on_action_tap()
 	t.eq(pair[1]["won"], 0, "the charge plays before the win")
 	U.run_for(s, 3.0)
@@ -248,14 +283,12 @@ func _outcome_matrix(t: TestRunner) -> void:
 			var tag: String = U.tag(mode, b)
 			s.begin()
 			s.on_action_tap()
-			_to_rustle(s)
-			s.on_action_press()
-			s.on_action_tap()
-			s.on_action_hold()
-			U.run_for(s, 4.0)
+			_march_on(s)
 			t.eq(rec["won"], 1, "%s: the patience stage is won" % tag)
 			t.eq(rec["failed"], 0, "%s: no failure" % tag)
 			t.eq(rec["hits"], 0, "%s: no hit" % tag)
+			# What the wind and the lines do is not story: fewer marches bring fewer of those words.
+			var story: Array = (rec["ids"] as Array).filter(func(id: StringName) -> bool: return not id in [&"c4-4-pushed", &"c4-4-decoy", &"c4-4-gust"])
 			if baseline.is_empty():
-				baseline = (rec["ids"] as Array).duplicate()
-			t.eq(rec["ids"], baseline, "%s: the story lines never change" % tag)
+				baseline = story
+			t.eq(story, baseline, "%s: the story lines never change" % tag)

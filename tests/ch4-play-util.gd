@@ -1,5 +1,5 @@
 extends RefCounted
-## Shared helpers for the Chapter 4 maze, patience and search tests (the runner only loads test-*.gd).
+## Shared helpers for the Chapter 4 battle, patience and search tests (the runner only loads test-*.gd).
 ## Stages are built from the real data/stages/ch4.json through the Chapter 3 recorder.
 
 const U3 := preload("res://tests/ch3-camp-util.gd")

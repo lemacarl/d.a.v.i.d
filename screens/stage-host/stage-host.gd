@@ -115,6 +115,8 @@ func load_stage(def: StageDef) -> void:
 		s.connect(&"visual_requested", _on_story_moment)
 	if s.has_signal(&"prompt_done"):
 		s.connect(&"prompt_done", _on_prompt_done)
+	if s.has_signal(&"line_skipped"):
+		s.connect(&"line_skipped", _on_line_skipped)
 	s.gold_light_requested.connect(_lines.request_gold)
 	_slot.add_child(s)
 	s.setup(def, RunState.model, RunState.mods)
@@ -127,7 +129,7 @@ func load_stage(def: StageDef) -> void:
 		s.on_lines_drained()
 
 
-## Scene file of a stage: `stage-scenes/stage-<scene key>.tscn` (maze, patience and search are their own types).
+## Scene file of a stage: `stage-scenes/stage-<scene key>.tscn` (battle, patience and search are their own types).
 static func scene_path(def: StageDef) -> String:
 	return STAGE_PATH % _scene_key(def)
 
@@ -251,6 +253,13 @@ func _on_story_moment(id: StringName) -> void:
 func _on_prompt_done(line_id: StringName) -> void:
 	if _lines.drop(line_id):
 		_subtitle.clear()
+
+
+## OK in a story scene: the line on screen goes, with its caption or gold light, and the next one follows.
+func _on_line_skipped() -> void:
+	_subtitle.clear()
+	_gold.dismiss()
+	_lines.skip()
 
 
 func _on_hit_taken(_amount: int) -> void:

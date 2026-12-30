@@ -57,8 +57,6 @@ static func _pick(ci: CanvasItem, v: View3D) -> Mirror3D:
 		return MirrorActors.Shield.new(ci, v)
 	if ci is ActorCompanion:
 		return MirrorActors.Person.new(ci, v, {"robe": Color(0.3, 0.55, 0.35), "beard": Color(0.2, 0.14, 0.1), "spear": true, "shield": true})
-	if ci is ActorRaider:
-		return MirrorActors.Raider.new(ci, v)
 	if ci is ActorFamily:
 		return MirrorActors.Family.new(ci, v)
 	if ci is ActorRope:
@@ -83,12 +81,10 @@ static func _pick(ci: CanvasItem, v: View3D) -> Mirror3D:
 		return MirrorActors.Newcomers.new(ci, v)
 	if ci is ActorHazard:
 		return MirrorActors.Hazard.new(ci, v)
-	if ci is ActorGuard:
-		return MirrorActors.Guard.new(ci, v)
-	if ci is ActorMazeRock:
-		return MirrorShapes.FallingRock.new(ci, v)
-	if ci is ActorMazeBoard:
-		return MirrorShapes.MazeBoard.new(ci, v)
+	if ci is ActorCity:
+		return MirrorShapes.City.new(ci, v)
+	if ci is ActorRockFall:
+		return MirrorShapes.RockFall.new(ci, v)
 	if ci is ActorVillager:
 		return MirrorActors.Villager.new(ci, v)
 	if ci is ActorVillagerHouse:
@@ -97,8 +93,6 @@ static func _pick(ci: CanvasItem, v: View3D) -> Mirror3D:
 		return MirrorShapes.ValleyTree.new(ci, v)
 	if ci is ActorFigure:
 		return MirrorActors.Figure.new(ci, v)
-	if ci is ActorFace:
-		return MirrorActors.Face.new(ci, v)
 	var role: StringName = StringName(ci.get_meta(&"role", &""))
 	if ci is ColorRect:
 		if ci.get_parent() is ActorDavid:

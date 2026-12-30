@@ -11,6 +11,11 @@ extends StageBase
 ## that, the stage fails with `too-dark` (the mode decides; Shepherd and Lamb never fail). Events: `streak`
 ## plays once when `streakGoal` notes in a row were hit.
 ##
+## Harp strings (`strings`, 1.6): the harp has that many strings. Every dark note played and every bright
+## note missed snaps one (from the moment the opening lines are read); `mendStreak` bright notes in a row
+## tie one on again. With no string left David must start again (`too-dark`); where the mode cannot fail
+## (Shepherd) the last string holds. OK between the notes costs nothing. 0 = no strings (Lamb, 3.2).
+##
 ## 3.2 spear dodge (`params.spearDodge`): two parts, never at once. First David plays the harp (OK) for
 ## `firstSpearSec`. Then the music stops: Saul stands up (`turnSec`, his line plays), the notes are gone,
 ## David is on his feet, and OK does nothing. David stands in one of the lanes (D-pad left / right steps
@@ -34,6 +39,8 @@ extends StageBase
 const NOTE_POOL: int = 16
 const LINE_X: float = 620.0
 const LINE_Y: float = 540.0
+## The arrow notes of the ark parade (4.5) run high, so the ark and the dancers are in full view.
+const PARADE_Y: float = 330.0
 const LANE_MAX: int = 3
 const LANE_Y: float = 840.0
 ## Saul's hand by his throne, and where on David's body a spear is aimed.
@@ -129,6 +136,12 @@ var shadows_passed: int = 0
 var streak: int = 0
 var best_streak: int = 0
 var min_brightness: float = 0.0
+## Harp strings left (1.6) and whether mistakes count yet.
+var strings: int = 0
+var strings_max: int = 0
+var _mend_streak: int = 6
+var _mend_run: int = 0
+var _strict: bool = false
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -179,6 +192,11 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	best_streak = 0
 	min_brightness = clampf(def.param_float("minBrightness", 0.0), 0.0, 1.0)
 	_arrows = def.param_string("inputs", "ok") == "arrows"
+	strings_max = maxi(0, def.param_int("strings", 0))
+	strings = strings_max
+	_mend_streak = maxi(1, def.param_int("mendStreak", 6))
+	_mend_run = 0
+	_strict = false
 	_gated = false
 	dancers = 0
 	musicians = 0
@@ -202,7 +220,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		_max_musicians = clampi(def.param_int("maxMusicians", DEFAULT_MAX_MUSICIANS), 0, ActorParade.FIGURE_HARD_CAP)
 		parade = ActorParade.new()
 		parade.line_x = LINE_X
-		parade.line_y = LINE_Y
+		parade.line_y = PARADE_Y
 		parade.track_x0 = TRACK_X0
 		parade.track_x1 = TRACK_X1
 		parade.zone_radius = maxf(70.0, _window_px)
@@ -216,6 +234,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		room.track_x0 = TRACK_X0
 		room.track_x1 = TRACK_X1
 		room.zone_radius = maxf(70.0, _window_px)
+		room.strings_max = strings_max
+		room.strings = strings
 		world.add_child(room)
 	_notes.clear()
 	_note_x.resize(NOTE_POOL)
@@ -239,6 +259,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 
 func _on_begin() -> void:
 	_gated = _arrows and wait_for_lines
+	_strict = not wait_for_lines
 	_handle_rest(play_event(&"enter"))
 	show_prompt("harpLine")
 	_apply_backdrop()
@@ -275,7 +296,7 @@ func tick(delta: float) -> void:
 			continue
 		_note_x[i] -= _note_speed * delta
 		var n: ActorNote = _notes[i]
-		n.position = Vector2(_note_x[i], LINE_Y)
+		n.position = Vector2(_note_x[i], _line_y())
 		if _note_on[i] == 2:
 			_note_fade[i] -= delta / MISS_FADE_SEC
 			n.modulate.a = maxf(0.0, _note_fade[i])
@@ -354,6 +375,7 @@ func _try_hit() -> void:
 	hits += 1
 	miss_streak = 0
 	_count_streak()
+	_mend_string()
 	brightness = minf(1.0, brightness + _step_gain)
 	room.flash = 1.0
 	room.pluck = 1.0
@@ -361,11 +383,16 @@ func _try_hit() -> void:
 	request_sfx(&"harp")
 
 
+func _line_y() -> float:
+	return PARADE_Y if parade != null else LINE_Y
+
+
 ## The host line queue ran dry: the arrows may start (arrow mode only; the other modes never wait).
 func on_lines_drained() -> void:
 	if not def.param_string("harpLine").is_empty():
 		restore_prompt()
 	_gated = false
+	_strict = true
 
 
 # --- Arrow mode (4.5) ---
@@ -402,7 +429,7 @@ func press_arrow(dir: StringName) -> bool:
 	brightness = minf(1.0, brightness + _step_gain)
 	parade.flash = 1.0
 	parade.dance = 1.0
-	parade.burst(Vector2(LINE_X, LINE_Y), 12)
+	parade.burst(Vector2(LINE_X, PARADE_Y), 12)
 	_add_figure()
 	request_sfx(&"harp")
 	return true
@@ -500,6 +527,8 @@ func _setup_spears() -> void:
 	_spear = ActorSpear.new()
 	_spear.visible = false
 	world.add_child(_spear)
+	if View3D.active:
+		_spear.visibility_layer = 0 # the 3D room throws its own spear
 
 
 ## True while David plays: always, except after Saul has stood up in 3.2.
@@ -558,6 +587,9 @@ func _spear_step(delta: float) -> void:
 				_spear_timer = _flight_sec
 				room.throwing = 0.0
 				room.armed = false
+				room.released = 0.0
+				room.flight = 0.0
+				room.flight_to = Vector2(_lane_x[spear_lane], LANE_Y)
 				_spear.position = SAUL_HAND
 				# The spear is drawn pointing left.
 				_spear.rotation = SAUL_HAND.angle_to_point(_spear_aim()) + PI
@@ -566,6 +598,7 @@ func _spear_step(delta: float) -> void:
 		Spear.FLY:
 			var f: float = clampf(1.0 - _spear_timer / maxf(_flight_sec, 0.01), 0.0, 1.0)
 			_spear.position = SAUL_HAND.lerp(_spear_aim(), f)
+			room.flight = f
 			if _spear_timer <= 0.0:
 				_land_spear()
 
@@ -577,6 +610,7 @@ func _spear_aim() -> Vector2:
 func _start_glow() -> void:
 	spears_thrown += 1
 	room.armed = true
+	room.flight = -1.0
 	_spear.visible = false
 	spear_lane = lane
 	spear_phase = Spear.GLOW
@@ -590,6 +624,7 @@ func _start_glow() -> void:
 func _land_spear() -> void:
 	# A spear that missed stays stuck where it landed until the next one.
 	_spear.visible = lane != spear_lane
+	room.flight = 2.0 if lane != spear_lane else -1.0
 	_spear.position = Vector2(_lane_x[spear_lane], LANE_Y)
 	_lane_glow[spear_lane].color.a = 0.0
 	spear_phase = Spear.WAIT
@@ -625,7 +660,34 @@ func _sour(i: int) -> void:
 	streak = 0
 	brightness = maxf(0.0, brightness - _step_gain * _shadow_dim)
 	room.flash = 0.0
+	_snap_string()
+	if strings_max <= 0:
+		request_sfx(&"bump")
+
+
+## A dark note played or a bright one missed: a string snaps. None left: play the song again.
+func _snap_string() -> void:
+	_mend_run = 0
+	if strings_max <= 0 or not _strict or _finished:
+		return
 	request_sfx(&"bump")
+	room.hurt = 1.0
+	strings -= 1
+	if strings <= 0 and not fail(&"too-dark"):
+		strings = 1
+	room.strings = strings
+
+
+## Every `mendStreak` bright notes in a row tie a string on again.
+func _mend_string() -> void:
+	_mend_run += 1
+	if strings >= strings_max or _mend_run < _mend_streak:
+		return
+	_mend_run = 0
+	strings += 1
+	room.strings = strings
+	room.mended = 1.0
+	request_sfx(&"pickup")
 
 
 func _count_streak() -> void:
@@ -642,6 +704,7 @@ func _register_miss() -> void:
 	miss_streak += 1
 	if _dim_amount > 0.0 and miss_streak >= _dim_after:
 		brightness = maxf(0.0, brightness - _dim_amount)
+	_snap_string()
 
 
 func _apply_backdrop() -> void:
@@ -657,7 +720,7 @@ func _spawn_note() -> void:
 		if _note_on[i] == 0:
 			_note_on[i] = 1
 			_note_x[i] = SPAWN_X
-			_notes[i].position = Vector2(SPAWN_X, LINE_Y)
+			_notes[i].position = Vector2(SPAWN_X, _line_y())
 			_notes[i].modulate.a = 1.0
 			_notes[i].visible = true
 			_spawned += 1

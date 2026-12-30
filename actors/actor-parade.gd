@@ -6,20 +6,20 @@ extends Node2D
 ## Purely visual and allocation free per frame: StageRhythm sets the public fields; this node only draws them.
 
 const SCREEN: Vector2 = Vector2(1920, 1080)
-const HIGHWAY_TOP: float = 430.0
-const HIGHWAY_H: float = 220.0
+const HIGHWAY_TOP: float = 250.0
+const HIGHWAY_H: float = 160.0
 const GROUND_Y: float = 800.0
 const SPARKS: int = 32
 const SPARK_LIFE: float = 0.7
 const FIGURE_H: float = 150.0
-const DPAD_POS: Vector2 = Vector2(250.0, 540.0)
+const DPAD_POS: Vector2 = Vector2(250.0, 330.0)
 const DPAD_ARM: float = 70.0
 const ROW_COUNT: int = 3
 const FIGURE_HARD_CAP: int = 48
 
 ## Set by the stage.
 var line_x: float = 620.0
-var line_y: float = 540.0
+var line_y: float = 330.0
 var zone_radius: float = 110.0
 var track_x0: float = 480.0
 var track_x1: float = 1620.0
@@ -164,7 +164,7 @@ func _draw_dpad() -> void:
 
 
 func _draw_progress() -> void:
-	var y: float = HIGHWAY_TOP + HIGHWAY_H + 80.0
+	var y: float = HIGHWAY_TOP + HIGHWAY_H + 40.0
 	draw_rect(Rect2(line_x, y - 7.0, track_x1 - line_x, 14.0), Color(0.2, 0.15, 0.25, 0.8))
 	var px: float = lerpf(line_x, track_x1, clampf(progress, 0.0, 1.0))
 	draw_rect(Rect2(line_x, y - 7.0, px - line_x, 14.0), Color(1.0, 0.82, 0.3))

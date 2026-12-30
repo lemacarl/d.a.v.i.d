@@ -88,7 +88,6 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 
 func _build_scene() -> void:
 	backdrop.color = Color(0.36, 0.3, 0.22)
-	StageUtil.make_rect(world, Rect2(FIELD.position.x, GOLIATH_POS.y + 190.0, FIELD.size.x, FIELD.end.y - GOLIATH_POS.y - 190.0), Color(0.42, 0.36, 0.26), &"ground")
 	_band = StageUtil.make_rect(world, Rect2(FIELD.position.x, 0.0, FIELD.size.x, BAND_HEIGHT), Color(0.9, 0.2, 0.1, 0.25))
 	_band.visible = false
 	goliath = ActorGoliath.new()
@@ -120,6 +119,7 @@ func _on_begin() -> void:
 	# The entry lines (and the first laugh) are read before any timed phase starts.
 	_gated = wait_for_lines
 	_apply_visuals(play_event(&"enter"))
+	show_prompt("goalLine")
 	if phase == Phase.LAUGH:
 		_apply_visuals(play_event(&"laugh"))
 

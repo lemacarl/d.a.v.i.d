@@ -82,6 +82,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	david = DAVID_SCENE.instantiate() as ActorDavid
 	david.position = FIELD.get_center() + Vector2(0, FIELD.size.y * 0.25)
 	david.costume = StringName(def.param_string("costume", ""))
+	david.armed = def.param_bool("spear", false)
 	world.add_child(david)
 	# No ring in Lamb mode: there is nothing to throw at.
 	if sling_range > 0.0 and enemies_enabled():

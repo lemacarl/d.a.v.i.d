@@ -17,12 +17,22 @@
           "line": "c4-1-narr"
         },
         {
+          "type": "visual",
+          "cue": "david-mourns-jonathan",
+          "note": "David goes down on his knees and hides his face. His men bow their heads."
+        },
+        {
           "type": "dialogue",
           "line": "c4-1-david-1"
         },
         {
           "type": "dialogue",
           "line": "c4-1-david-2"
+        },
+        {
+          "type": "visual",
+          "cue": "david-plays-slow-song",
+          "note": "David sits on a stone and plays his harp."
         },
         {
           "type": "quiet-moment",
@@ -39,6 +49,11 @@
       "chapter": 4,
       "skippable": true,
       "beats": [
+        {
+          "type": "visual",
+          "cue": "hebron-elders",
+          "note": "The elders of Israel before David at Hebron."
+        },
         {
           "type": "narration",
           "line": "c4-2-narr-1"
@@ -78,6 +93,11 @@
           "seconds": 4
         },
         {
+          "type": "visual",
+          "cue": "david-kneels-before-the-lord",
+          "note": "David kneels in his palace."
+        },
+        {
           "type": "dialogue",
           "line": "c4-6-david-2"
         }
@@ -90,12 +110,27 @@
       "skippable": true,
       "beats": [
         {
+          "type": "visual",
+          "cue": "king-david-over-israel",
+          "note": "King David on the height of Zion, all Israel before him."
+        },
+        {
           "type": "narration",
           "line": "c4-8-narr-1"
         },
         {
+          "type": "visual",
+          "cue": "david-with-young-solomon",
+          "note": "David with his young son Solomon beside the throne."
+        },
+        {
           "type": "narration",
           "line": "c4-8-narr-2"
+        },
+        {
+          "type": "visual",
+          "cue": "bethlehem-night-star",
+          "note": "the hills of Bethlehem at night, sheep resting, a star overhead"
         },
         {
           "type": "narration",
@@ -104,11 +139,6 @@
         {
           "type": "caption",
           "line": "c4-8-caption"
-        },
-        {
-          "type": "visual",
-          "cue": "bethlehem-night-star",
-          "note": "the hills of Bethlehem at night, sheep resting, a star overhead"
         },
         {
           "type": "end-card",

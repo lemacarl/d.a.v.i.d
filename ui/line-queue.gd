@@ -77,6 +77,13 @@ func tick(delta: float) -> void:
 	_run_after()
 
 
+## The player pressed OK on the line showing: the next one starts, or the queue runs dry.
+func skip() -> void:
+	if _active:
+		_remaining = 0.0
+		tick(0.0)
+
+
 func is_idle() -> bool:
 	return not _active and _pending.is_empty()
 

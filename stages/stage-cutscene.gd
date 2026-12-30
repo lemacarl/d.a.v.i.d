@@ -11,8 +11,11 @@ extends StagePlayBase
 ## (`arrowHintPerStage`) shows a faint trail behind the arrow: drawing only, never read by the beat.
 ## `unlock` {id} and `grant` {resource, amount} are reported through `grant_requested` (the host applies them).
 ##
-## Chapter 4: `quiet-moment` {seconds, music, line, okAfterSec} (4.1): David stands beside a soft harp glow
-## while the song plays. The `line` prompt says what is happening and that OK goes on; OK works after
+## `visual` beats: the 3D view acts the scene out (StorySets). `holdSec` keeps a beat on screen that long
+## before the next one; the stone in flight (2.7) holds for `cutawaySec`.
+##
+## Chapter 4: `quiet-moment` {seconds, music, line, okAfterSec} (4.1): David sits and plays his harp
+## (the visual beat before it) while the song plays. The `line` prompt says what is happening and that OK goes on; OK works after
 ## `okAfterSec` (without it there is no skip), and the time also runs out by itself. The D-pad does nothing.
 ## Its `music` cue goes to the host through `music_requested`; an empty cue asks the host for the stage's own
 ## music again when the moment ends. The 4.8 final shot is the `visual` cue `bethlehem-night-star` (hills at
@@ -26,6 +29,8 @@ enum SlowPhase { NONE, IN, HOLD, OUT }
 signal visual_requested(cue: StringName)
 ## The prompt with this line id no longer applies (OK ended the quiet moment): the host takes it away.
 signal prompt_done(line_id: StringName)
+## OK went past the line on screen: the host takes it away, so words and picture stay together.
+signal line_skipped
 
 ## Placeholder scenes owned by this stage (visual cue id -> [kind, action]).
 const LOCAL_CUE_SCENES: Dictionary = {
@@ -33,23 +38,15 @@ const LOCAL_CUE_SCENES: Dictionary = {
 }
 
 const SHEEP_SCENE: PackedScene = preload("res://actors/actor-sheep.tscn")
-const STONE_FX_SCENE: PackedScene = preload("res://actors/actor-stone.tscn")
-const FACE_COUNT: int = 3
-const STONE_FROM: Vector2 = Vector2(360, 700)
-const STONE_TO: Vector2 = Vector2(1560, 560)
-const STONE_ARC: float = 160.0
 const ARROW_FROM: Vector2 = Vector2(420, 640)
-const ARROW_TO: Vector2 = Vector2(1620, 600)
+const ARROW_TO: Vector2 = Vector2(1700, 790)
 const ARROW_ARC: float = 220.0
-const BOY_POS: Vector2 = Vector2(1060, 640)
-const QUIET_POS: Vector2 = Vector2(1000, 660)
-## David stands beside the harp glow, clear of the subtitle box.
-const QUIET_DAVID_POS: Vector2 = Vector2(850, 740)
+const BOY_POS: Vector2 = Vector2(1060, 800)
 const OK_GLYPH_POS: Vector2 = Vector2(960, 880)
 ## The throw tutorial: seconds the scene stays after the throw, and after the stone lands.
 const AFTER_THROW_SEC: float = 1.5
 const AFTER_HIT_SEC: float = 0.8
-const TARGET_DISTANCE: float = 650.0
+const TARGET_DISTANCE: float = 560.0
 ## The returned stray walks back to the flock, then stays this long before the step ends.
 const RETURN_SPEED: float = 300.0
 const RETURN_HOLD_SEC: float = 0.5
@@ -58,12 +55,22 @@ const RETURN_MAX_SEC: float = 6.0
 const STRAY_MIN_Y: float = 640.0
 ## The hiding game (3.3): the big stone (where the field diorama puts it), David's two hiding spots
 ## beside it, the boy's start beside Jonathan, and the arrow's flight time to a landing spot.
-const HIDE_STONE_X: float = 560.0
-const HIDE_SIDE_DX: float = 150.0
+const HIDE_STONE_X: float = 760.0
+const HIDE_SIDE_DX: float = 190.0
 const HIDE_Y: float = 700.0
-const RUNNER_Y: float = 650.0
-const RUNNER_HOME_X: float = 300.0
-const ARCHER_X: float = 170.0
+const RUNNER_Y: float = 800.0
+const RUNNER_HOME_X: float = 420.0
+const ARCHER_X: float = 230.0
+const ARCHER_Y: float = 820.0
+## Where the arrow leaves Jonathan's bow.
+const BOW_POS: Vector2 = Vector2(ARCHER_X + 110.0, ARCHER_Y - 175.0)
+## Jonathan bends the bow this long before the arrow flies.
+const HIDE_DRAW_SEC: float = 0.7
+## The share of the last arrow's time in which he bends it.
+const DRAW_SHARE: float = 0.3
+## A grown man and the boy, in canvas pixels at their feet, to one scale with David.
+const ARCHER_H: float = 228.0
+const RUNNER_H: float = 150.0
 ## The arrow lands this short of the boy; the ring moves over when he is this close to the stone.
 const ARROW_SHORT_PX: float = 90.0
 const RING_LEAD_PX: float = 170.0
@@ -93,7 +100,6 @@ var _slow_target: float = 1.0
 var _slow_hold: float = 0.0
 var _slow_ramp: float = 0.0
 var _cutaway: StringName = &""
-var _fx_stone: ActorStone = null
 var _scene: ActorScene = null
 var _scene_kind: StringName = &""
 var _practice: ActorTarget = null
@@ -104,15 +110,12 @@ var _returning: bool = false
 var _return_hold: float = 0.0
 var _return_clock: float = 0.0
 var _clock: float = 0.0
-var _faces: Array[ActorFace] = []
 var _arrow: Node2D = null
 var _trail: Line2D = null
-var _boy: ColorRect = null
 ## A plain "OK" button shape (no words) that pulses while OK ends the arrow beat.
 var _ok_glyph: Node2D = null
-## The quiet moment's harp glow (4.1) and whether a music cue is playing for it.
-var _quiet: Node2D = null
 var _arrow_from: Vector2 = ARROW_FROM
+## A music cue is playing for the quiet moment (4.1).
 var _quiet_music: bool = false
 ## Seconds before OK may end the quiet moment (-1: OK never does).
 var _quiet_ok_after: float = -1.0
@@ -124,7 +127,7 @@ var _choose_lines: int = 0
 var _choose_done_left: float = -1.0
 var _prev_x: float = 0.0
 ## `hide-from-boy` (3.3): rounds of arrows the boy runs to fetch while David keeps the stone between them.
-enum HidePhase { RUN, ARROW, PICK, BACK }
+enum HidePhase { RUN, DRAW, ARROW, PICK, BACK }
 var hide_round: int = 0
 var hide_seen: int = 0
 var hide_side: int = 1
@@ -165,18 +168,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_practice = ActorTarget.new()
 	_practice.visible = false
 	world.add_child(_practice)
-	_fx_stone = STONE_FX_SCENE.instantiate() as ActorStone
-	_fx_stone.visible = false
-	world.add_child(_fx_stone)
-	_faces.clear()
-	for i in FACE_COUNT:
-		var f: ActorFace = ActorFace.new()
-		f.position = Vector2(StageUtil.SCREEN.x * (float(i) + 1.0) / float(FACE_COUNT + 1), StageUtil.SCREEN.y * 0.5)
-		f.visible = false
-		world.add_child(f)
-		_faces.append(f)
 	_build_arrow()
-	_build_quiet()
+	_quiet_music = false
 	_choose_beat = {}
 	_choose_done_left = -1.0
 	_choose_marker = ActorReachRing.new()
@@ -184,14 +177,14 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_choose_marker.radius = 34.0
 	_choose_marker.visible = false
 	world.add_child(_choose_marker)
-	runner = ActorFigure.new().setup(150.0, Color(0.75, 0.6, 0.45), Color(0.3, 0.2, 0.1))
+	runner = ActorFigure.new().setup(RUNNER_H, Color(0.4, 0.55, 0.32), Color(0.3, 0.2, 0.1))
 	runner.visible = false
 	# Placed before it joins the tree: the 3D view sizes a figure for the spot it first stands on.
 	runner.position = Vector2(RUNNER_HOME_X, RUNNER_Y)
 	world.add_child(runner)
-	archer = ActorFigure.new().setup(230.0, Color(0.5, 0.22, 0.3), Color(0.35, 0.2, 0.1))
+	archer = ActorFigure.new().setup(ARCHER_H, Color(0.5, 0.2, 0.3), Color(0.32, 0.18, 0.1))
 	archer.bow = true
-	archer.position = Vector2(ARCHER_X, RUNNER_Y + 40.0)
+	archer.position = Vector2(ARCHER_X, ARCHER_Y)
 	archer.visible = false
 	world.add_child(archer)
 	hide_ring = ActorReachRing.new()
@@ -205,27 +198,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_ok_line = ""
 
 
-func _build_quiet() -> void:
-	_quiet_music = false
-	_quiet = Node2D.new()
-	_quiet.position = QUIET_POS
-	_quiet.visible = false
-	_quiet.add_child(_disc(230.0, Color(1.0, 0.85, 0.5, 0.12)))
-	_quiet.add_child(_disc(150.0, Color(1.0, 0.88, 0.55, 0.2)))
-	_quiet.add_child(_disc(70.0, Color(1.0, 0.93, 0.7, 0.45)))
-	for k in 5:
-		var string: Line2D = Line2D.new()
-		string.width = 4.0
-		string.default_color = Color(1.0, 0.95, 0.75, 0.9)
-		string.add_point(Vector2(-60.0 + 30.0 * float(k), -90.0 + 10.0 * float(k)))
-		string.add_point(Vector2(-60.0 + 30.0 * float(k), 70.0))
-		_quiet.add_child(string)
-	world.add_child(_quiet)
-
-
 func _build_arrow() -> void:
-	_boy = StageUtil.make_rect(world, Rect2(BOY_POS - Vector2(22, 70), Vector2(44, 90)), Color(0.8, 0.65, 0.5), &"boy")
-	_boy.visible = false
 	_trail = Line2D.new()
 	_trail.width = 10.0
 	_trail.default_color = Color(1.0, 0.9, 0.5, BalanceData.feel("arrowTrailAlpha"))
@@ -236,11 +209,18 @@ func _build_arrow() -> void:
 	_arrow = Node2D.new()
 	_arrow.visible = false
 	var shaft: Line2D = Line2D.new()
-	shaft.width = 6.0
+	shaft.width = 9.0
 	shaft.default_color = Color(0.5, 0.35, 0.2)
 	shaft.add_point(Vector2(-60, 0))
 	shaft.add_point(Vector2(50, 0))
 	_arrow.add_child(shaft)
+	for side in [-1.0, 1.0]:
+		var fletch: Line2D = Line2D.new()
+		fletch.width = 6.0
+		fletch.default_color = Color(0.95, 0.93, 0.86)
+		fletch.add_point(Vector2(-64, 12.0 * side))
+		fletch.add_point(Vector2(-40, 0))
+		_arrow.add_child(fletch)
 	var head: Polygon2D = Polygon2D.new()
 	head.polygon = PackedVector2Array([Vector2(50, -12), Vector2(80, 0), Vector2(50, 12)])
 	head.color = Color(0.75, 0.75, 0.8)
@@ -335,6 +315,7 @@ func on_action_tap() -> void:
 				super()
 		Wait.LINE:
 			if _wait_total - _wait_left >= BalanceData.feel("cutsceneMinLineSec"):
+				line_skipped.emit()
 				_next_beat()
 		Wait.QUIET:
 			if _quiet_ok_after >= 0.0 and _wait_total - _wait_left >= _quiet_ok_after:
@@ -370,13 +351,10 @@ func _step(delta: float) -> void:
 				_next_beat()
 		Wait.QUIET:
 			_wait_left -= delta
-			_quiet.scale = Vector2.ONE * (1.0 + 0.05 * sin(_clock * 1.3))
-			_quiet.modulate.a = 0.75 + 0.25 * sin(_clock * 0.9)
 			if _wait_left <= 0.0:
 				_next_beat()
 		Wait.CUTAWAY:
 			_wait_left -= delta
-			_move_cutaway()
 			if _wait_left <= 0.0:
 				_next_beat()
 		Wait.TUTORIAL:
@@ -469,6 +447,7 @@ func _next_beat() -> void:
 	_stray.visible = false
 	runner.visible = false
 	hide_ring.visible = false
+	archer.visible = false
 	_stray.scale.x = 1.0
 	_stray.rotation = 0.0
 	_practice.visible = false
@@ -490,7 +469,7 @@ func _start_beat(beat: Dictionary) -> bool:
 	var t: String = str(beat.get("type", ""))
 	match t:
 		"visual":
-			return _start_visual(str(beat.get("cue", "")))
+			return _start_visual(str(beat.get("cue", "")), float(beat.get("holdSec", 0.0)))
 		"sfx":
 			_start_sfx(str(beat.get("cue", "")), beat)
 			return false
@@ -502,18 +481,18 @@ func _start_beat(beat: Dictionary) -> bool:
 			return false
 		"narration", "dialogue", "caption":
 			_show_line(beat, false)
-			_wait(Wait.LINE, float(beat.get("seconds", _line_sec)))
+			_wait_line(beat)
 			return true
 		"gold-light":
 			if _scene != null:
 				_scene.set_glow(true)
 			_show_line(beat, true)
-			_wait(Wait.LINE, float(beat.get("seconds", _line_sec)))
+			_wait_line(beat)
 			return true
 		"end-card":
 			StageUtil.set_backdrop(backdrop, "end-card")
 			_show_line(beat, false)
-			_wait(Wait.LINE, float(beat.get("seconds", _line_sec)))
+			_wait_line(beat)
 			return true
 		"quiet-moment":
 			_start_quiet(beat)
@@ -537,10 +516,6 @@ func _start_beat(beat: Dictionary) -> bool:
 func _start_quiet(beat: Dictionary) -> void:
 	_wait(Wait.QUIET, float(beat.get("seconds", BalanceData.feel("cutsceneQuietSec"))))
 	_quiet_ok_after = float(beat.get("okAfterSec", -1.0))
-	_quiet.visible = true
-	david.position = QUIET_DAVID_POS
-	david.set_facing(Vector2.RIGHT)
-	david.visible = true
 	_show_line(beat, false)
 	var music: String = str(beat.get("music", ""))
 	if not music.is_empty():
@@ -549,9 +524,6 @@ func _start_quiet(beat: Dictionary) -> void:
 
 
 func _end_quiet() -> void:
-	if _quiet == null or not _quiet.visible:
-		return
-	_quiet.visible = false
 	if _quiet_music:
 		_quiet_music = false
 		music_requested.emit(&"")
@@ -566,6 +538,12 @@ func _wait(kind: Wait, seconds: float) -> void:
 	waiting = kind
 	_wait_left = seconds
 	_wait_total = seconds
+
+
+## How long a line stays when nobody presses OK: never shorter than the subtitle box holds its words.
+func _wait_line(beat: Dictionary) -> void:
+	var text: String = str(StageUtil.line_of(str(beat.get("line", ""))).get("text", ""))
+	_wait(Wait.LINE, maxf(float(beat.get("seconds", _line_sec)), LineQueue.hold_for(text)))
 
 
 func _show_line(beat: Dictionary, gold: bool) -> void:
@@ -606,7 +584,8 @@ func _begin_tutorial(until: String) -> void:
 func _place_practice() -> void:
 	var side: float = 1.0 if david.position.x < FIELD.get_center().x else -1.0
 	var x: float = clampf(david.position.x + side * TARGET_DISTANCE, FIELD.position.x + 80.0, FIELD.end.x - 80.0)
-	var y: float = clampf(david.position.y - 110.0, FIELD.position.y + 260.0, FIELD.end.y - 170.0)
+	# On the open grass in front of the flock, level with David.
+	var y: float = clampf(david.position.y, 830.0, 860.0)
 	_practice.position = Vector2(x, y)
 	_practice.rotation = 0.0
 	_practice.visible = true
@@ -643,8 +622,13 @@ func _start_interactive(beat: Dictionary) -> bool:
 
 func _fly_arrow(delta: float) -> void:
 	_wait_left = maxf(_wait_left - delta, 0.0)
-	var k: float = clampf(1.0 - _wait_left / maxf(_wait_total, 0.01), 0.0, 1.0)
+	# Jonathan bends his bow, then the arrow flies.
+	var at: float = clampf(1.0 - _wait_left / maxf(_wait_total, 0.01), 0.0, 1.0)
+	var k: float = clampf((at - DRAW_SHARE) / (1.0 - DRAW_SHARE), 0.0, 1.0)
+	archer.bow_pull = clampf(at / DRAW_SHARE, 0.0, 1.0) if k <= 0.0 else 0.0
+	_arrow.visible = k > 0.0
 	_arrow.position = _arrow_from.lerp(ARROW_TO, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC)
+	_arrow.rotation = _arrow_angle(_arrow_from, ARROW_TO, ARROW_ARC, k)
 	_trail.set_point_position(1, _arrow.position)
 	if k >= 1.0:
 		waiting = Wait.OK
@@ -661,39 +645,34 @@ func _hide_arrow() -> void:
 		return
 	_arrow.visible = false
 	_trail.visible = false
-	_boy.visible = false
+	runner.visible = false
 	_ok_glyph.visible = false
 
 
 # --- Visual cues and effects (2.3, 2.4, 2.7) ---
 
-## Shows a visual cue. A cue that would show a fallen body is dropped. Timed cut-aways (the stone in
-## flight, the soldiers' wide-eyed faces) hold the scene for `cutawaySec`. Returns true when it waits.
-func _start_visual(cue: String) -> bool:
+## Shows a visual cue and holds it `hold` seconds. A cue that would show a corpse is dropped (Goliath's
+## fall in 2.7 is the one death that is acted out, without blood). The stone in flight holds the scene for
+## `cutawaySec`. Returns true when it waits.
+func _start_visual(cue: String, hold: float = 0.0) -> bool:
 	if StageUtil.is_body_cue(cue):
 		return false
 	StageUtil.set_backdrop(backdrop, cue)
 	_play_scene(cue)
+	if _arrow != null and StorySets.scene_of(cue) != StorySets.scene_of("arrow-lands-past-boy"):
+		_arrow.visible = false
+		_trail.visible = false
 	visual_requested.emit(StringName(cue))
 	var kind: StringName = StageUtil.cutaway_kind(cue)
-	if kind == &"":
-		# The THUD cue shakes only when no shake beat already ran (it plays with the faces).
-		if (cue.contains("thud") or cue.contains("shake")) and not _shaken:
-			_start_shake(0.0, 0.0)
-		return false
-	_cutaway = kind
-	if kind == &"faces" and _shake_left > 0.0:
-		# The THUD shake belongs to the faces: it fades out inside the cut, never after it.
-		_shake_left = minf(_shake_left, BalanceData.feel("cutawaySec"))
-		_shake_total = _shake_left
-	if kind == &"stone":
-		_fx_stone.position = STONE_FROM
-		_fx_stone.visible = true
-	else:
-		for f in _faces:
-			f.visible = true
-	_wait(Wait.CUTAWAY, BalanceData.feel("cutawaySec"))
-	return true
+	if kind != &"":
+		_cutaway = kind
+		_wait(Wait.CUTAWAY, BalanceData.feel("cutawaySec"))
+		return true
+	if hold > 0.0:
+		_cutaway = &"hold"
+		_wait(Wait.CUTAWAY, hold)
+		return true
+	return false
 
 
 ## Draws the placeholder scene a visual cue stands for (see StageUtil.CUE_SCENES) and starts its action.
@@ -748,19 +727,8 @@ func _start_sfx(cue: String, beat: Dictionary) -> void:
 		_start_shake(float(beat.get("amount", 0.0)), float(beat.get("seconds", 0.0)))
 
 
-func _move_cutaway() -> void:
-	if _cutaway != &"stone" or _wait_total <= 0.0:
-		return
-	var k: float = clampf(1.0 - _wait_left / _wait_total, 0.0, 1.0)
-	_fx_stone.position = STONE_FROM.lerp(STONE_TO, k) + Vector2(0.0, -sin(k * PI) * STONE_ARC)
-
-
 func _hide_cutaways() -> void:
 	_cutaway = &""
-	if _fx_stone != null:
-		_fx_stone.visible = false
-	for f in _faces:
-		f.visible = false
 
 
 ## Bounded screen shake of the scene. 0 for amount or seconds uses the data defaults (balance feel).
@@ -959,6 +927,7 @@ func _start_hide(beat: Dictionary) -> bool:
 	_hide_spots = beat.get("spots", []) as Array
 	if _hide_spots.is_empty():
 		return _start_watch(beat)
+	_start_visual(str(beat.get("cue", "")))
 	hide_round = 0
 	hide_seen = 0
 	hide_exposure = 0.0
@@ -1018,11 +987,17 @@ func _start_hide_round() -> void:
 	_arrow.visible = false
 
 
+func _draw_bow() -> void:
+	_hide_phase = HidePhase.DRAW
+	_hide_timer = HIDE_DRAW_SEC
+
+
 func _shoot_short() -> void:
+	archer.bow_pull = 0.0
 	_hide_phase = HidePhase.ARROW
 	_hide_timer = HIDE_ARROW_SEC
 	_arrow.visible = true
-	_arrow.position = Vector2(ARCHER_X + 60.0, RUNNER_Y - 110.0)
+	_arrow.position = BOW_POS
 	request_sfx(&"bounce")
 
 
@@ -1033,6 +1008,11 @@ func _place_hide_ring() -> void:
 	hide_ring.position = Vector2(HIDE_STONE_X + HIDE_SIDE_DX * side, HIDE_Y)
 	hide_ring.color = Color(1.0, 0.85, 0.3) if side == float(hide_side) else Color(1.0, 0.45, 0.25)
 	hide_ring.queue_redraw()
+
+
+## Which way the arrow points at `k` of its flight.
+func _arrow_angle(from: Vector2, to: Vector2, arc: float, k: float) -> float:
+	return Vector2(to.x - from.x, to.y - from.y - cos(k * PI) * PI * arc).angle()
 
 
 func _hide_ok() -> void:
@@ -1049,8 +1029,8 @@ func _hide_step(delta: float) -> void:
 		HidePhase.ARROW:
 			_hide_timer -= delta
 			var k: float = clampf(1.0 - _hide_timer / HIDE_ARROW_SEC, 0.0, 1.0)
-			_arrow.position = Vector2(ARCHER_X + 60.0, RUNNER_Y - 110.0).lerp(_hide_land, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC * 0.7)
-			_arrow.rotation = 0.0
+			_arrow.position = BOW_POS.lerp(_hide_land, k) + Vector2(0.0, -sin(k * PI) * ARROW_ARC * 0.7)
+			_arrow.rotation = _arrow_angle(BOW_POS, _hide_land, ARROW_ARC * 0.7, k)
 			if _hide_timer <= 0.0:
 				_hide_phase = HidePhase.PICK
 				_hide_timer = HIDE_PICK_SEC
@@ -1059,6 +1039,11 @@ func _hide_step(delta: float) -> void:
 			runner.position.x = move_toward(runner.position.x, out_x, speed * delta)
 			runner.scale.x = 1.0
 			if absf(runner.position.x - out_x) < 1.0:
+				_draw_bow()
+		HidePhase.DRAW:
+			_hide_timer -= delta
+			archer.bow_pull = clampf(1.0 - _hide_timer / HIDE_DRAW_SEC, 0.0, 1.0)
+			if _hide_timer <= 0.0:
 				_shoot_short()
 		HidePhase.PICK:
 			_hide_timer -= delta
@@ -1079,7 +1064,7 @@ func _hide_step(delta: float) -> void:
 				_start_hide_round()
 	runner.position.y = RUNNER_Y - (absf(sin(_clock * 14.0)) * 10.0 if _hide_phase == HidePhase.RUN or _hide_phase == HidePhase.BACK else 0.0)
 	_place_hide_ring()
-	if _hide_phase == HidePhase.ARROW or not enemies_enabled() or _hide_retries >= int(_hide_beat.get("maxRetries", 2)):
+	if _hide_phase == HidePhase.ARROW or _hide_phase == HidePhase.DRAW or not enemies_enabled() or _hide_retries >= int(_hide_beat.get("maxRetries", 2)):
 		hide_exposure = 0.0
 		david.set_flash(false)
 		return
@@ -1111,7 +1096,6 @@ func _hide_spotted() -> void:
 
 func _end_hide() -> void:
 	hide_ring.visible = false
-	runner.visible = false
 	david.set_flash(false)
 	_start_watch(_hide_beat)
 
@@ -1124,14 +1108,16 @@ func _start_watch(beat: Dictionary) -> bool:
 			beats.insert(beat_index + 1 + i, (then as Array)[i])
 	var sec: float = float(beat.get("seconds", 0.0))
 	_wait(Wait.WATCH, sec if sec > 0.0 else BalanceData.feel("arrowFlightSec"))
-	_boy.visible = true
+	runner.position = BOY_POS
+	runner.scale.x = 1.0
+	runner.visible = true
 	archer.visible = archer.visible or beat.has("spots")
 	david.visible = beat.has("spots")
 	_ok_line = str(beat.get("okLine", ""))
-	_arrow.visible = true
+	_arrow.visible = false
 	_arrow.rotation = 0.0
 	# In 3.3 Jonathan stands there with his bow: the arrow leaves from him.
-	_arrow_from = Vector2(ARCHER_X + 60.0, RUNNER_Y - 110.0) if beat.has("spots") else ARROW_FROM
+	_arrow_from = BOW_POS if beat.has("spots") else ARROW_FROM
 	_arrow.position = _arrow_from
 	_trail.set_point_position(0, _arrow_from)
 	_trail.set_point_position(1, _arrow_from)

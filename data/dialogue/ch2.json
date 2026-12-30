@@ -23,6 +23,11 @@
       "text": "I can see the tents!"
     },
     {
+      "id": "c2-2-tut",
+      "speaker": "ui",
+      "text": "Carry the bread to the tents on the right. Don't bump into anything!"
+    },
+    {
       "id": "c2-2-arrival",
       "speaker": "narrator",
       "text": "David heard a giant shouting across the valley."
@@ -94,6 +99,16 @@
       "reference": "1 Sam 17:45"
     },
     {
+      "id": "c2-6-tut",
+      "speaker": "narrator",
+      "text": "Step out of the red lanes. When Goliath's forehead glows, press OK to sling!"
+    },
+    {
+      "id": "c2-6-tut-lamb",
+      "speaker": "narrator",
+      "text": "When Goliath's forehead glows, press OK to sling!"
+    },
+    {
       "id": "c2-6-laugh",
       "speaker": "goliath",
       "text": "Ha! Ha! A shepherd boy!",
@@ -114,6 +129,12 @@
       "speaker": "narrator",
       "text": "The stone hit Goliath in the forehead, and he fell on his face.",
       "reference": "1 Sam 17:49"
+    },
+    {
+      "id": "c2-7-narr-sword",
+      "speaker": "narrator",
+      "text": "David took the giant's own sword and cut off his head.",
+      "reference": "1 Sam 17:51"
     },
     {
       "id": "c2-7-narr-ran",
@@ -185,7 +206,7 @@
     {
       "id": "c2-5-tut-current",
       "speaker": "ui",
-      "text": "The brook flows fast and pushes you along! Tap the arrows to stay behind a rock."
+      "text": "Pick up five stones and hide behind the rocks! The brook pushes you along."
     }
   ]
 }

@@ -33,25 +33,34 @@
       "id": "4-3-jerusalem",
       "scriptRef": "4.3",
       "chapter": 4,
-      "type": "maze",
+      "type": "battle",
       "title": "Taking Jerusalem",
       "params": {
-        "gridCols": 19,
-        "gridRows": 9,
-        "mazeSeed": 4353,
-        "walkSpeed": 280,
-        "goal": "water-shaft",
-        "hintArrows": true,
-        "rockDropEnabled": true,
-        "rockTiles": {
-          "marked": true,
-          "count": 10
+        "place": "city",
+        "costume": "king",
+        "spear": true,
+        "walkSpeed": 290,
+        "waves": [
+          4,
+          5
+        ],
+        "lastWave": 5,
+        "soldierSpeed": 120,
+        "chaseSpeed": 215,
+        "courage": 2,
+        "attackersMax": 3,
+        "turnOnDavidPx": 330,
+        "allies": 3,
+        "allyHitSec": 3.6,
+        "rocks": {
+          "everySec": 3.0,
+          "warnSec": 1.2
         },
-        "rockDropIntervalSec": 3.0,
-        "rockSpeed": 260,
-        "rockHitHearts": 1,
-        "guardCount": 4,
-        "guardsOnWalls": true
+        "goalLine": "c4-3-tut",
+        "alarmLine": "c4-3-tut-fight",
+        "shaftLine": "c4-3-tut-shaft",
+        "lastLine": "c4-3-tut-last",
+        "enterLine": "c4-3-tut-enter"
       },
       "references": [
         "2 Sam 5:8"
@@ -61,10 +70,6 @@
           {
             "type": "dialogue",
             "line": "c4-3-guards"
-          },
-          {
-            "type": "dialogue",
-            "line": "c4-3-tut"
           }
         ],
         "rock-warning": [
@@ -73,10 +78,16 @@
             "line": "c4-3-rock"
           }
         ],
-        "hint": [
+        "gate-shut": [
           {
-            "type": "dialogue",
-            "line": "c4-3-tut"
+            "type": "narration",
+            "line": "c4-3-shut"
+          }
+        ],
+        "gate-open": [
+          {
+            "type": "narration",
+            "line": "c4-3-open"
           }
         ],
         "spare": [],
@@ -89,7 +100,7 @@
       },
       "win": {
         "kind": "reach-goal",
-        "goal": "water-shaft"
+        "goal": "city-gate"
       },
       "lose": [
         {
@@ -103,12 +114,24 @@
       "modes": {
         "shepherd": {
           "params": {
-            "rockSpeed": 156
+            "waves": [
+              2,
+              3
+            ],
+            "lastWave": 3,
+            "courage": 1,
+            "soldierSpeed": 85,
+            "chaseSpeed": 170,
+            "rocks": {
+              "everySec": 4.5,
+              "warnSec": 2.0
+            }
           }
         },
         "lamb": {
           "params": {
-            "rockDropEnabled": false
+            "goalLine": "c4-3-tut-lamb",
+            "shaftLine": "c4-3-tut-lamb"
           }
         }
       },
@@ -123,21 +146,33 @@
       "title": "The sound in the treetops",
       "params": {
         "rustleDelaySecRange": [
-          8,
-          14
+          4,
+          9
         ],
-        "rustleWindowSec": 1.5,
+        "rustleWindowSec": 1.2,
         "earlyLine": "c4-4-not-yet",
         "earlyCooldownSec": 1.5,
         "windSfx": "wind",
         "gusts": {
           "everySecRange": [
-            3,
-            5
+            1.6,
+            3.0
           ],
-          "sec": 1.3
+          "sec": 1.1
         },
-        "falseStartLimit": 3
+        "falseStartLimit": 3,
+        "marches": 3,
+        "windowsSec": [
+          1.2,
+          0.95,
+          0.75
+        ],
+        "missLimit": 3,
+        "badgeMarches": 1,
+        "decoys": {
+          "share": 0.55,
+          "sec": 1.0
+        }
       },
       "events": {
         "enter": [
@@ -166,6 +201,18 @@
             "type": "dialogue",
             "line": "c4-4-missed"
           }
+        ],
+        "decoy": [
+          {
+            "type": "narration",
+            "line": "c4-4-decoy"
+          }
+        ],
+        "pushed": [
+          {
+            "type": "narration",
+            "line": "c4-4-pushed"
+          }
         ]
       },
       "win": {
@@ -176,17 +223,38 @@
       "lose": [
         {
           "cond": "too-early"
+        },
+        {
+          "cond": "too-late",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "line:c4-4-late"
+          }
         }
       ],
       "modes": {
         "shepherd": {
           "params": {
-            "rustleWindowSec": 3.0
+            "rustleWindowSec": 2.5,
+            "marches": 2,
+            "windowsSec": [
+              2.5,
+              2.0
+            ],
+            "badgeMarches": 2
           }
         },
         "lamb": {
           "params": {
-            "rustleWindowSec": 3.0
+            "rustleWindowSec": 3.0,
+            "marches": 1,
+            "windowsSec": [
+              3.0
+            ],
+            "badgeMarches": 1,
+            "decoys": {
+              "share": 0
+            }
           }
         }
       },
@@ -201,63 +269,27 @@
       "id": "4-4-well",
       "scriptRef": "4.4b",
       "chapter": 4,
-      "type": "stealth",
+      "type": "battle",
       "title": "Water from Bethlehem",
       "params": {
-        "walkSpeed": 280,
-        "onSeen": "return-to-path-start",
-        "noticeSec": 2,
+        "place": "well",
         "costume": "mighty",
-        "pathFractions": [
-          [
-            0.06,
-            0.78
-          ],
-          [
-            0.32,
-            0.78
-          ],
-          [
-            0.32,
-            0.46
-          ],
-          [
-            0.6,
-            0.46
-          ],
-          [
-            0.6,
-            0.14
-          ],
-          [
-            0.86,
-            0.14
-          ]
-        ],
-        "darkPath": {
-          "widthPx": 150
-        },
-        "saul": false,
-        "well": true,
-        "pickups": {
-          "items": [
-            "water-jug"
-          ]
-        },
-        "itemsAt": [
-          0.97
-        ],
-        "returnToStart": true,
-        "sleepers": {
-          "count": 8,
-          "wakes": true
-        },
-        "obstacles": [
-          {
-            "kind": "thorns",
-            "count": 2
-          }
-        ]
+        "spear": true,
+        "walkSpeed": 290,
+        "garrison": 10,
+        "atOnce": 4,
+        "pursuers": 6,
+        "drawSec": 1.5,
+        "soldierSpeed": 120,
+        "chaseSpeed": 220,
+        "courage": 2,
+        "attackersMax": 3,
+        "turnOnDavidPx": 320,
+        "allies": 2,
+        "allyHitSec": 3.6,
+        "goalLine": "c4-4w-tut",
+        "alarmLine": "c4-4w-tut-fight",
+        "homeLine": "c4-4w-tut-home"
       },
       "events": {
         "enter": [
@@ -268,10 +300,6 @@
           {
             "type": "dialogue",
             "line": "c4-4w-david-thirst"
-          },
-          {
-            "type": "dialogue",
-            "line": "c4-4w-tut"
           }
         ],
         "pickups-complete": [
@@ -280,7 +308,6 @@
             "line": "c4-4w-got-it"
           }
         ],
-        "spare": [],
         "win": [
           {
             "type": "narration",
@@ -299,18 +326,29 @@
           "water-jug"
         ]
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "hearts-zero",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "pool:david-falls"
+          }
+        }
+      ],
       "modes": {
         "shepherd": {
           "params": {
-            "noticeSec": 4
+            "garrison": 6,
+            "atOnce": 3,
+            "pursuers": 2,
+            "courage": 1,
+            "soldierSpeed": 85,
+            "chaseSpeed": 175
           }
         },
         "lamb": {
           "params": {
-            "sleepers": {
-              "wakes": false
-            }
+            "goalLine": "c4-4w-tut-lamb"
           }
         }
       },
@@ -460,7 +498,8 @@
           "c4-7-wrong-1",
           "c4-7-wrong-2"
         ],
-        "guideAfterWrong": 2
+        "guideAfterWrong": 2,
+        "costume": "king"
       },
       "events": {
         "enter": [

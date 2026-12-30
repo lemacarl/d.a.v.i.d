@@ -396,7 +396,8 @@
           "windupSec": 0.9,
           "leapSec": 0.45,
           "recoverSec": 0.7
-        }
+        },
+        "goalLine": "c1-3-tut"
       },
       "events": {
         "enter": [
@@ -466,7 +467,8 @@
         "lamb": {
           "params": {
             "movement": "absent",
-            "lostLambOnGround": true
+            "lostLambOnGround": true,
+            "goalLine": "c1-3-tut-lamb"
           },
           "win": {
             "kind": "gather-sheep",
@@ -503,7 +505,8 @@
           "afterHits": 3,
           "windupMult": 0.65,
           "restMult": 0.6
-        }
+        },
+        "goalLine": "c1-4-tut"
       },
       "events": {
         "enter": [
@@ -560,7 +563,8 @@
         "lamb": {
           "params": {
             "movement": "absent",
-            "lostLambOnGround": true
+            "lostLambOnGround": true,
+            "goalLine": "c1-3-tut-lamb"
           },
           "win": {
             "kind": "gather-sheep",
@@ -616,7 +620,9 @@
         "shadowDim": 1.5,
         "minBrightness": 0.45,
         "streakGoal": 8,
-        "shadowFrom": 12
+        "shadowFrom": 12,
+        "strings": 6,
+        "mendStreak": 6
       },
       "events": {
         "enter": [
@@ -677,7 +683,8 @@
             "missDimFraction": 0,
             "shadowEvery": 0,
             "minBrightness": 0,
-            "pattern": []
+            "pattern": [],
+            "strings": 0
           }
         }
       },

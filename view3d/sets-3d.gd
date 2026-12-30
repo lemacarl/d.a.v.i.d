@@ -22,14 +22,12 @@ static func build(view: View3D, stage: Node) -> void:
 			look(view, &"day")
 			sky(view, view.scenery, Color(0.5, 0.66, 0.88), Color(0.95, 0.86, 0.68))
 			ground_plane(view.scenery, Color(0.4, 0.58, 0.3))
-			# Lines often come before the first visual cue: open on the cutscene's own diorama.
-			var first: StringName = opening_kind(def)
-			if first != &"":
-				show_diorama(view, first)
+			# The stage may be read for a moment before its first beat: open on its first scene.
+			on_cue(view, opening_cue(def))
 		"protect-flock", "boss":
 			field_camera(view)
 			look(view, &"night")
-			pasture(view, Color(0.2, 0.3, 0.2), id.contains("bear"))
+			pasture(view, Color(0.32, 0.44, 0.27), id.contains("bear"))
 		"goliath":
 			view.set_camera(40.0, 26.0, 18.0)
 			look(view, &"day")
@@ -70,10 +68,15 @@ static func build(view: View3D, stage: Node) -> void:
 			look(view, &"dusk" if def != null and def.param_int("day", 1) == 3 else &"day")
 			ground_plane(view.scenery, Color(0.5, 0.45, 0.33))
 			border(view, &"wilderness")
-		"maze":
-			view.set_camera(40.0, 74.0, 14.5)
-			look(view, &"underground")
-			ground_plane(view.scenery, Color(0.16, 0.14, 0.16))
+		"battle":
+			field_camera(view)
+			look(view, &"dawn" if def != null and def.param_string("place", "") == "well" else &"day")
+			if def != null and def.param_string("place", "") == "well":
+				ground_plane(view.scenery, Color(0.5, 0.44, 0.33))
+				border(view, &"wilderness")
+			else:
+				ground_plane(view.scenery, Color(0.56, 0.5, 0.35))
+				scatter_grass(view, view.scenery, Rect2(60, 420, 1800, 600), 60, Color(0.42, 0.48, 0.26))
 		"patience":
 			view.set_camera_horizon(45.0, 470.0, 2.2)
 			look(view, &"dawn")
@@ -110,86 +113,77 @@ static func field_camera(view: View3D) -> void:
 static func on_cue(view: View3D, cue: String) -> void:
 	if view.look_key != &"cutscene":
 		return
+	if not StorySets.scene_of(cue).is_empty():
+		show_story(view, cue)
+		return
 	var scene_cue: bool = not StageUtil.scene_kind(cue).is_empty() or cue == "bethlehem-night-star"
 	var kind: StringName = _diorama_kind(cue)
 	if scene_cue:
-		kind = &"none"
+		kind = &"star" if cue == "bethlehem-night-star" else &"none"
 	if kind == &"":
 		return
 	show_diorama(view, kind)
 
 
-## The diorama a cutscene opens on: a fixed kind for cutscenes that never cue one (or cue it late),
-## else the kind of its first visual cue.
-static func opening_kind(def: StageDef) -> StringName:
+## The cue a cutscene opens on: its first `visual` beat, so the scene is there before the first line.
+static func opening_cue(def: StageDef) -> String:
 	if def == null:
-		return &""
-	match str(def.param_string("cutsceneId")):
-		"2-4-saul":
-			return &"tent"
-		"3-4-nob":
-			return &"nob"
-		"4-2-hebron":
-			return &"hebron"
-		"4-8-ending":
-			return &"palace-night"
+		return ""
 	for b in def.cutscene_beats():
 		if b is Dictionary and str((b as Dictionary).get("type", "")) == "visual":
-			var cue: String = str((b as Dictionary).get("cue", ""))
-			if not StageUtil.scene_kind(cue).is_empty() or cue == "bethlehem-night-star":
-				return &""
-			return _diorama_kind(cue)
-	return &""
+			return str((b as Dictionary).get("cue", ""))
+	return ""
+
+
+## Shows the acted scene of `cue` (see StorySets). A cue of the scene already on screen changes nothing.
+static func show_story(view: View3D, cue: String) -> void:
+	var at: Array = StorySets.scene_of(cue)
+	var old: StorySets.Story = view.scenery.get_node_or_null("Diorama") as StorySets.Story
+	if old != null and old.kind == at[0] and old.step == int(at[1]):
+		return
+	_clear_diorama(view, true)
+	var s: StorySets.Story = StorySets.build(view, at[0], int(at[1]))
+	s.name = "Diorama"
+	s.set_meta(&"kind", cue)
+	view.scenery.add_child(s)
+	if s.has_meta(&"own_sky"):
+		(view.scenery.get_node("Sky") as Node3D).visible = false
+
+
+## Takes the diorama away and shows (`day`) or hides the stage's own sky.
+static func _clear_diorama(view: View3D, day: bool) -> void:
+	var old: Node = view.scenery.get_node_or_null("Diorama")
+	if old != null:
+		old.free()
+	var base: Node3D = view.scenery.get_node_or_null("Sky") as Node3D
+	if base != null:
+		base.visible = day
+	var land: Node3D = view.scenery.get_node_or_null("Ground") as Node3D
+	if land != null:
+		land.visible = day
 
 
 static func show_diorama(view: View3D, kind: StringName) -> void:
 	var old: Node = view.scenery.get_node_or_null("Diorama")
 	if old != null and StringName(old.get_meta(&"kind", &"")) == kind:
 		return
-	if old != null:
-		old.free()
+	# The end card brings a night sky in place of the cutscene's day sky.
+	var night: bool = kind == &"end" or kind == &"star"
+	if kind == &"end" and old != null and StringName(old.get_meta(&"kind", &"")) == &"star":
+		return # the last picture of the story stays behind "The End"
+	_clear_diorama(view, not night)
 	var d: Node3D = Node3D.new()
 	d.name = "Diorama"
 	d.set_meta(&"kind", kind)
 	view.scenery.add_child(d)
-	# Night dioramas bring a night sky in place of the cutscene's day sky.
-	var night: bool = kind == &"palace-night" or kind == &"end"
-	var base: Node3D = view.scenery.get_node_or_null("Sky") as Node3D
-	if base != null:
-		base.visible = not night
-	if night:
-		sky(view, d, Color(0.03, 0.04, 0.14), Color(0.16, 0.18, 0.4))
+	if kind == &"end":
+		_end_night(view, d)
 	match kind:
-		&"valley", &"valley-cheer":
+		&"valley":
 			look(view, &"day")
 			far_hills(view, d, Color(0.62, 0.62, 0.45), Color(0.5, 0.55, 0.36))
-			army(view, d, Vector2(380, 600), Color(0.3, 0.4, 0.7), 14, kind == &"valley-cheer")
-			army(view, d, Vector2(1540, 600), Color(0.6, 0.25, 0.2), 14, false)
-		&"tent":
-			look(view, &"interior")
-			var t: Node3D = Kit3D.tent(9.0, Color(0.55, 0.42, 0.3))
-			t.position = view.ground(Vector2(960, 560))
-			t.rotation.y = 0.12
-			d.add_child(t)
-			var stand: Node3D = Kit3D.person({"height": 1.4, "robe": Color(0.55, 0.55, 0.6), "armor": Color(0.72, 0.62, 0.35), "hat": &"helmet", "shield": true})
-			stand.position = view.ground(Vector2(1500, 720))
-			d.add_child(stand)
-			var saul: Node3D = Kit3D.person({"height": 1.45, "robe": Color(0.45, 0.2, 0.45), "trim": Color(0.85, 0.7, 0.3), "hat": &"crown", "beard": Color(0.82, 0.8, 0.76)})
-			saul.position = view.ground(Vector2(760, 780))
-			saul.rotation.y = 0.6
-			d.add_child(saul)
-			_add_david(view, d, Vector2(1140, 800), -0.6)
-		&"nob":
-			look(view, &"day")
-			far_hills(view, d, Color(0.62, 0.6, 0.48), Color(0.5, 0.52, 0.38))
-			var shrine: Node3D = Kit3D.house(6.0, 3.2, 4.0, Color(0.85, 0.8, 0.7))
-			shrine.position = view.ground(Vector2(960, 520))
-			d.add_child(shrine)
-			var priest: Node3D = Kit3D.person({"height": 1.15, "robe": Color(0.95, 0.94, 0.9), "trim": Color(0.35, 0.4, 0.75), "hat": &"cap", "beard": Color(0.82, 0.8, 0.76)})
-			priest.position = view.ground(Vector2(760, 780))
-			priest.rotation.y = 0.6
-			d.add_child(priest)
-			_add_david(view, d, Vector2(1160, 800), -0.6, true)
+			army(view, d, Vector2(380, 600), Color(0.3, 0.4, 0.7), 14)
+			army(view, d, Vector2(1540, 600), Color(0.6, 0.25, 0.2), 14)
 		&"hebron":
 			look(view, &"day")
 			city(view, d, 560.0)
@@ -202,101 +196,61 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 				elder.position = view.ground(Vector2(ex, 860))
 				elder.rotation.y = PI + (0.5 if ex < 960.0 else -0.5)
 				d.add_child(elder)
-		&"field":
-			look(view, &"day")
-			far_hills(view, d, Color(0.55, 0.68, 0.55), Color(0.42, 0.6, 0.38))
-			var stone: Node3D = Kit3D.boulder(2.4, Color(0.6, 0.58, 0.55))
-			stone.position = view.ground(Vector2(560, 600))
-			d.add_child(stone)
-			for x in [150.0, 1780.0]:
-				var tr: Node3D = Kit3D.tree(4.5)
-				tr.position = view.ground(Vector2(x, 560))
-				d.add_child(tr)
-		&"march":
-			look(view, &"day")
-			far_hills(view, d, Color(0.65, 0.6, 0.48), Color(0.55, 0.5, 0.38))
-			army(view, d, Vector2(760, 640), Color(0.5, 0.45, 0.3), 16, false)
-			var donkey: Node3D = Kit3D.donkey(2.2)
-			donkey.position = view.ground(Vector2(1350, 660))
-			donkey.rotation.y = -PI * 0.5
-			d.add_child(donkey)
-			var abigail: Node3D = Kit3D.person({"height": 1.0, "robe": Color(0.55, 0.3, 0.5), "hat": &"veil", "hat_color": Color(0.9, 0.85, 0.75)})
-			abigail.position = view.ground(Vector2(1350, 660)) + Vector3(0, 0.7, 0)
-			d.add_child(abigail)
-		&"town":
-			look(view, &"day")
-			city(view, d, 560.0)
-			army(view, d, Vector2(960, 700), Color(0.75, 0.45, 0.55), 10, true)
-		&"grey":
-			look(view, &"overcast")
-			far_hills(view, d, Color(0.45, 0.47, 0.5), Color(0.38, 0.4, 0.42))
-			var runner: Node3D = Kit3D.person({"height": 1.1, "robe": Color(0.45, 0.38, 0.32)})
-			runner.position = view.ground(Vector2(1300, 640))
-			runner.rotation.y = -1.2
-			d.add_child(runner)
-		&"palace-night":
-			look(view, &"night")
-			city(view, d, 600.0, Color(0.4, 0.36, 0.34))
-			for x in [500.0, 1420.0]:
-				var lamp: Node3D = Node3D.new()
-				lamp.position = view.ground(Vector2(x, 720))
-				d.add_child(lamp)
-				Kit3D.part(lamp, Kit3D.cyl_mesh(), Color(0.35, 0.28, 0.22), Vector3(0, 0.7, 0), Vector3(0.12, 1.4, 0.12))
-				var fl: MeshInstance3D = Kit3D.orb(0.15, Color(1.0, 0.8, 0.4))
-				fl.position = Vector3(0, 1.5, 0)
-				lamp.add_child(fl)
-				var ol: OmniLight3D = Sets3D.lamp()
-				ol.light_color = Color(1.0, 0.75, 0.4)
-				ol.light_energy = 1.5
-				ol.omni_range = 6.0
-				ol.position = Vector3(0, 1.6, 0.4)
-				lamp.add_child(ol)
-		&"end":
+		&"end", &"star":
 			look(view, &"night")
 		_:
 			look(view, &"day")
 
 
-static func _add_david(view: View3D, d: Node3D, at: Vector2, turn: float, fugitive: bool = false) -> void:
-	var david: Node3D = Kit3D.person({"height": 1.0, "robe": Color(0.25, 0.4, 0.75), "staff": true, "sling": true} if not fugitive else {"height": 1.0, "robe": Color(0.2, 0.34, 0.62), "armor": Color(0.42, 0.3, 0.2), "spear": true})
-	david.position = view.ground(at)
-	david.rotation.y = turn
-	d.add_child(david)
+## The end of a chapter: night over the hills, and the shepherd's fire with his flock asleep around it.
+static func _end_night(view: View3D, d: Node3D) -> void:
+	sky(view, d, Color(0.03, 0.04, 0.14), Color(0.16, 0.18, 0.4))
+	far_hills(view, d, Color(0.1, 0.14, 0.24), Color(0.07, 0.12, 0.18))
+	ground_plane(d, Color(0.1, 0.17, 0.14))
+	stars(view, d, 70)
+	for q in [[Vector2(420, 720), 1.1], [Vector2(610, 800), -1.2], [Vector2(1330, 790), 0.6], [Vector2(1520, 710), -0.8]]:
+		var s: Node3D = Kit3D.sheep()
+		s.position = view.ground(q[0])
+		s.rotation.y = q[1]
+		(s.get_node("Body") as Node3D).position.y = -0.12
+		d.add_child(s)
+	var fire: Node3D = Props3D.campfire(0.7)
+	fire.position = view.ground(Vector2(960, 780))
+	d.add_child(fire)
+	var l: OmniLight3D = lamp()
+	l.light_color = Color(1.0, 0.7, 0.4)
+	l.light_energy = 1.4
+	l.omni_range = 7.0
+	l.position = fire.position + Vector3(0, 0.9, 0.3)
+	d.add_child(l)
+
+
+## Stars over the horizon of a side-on night scene.
+static func stars(view: View3D, parent: Node3D, count: int) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 11
+	for i in count:
+		var o: MeshInstance3D = Kit3D.orb(0.2 + rng.randf() * 0.25, Color(1.0, 1.0, 0.9))
+		o.position = view.on_ray(Vector2(rng.randf_range(0, 1920), rng.randf_range(0, 370)), 150.0)
+		parent.add_child(o)
 
 
 static func _diorama_kind(cue: String) -> StringName:
 	match cue:
-		"elah-valley-armies", "two-armies-two-hills", "soldiers-step-back-afraid":
+		"elah-valley-armies":
 			return &"valley"
-		"philistines-run-israel-cheers":
-			return &"valley-cheer"
-		"saul-armor-david-falls":
-			return &"tent"
-		"field-big-stone-jonathan", "arrow-lands-past-boy", "david-comes-out-hug":
-			return &"field"
-		"men-march-abigail-donkey":
-			return &"march"
-		"women-dance-tambourines":
-			return &"town"
-		"grey-sky-messenger":
-			return &"grey"
-		"night-palace-nathan":
-			return &"palace-night"
+		"hebron-elders":
+			return &"hebron"
 		"end-card":
 			return &"end"
 	return &""
 
 
-## Cheap per-frame life in the dioramas (cheering arms, running Philistines).
-static func tick(view: View3D, _delta: float) -> void:
-	var d: Node = view.scenery.get_node_or_null("Diorama")
-	if d == null:
-		return
-	for c in d.get_children():
-		if c.has_meta(&"cheer"):
-			var i: int = int(c.get_meta(&"cheer"))
-			Kit3D.arms_up(c as Node3D, 0.6 + 0.4 * sin(view.clock * 6.0 + float(i)))
-			(c as Node3D).get_node("Body").position.y = absf(sin(view.clock * 6.0 + float(i))) * 0.1
+## Per-frame life in the acted scenes.
+static func tick(view: View3D, delta: float) -> void:
+	var s: StorySets.Story = view.scenery.get_node_or_null("Diorama") as StorySets.Story
+	if s != null:
+		StorySets.tick(s, delta)
 
 
 # ---------------------------------------------------------------- light
@@ -333,12 +287,6 @@ static func look(view: View3D, mood: StringName) -> void:
 			e.ambient_light_color = Color(0.55, 0.45, 0.4)
 			e.ambient_light_energy = 1.1
 			sun.light_color = Color(1.0, 0.75, 0.5)
-			sun.light_energy = 1.2
-		&"underground":
-			e.background_color = Color(0.05, 0.04, 0.05)
-			e.ambient_light_color = Color(0.75, 0.6, 0.45)
-			e.ambient_light_energy = 1.0
-			sun.light_color = Color(1.0, 0.8, 0.55)
 			sun.light_energy = 1.2
 		&"interior":
 			e.background_color = Color(0.1, 0.07, 0.08)
@@ -489,7 +437,7 @@ static func scatter_grass(view: View3D, parent: Node3D, r: Rect2, count: int, c:
 ## Pasture for the night stages: a frame of trees, rocks and bushes outside the field.
 static func pasture(view: View3D, ground_color: Color, forest: bool) -> void:
 	ground_plane(view.scenery, ground_color)
-	scatter_grass(view, view.scenery, StagePlayBase.FIELD.grow(-30.0), 70, Color(0.2, 0.34, 0.2))
+	scatter_grass(view, view.scenery, StagePlayBase.FIELD.grow(-30.0), 130, Color(0.34, 0.5, 0.28))
 	border(view, &"forest" if forest else &"pasture")
 	var moon: MeshInstance3D = Kit3D.orb(0.0, Color(0.9, 0.92, 1.0))
 	moon.visible = false
@@ -582,8 +530,8 @@ static func elah(view: View3D, parent: Node3D) -> void:
 		t.rotation.y = rng.randf() * 0.6
 		parent.add_child(t)
 		x += rng.randf_range(160.0, 260.0)
-	army(view, parent, Vector2(260, 40), Color(0.3, 0.4, 0.7), 8, false)
-	army(view, parent, Vector2(1700, 40), Color(0.6, 0.25, 0.2), 8, false)
+	army(view, parent, Vector2(260, 40), Color(0.3, 0.4, 0.7), 8)
+	army(view, parent, Vector2(1700, 40), Color(0.6, 0.25, 0.2), 8)
 
 
 ## Burned houses and smoke round Ziklag.
@@ -633,14 +581,12 @@ static func city(view: View3D, parent: Node3D, y: float, wall_color: Color = Col
 		x += rng.randf_range(160.0, 260.0)
 
 
-## A group of people standing on a hill (an army, a crowd). `cheer` makes them cheer (tick animates it).
-static func army(view: View3D, parent: Node3D, at: Vector2, robe: Color, count: int, cheer: bool) -> void:
+## A group of soldiers standing on a far hill.
+static func army(view: View3D, parent: Node3D, at: Vector2, robe: Color, count: int) -> void:
 	for i in count:
 		var row: int = i % 3
 		var col: int = i / 3
 		var p: Vector2 = at + Vector2((float(col) - float(count / 3) * 0.5) * 60.0 + float(row) * 20.0, -float(row) * 25.0)
-		var s: Node3D = Kit3D.person({"height": 1.0, "robe": robe.lightened(0.05 * float(i % 4)), "hat": &"helmet", "hat_color": Color(0.7, 0.62, 0.35), "spear": i % 2 == 0, "short": true, "still": not cheer})
+		var s: Node3D = Kit3D.person({"height": 1.0, "robe": robe.lightened(0.05 * float(i % 4)), "hat": &"helmet", "hat_color": Color(0.7, 0.62, 0.35), "spear": i % 2 == 0, "short": true, "still": true})
 		s.position = view.ground(p)
-		if cheer:
-			s.set_meta(&"cheer", i)
 		parent.add_child(s)

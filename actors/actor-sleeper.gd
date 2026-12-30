@@ -9,6 +9,8 @@ const HELMET: Color = Color(0.7, 0.6, 0.3)
 
 var radius: float = 36.0
 var wake_px: float = 0.0
+## Which robe, blanket and way of lying he has (3D view).
+var tone: int = 0
 ## Watchful Eyes: David is inside the wake radius but the soldier cannot notice him yet.
 var glow: bool = false:
 	set(v):

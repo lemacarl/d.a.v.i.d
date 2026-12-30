@@ -126,6 +126,11 @@ func _on_begin() -> void:
 	report_counter(&"loaves", loaves)
 	report_counter(&"time", int(ceilf(time_limit)) if _timer_on else -1)
 	_apply_visuals(play_event(&"start"))
+	show_prompt("goalLine")
+
+
+func on_lines_drained() -> void:
+	restore_prompt()
 
 
 func _step(delta: float) -> void:

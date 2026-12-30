@@ -1,6 +1,6 @@
 extends RefCounted
-## Chapter 3 fix round: Watchful Eyes in every Chapter 3 stage, food in 3.9, the 3.9 hearts-zero restart and
-## the softer raiders, the En-gedi prompt, the 3.3 OK glyph, the scatter signal through the host, the HUD pulse.
+## Chapter 3 fix round: Watchful Eyes in every Chapter 3 stage, food in 3.9, the 3.9 hearts-zero restart,
+## the En-gedi prompt, the 3.3 OK glyph, the scatter signal through the host, the HUD pulse.
 
 const U := preload("res://tests/ch3-camp-util.gd")
 const S := preload("res://tests/ch3-stages-util.gd")
@@ -15,7 +15,6 @@ func run(t: TestRunner) -> void:
 	_food_in_ziklag(t)
 	_gift_reaches_ziklag_in_the_flow(t)
 	_ziklag_hearts_zero_restarts_the_stage(t)
-	_raiders_are_gentler(t)
 	_en_gedi_prompt(t)
 	_arrow_ok_glyph(t)
 	_scatter_through_the_host(t)
@@ -49,46 +48,29 @@ func _watchful_ziklag(t: TestRunner) -> void:
 	eyes.begin()
 	var tele: float = float(eyes.get_feature(&"enemyTelegraphSec", 0.0))
 	t.near(tele, 1.0, "Watchful Eyes carries a 1 s warning")
-	t.eq(plain.raiders[0].state, ActorRaider.State.CHASE, "without the Blessing the first raider chases at once")
-	t.falsy(plain.raiders[0].glow, "...and nothing glows")
-	t.eq(eyes.raiders[0].state, ActorRaider.State.WARN, "Watchful Eyes: the first raider waits")
-	t.truthy(eyes.raiders[0].glow, "...and glows")
-	var p0: Vector2 = eyes.raiders[0].position
-	_run(eyes, 0.5)
-	t.eq(eyes.raiders[0].position, p0, "a glowing raider stands still")
-	_run(eyes, 0.7)
-	t.eq(eyes.raiders[0].state, ActorRaider.State.CHASE, "after the warning he chases")
-	t.falsy(eyes.raiders[0].glow, "...and the glow is off")
-	# Raiders who join the chase later (staggered start) glow for the last second of their wait only.
-	var data: float = U.stage_def("3-9-ziklag", RunModel.Mode.NORMAL).param_float("raiderStaggerSec")
-	t.truthy(data > 0.0, "the data staggers the raiders' start")
-	t.eq(eyes.raiders[1].state, ActorRaider.State.WARN, "the second raider is still waiting")
-	t.falsy(eyes.raiders[1].glow, "...without a glow while his turn is far off")
-	_run(eyes, data - 1.0)
-	t.truthy(eyes.raiders[1].glow, "he glows for the warning time before his turn")
-	t.falsy(plain.raiders[1].glow, "no glow without the Blessing")
-	# A raider who returns after being repelled glows before he chases again.
-	var saw_warn: Array = [false, false]
-	var pair_stages: Array = [plain, eyes]
-	for k in 2:
-		var s: StageZiklag = pair_stages[k]
-		var r: ActorRaider = s.raiders[0]
-		s.repel(r)
+	# The same raider comes in sight: with the Blessing he needs a second longer before he turns on David.
+	var took: Array[float] = []
+	for s: StageZiklag in [plain, eyes]:
+		var r: ActorSoldier = s.soldiers[0]
+		for o in s.soldiers:
+			o.state = ActorSoldier.State.GONE
+			o.visible = false
+		s._send(r, PackedVector2Array([s.david.position + Vector2(250, 0)]))
 		var el: float = 0.0
-		while el < 20.0:
+		while not r.is_hunting() and el < 5.0:
 			s.tick(U.STEP)
 			el += U.STEP
-			if r.state == ActorRaider.State.WARN and r.glow and r.visible:
-				saw_warn[k] = true
-				break
-	t.eq(saw_warn, [false, true], "a returning raider glows with Watchful Eyes only")
+		took.append(el)
+	t.truthy(took[1] - took[0] > 0.8, "Watchful Eyes: a raider warns a second longer (%s)" % [took])
 	# The rescue is won the same way with or without it.
 	for blessing in ["", "watchful-eyes"]:
 		var pair: Array = _ziklag(RunModel.Mode.LAMB, blessing)
 		var s2: StageZiklag = pair[0]
 		s2.begin()
+		s2.david.position = StageZiklag.SAFE
 		for i in s2.families.size():
 			s2.free_family(i)
+		_run(s2, 10.0)
 		t.eq(pair[1]["won"], 1, "Ziklag is won (%s)" % blessing)
 
 
@@ -213,7 +195,7 @@ func _gift_reaches_ziklag_in_the_flow(t: TestRunner) -> void:
 	rs.free()
 
 
-# --- 3.9 hearts-zero and the softer raiders (R3-3, D-2) ---
+# --- 3.9 hearts-zero (R3-3, D-2) ---
 
 func _ziklag_hearts_zero_restarts_the_stage(t: TestRunner) -> void:
 	var d: StageDef = U.stage_def("3-9-ziklag", RunModel.Mode.NORMAL)
@@ -249,75 +231,58 @@ func _ziklag_hearts_zero_restarts_the_stage(t: TestRunner) -> void:
 		rs2.free()
 
 
-func _raiders_are_gentler(t: TestRunner) -> void:
-	# A raider that touches David costs one heart, runs off, and nobody else can touch inside the window.
-	var pair: Array = _ziklag(RunModel.Mode.NORMAL)
-	var s: StageZiklag = pair[0]
-	s.begin()
-	var a: ActorRaider = s.raiders[0]
-	var b: ActorRaider = s.raiders[1]
-	a.state = ActorRaider.State.CHASE
-	b.state = ActorRaider.State.CHASE
-	a.position = s.david.position
-	b.position = s.david.position + Vector2(10.0, 0.0)
-	s.tick(U.STEP)
-	t.eq(pair[1]["hits"], 1, "one touch costs one heart")
-	t.eq(a.state, ActorRaider.State.AWAY, "the raider that touched him runs off")
-	t.eq(s.repelled, 0, "...which is not counted as a stone hit")
-	for i in 14:
-		s.tick(U.STEP)
-	t.eq(pair[1]["hits"], 1, "nothing touches him again inside the 1.5 s window")
-	_run(s, 1.0)
-	t.truthy(pair[1]["hits"] >= 1, "later touches count again")
-	# Raiders come back after raiderStunSec (data) and the field never stays empty.
-	var stun: float = s.def.param_float("raiderStunSec")
-	t.truthy(stun >= 3.0, "a repelled raider stays away at least 3 s (%s)" % stun)
-	# An idle David does not fall in the first ten seconds (real data, several seeds).
-	for seed_value in [1, 7, 42, 99, 123]:
-		var rm: RunModel = RunModel.new()
-		var idle: Array = [StageZiklag.new()]
-		var st: StageZiklag = idle[0]
-		_made.append(st)
-		var rec: Dictionary = U.build(st, U.stage_def("3-9-ziklag", RunModel.Mode.NORMAL), RunModel.Mode.NORMAL, "", rm, seed_value)
-		st.begin()
-		_run(st, 10.0)
-		t.truthy(int(rec["hits"]) < 3, "seed %d: idle David still has a heart after 10 s (%d touches)" % [seed_value, int(rec["hits"])])
-		_run(st, 25.0)
-		t.truthy(int(rec["hits"]) >= 1, "seed %d: the raiders do come for him" % seed_value)
-
-
 # --- En-gedi and the 3.3 arrow (D-1) ---
 
 func _en_gedi_prompt(t: TestRunner) -> void:
-	var line: Dictionary = LineBook.line(&"c3-6-prompt-cut")
-	t.eq(line.get("text"), "cut a corner of his robe", "the prompt text is the script's")
-	t.eq(line.get("speaker"), "ui", "...a ui line")
+	for id in ["c3-6-prompt-cut", "c3-8-prompt-take", "c3-choice-strike", "c3-choice-tut"]:
+		t.eq(LineBook.line(StringName(id)).get("speaker"), "ui", "%s is a ui line" % id)
 	for mode in U.modes():
-		var s: StageStealth = StageStealth.new()
-		_made.append(s)
-		var rec: Dictionary = {}
-		var rm: RunModel = RunModel.new()
-		rec = U.build(s, U.stage_def("3-6-en-gedi", mode), mode, "", rm)
-		s.begin()
 		var key: String = RunModel.mode_key(mode)
-		s.tick(U.STEP)
-		t.falsy(s.prompt_visible(), "%s: no prompt far from Saul" % key)
-		s.on_action_tap()
-		t.eq(s.saul.reach_glow, 1.0, "%s: OK out of reach flashes the reach ring" % key)
-		t.falsy(s.robe_cut, "%s: ...and cuts nothing" % key)
-		t.eq(int(rec["won"]), 0, "%s: ...and does not end the stage" % key)
-		for i in 10:
+		for pick in 2:
+			var s: StageStealth = StageStealth.new()
+			_made.append(s)
+			var rm: RunModel = RunModel.new()
+			var rec: Dictionary = U.build(s, U.stage_def("3-6-en-gedi", mode), mode, "", rm)
+			s.begin()
 			s.tick(U.STEP)
-		t.truthy(s.saul.reach_glow < 1.0, "%s: the flash fades" % key)
-		# Stand behind Saul, inside the reach, out of his sight.
-		s.david.position = s.saul.position + Vector2(80.0, 0.0)
-		s.tick(U.STEP)
-		t.truthy(s.prompt_visible(), "%s: within reach the prompt shows" % key)
-		t.eq(s._prompt.text, "cut a corner of his robe", "%s: ...with the script's words" % key)
-		s.on_action_tap()
-		t.eq(int(rec["won"]), 1, "%s: OK in reach cuts the corner and ends the stage" % key)
-		s.tick(U.STEP)
-		t.falsy(s.prompt_visible(), "%s: the prompt goes away once the robe is cut" % key)
+			t.falsy(s.choosing(), "%s: no question far from Saul" % key)
+			s.on_action_tap()
+			t.eq(s.saul.reach_glow, 1.0, "%s: OK out of reach flashes the reach ring" % key)
+			t.eq(int(rec["won"]), 0, "%s: ...and does not end the stage" % key)
+			# Behind Saul, inside the reach, out of his sight, with the right arrow still held down.
+			var at: Vector2 = s.saul.position + Vector2(80.0, 0.0)
+			s.david.position = at
+			s.input_dir = Vector2.RIGHT
+			s.tick(U.STEP)
+			at = s.david.position
+			t.truthy(s.choosing(), "%s: within reach David is asked what he does" % key)
+			s.tick(U.STEP)
+			var lamb: bool = mode == RunModel.Mode.LAMB
+			t.eq(s.choice.selected, 0 if lamb else -1, "%s: a held arrow picks nothing" % key)
+			t.eq(s.david.position, at, "%s: David stands still meanwhile" % key)
+			if not lamb:
+				s.on_action_tap()
+				t.truthy(s.choice.is_open, "%s: OK with nothing picked does nothing" % key)
+			s.input_dir = Vector2.ZERO
+			s.tick(U.STEP)
+			s.input_dir = Vector2.LEFT if pick == 0 else Vector2.RIGHT
+			s.tick(U.STEP)
+			s.input_dir = Vector2.ZERO
+			t.eq(s.choice.selected, pick, "%s: a fresh press picks" % key)
+			s.on_action_tap()
+			if pick == 0:
+				t.eq(int(rec["won"]), 1, "%s: cutting the robe wins" % key)
+				t.truthy(s.robe_cut, "%s: the corner is gone" % key)
+				continue
+			for i in 10:
+				s.tick(U.STEP)
+			var fails: bool = mode == RunModel.Mode.NORMAL or mode == RunModel.Mode.HARD
+			t.eq(int(rec["won"]), 0, "%s: striking Saul never wins" % key)
+			t.eq(int(rec["failed"]), 1 if fails else 0, "%s: striking Saul fails where failing is allowed" % key)
+			t.eq(int(rec["spared"]) if rec.has("spared") else 0, 0, "%s: ...and does not count as sparing him" % key)
+			if not fails:
+				t.truthy(s.david.position.distance_to(s.saul.position) > 400.0, "%s: David is back at the start" % key)
+				t.truthy((rec["ids"] as Array).has(&"c3-choice-struck"), "%s: ...and hears why" % key)
 
 
 func _arrow_ok_glyph(t: TestRunner) -> void:

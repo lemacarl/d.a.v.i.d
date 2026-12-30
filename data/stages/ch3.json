@@ -601,7 +601,13 @@
           "count": 4
         },
         "saulSightRangePx": 320,
-        "costume": "fugitive"
+        "costume": "fugitive",
+        "goalLine": "c3-6-tut",
+        "choice": {
+          "hint": "c3-choice-tut",
+          "right": "c3-6-prompt-cut",
+          "strike": "c3-choice-strike"
+        }
       },
       "events": {
         "enter": [
@@ -625,19 +631,27 @@
             "line": "c3-6-saul"
           }
         ],
-        "in-reach": [
+        "spare": [],
+        "struck": [
           {
             "type": "dialogue",
-            "line": "c3-6-prompt-cut"
+            "line": "c3-choice-struck"
           }
-        ],
-        "spare": []
+        ]
       },
       "win": {
         "kind": "interact-once",
         "target": "saul-robe"
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "struck-saul",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "line:c3-choice-struck"
+          }
+        }
+      ],
       "modes": {
         "shepherd": {
           "params": {
@@ -696,17 +710,19 @@
             "count": 2
           }
         ],
-        "costume": "fugitive"
+        "costume": "fugitive",
+        "goalLine": "c3-8-tut",
+        "choice": {
+          "hint": "c3-choice-tut",
+          "right": "c3-8-prompt-take",
+          "strike": "c3-choice-strike"
+        }
       },
       "events": {
         "reach-saul": [
           {
             "type": "dialogue",
             "line": "c3-8-abishai"
-          },
-          {
-            "type": "dialogue",
-            "line": "c3-8-david-no"
           }
         ],
         "spare": [],
@@ -714,6 +730,18 @@
           {
             "type": "dialogue",
             "line": "c3-8-david-hill"
+          }
+        ],
+        "take-spear": [
+          {
+            "type": "dialogue",
+            "line": "c3-8-david-no"
+          }
+        ],
+        "struck": [
+          {
+            "type": "dialogue",
+            "line": "c3-choice-struck"
           }
         ]
       },
@@ -725,7 +753,15 @@
           "water-jug"
         ]
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "struck-saul",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "line:c3-choice-struck"
+          }
+        }
+      ],
       "modes": {
         "shepherd": {
           "params": {
@@ -752,23 +788,27 @@
       "params": {
         "variant": "rescue",
         "timeLimitSec": 180,
-        "families": 8,
-        "raiders": 6,
+        "families": 6,
+        "raiders": 5,
         "helperPerFamily": 1,
         "walkSpeed": 300,
-        "raiderSpeed": 110,
-        "raiderStunSec": 4.0,
-        "raiderStaggerSec": 3.0,
-        "helperSpeed": 260,
+        "soldierSpeed": 125,
+        "chaseSpeed": 215,
+        "courage": 2,
+        "attackersMax": 2,
+        "turnOnDavidPx": 300,
+        "raiderReturnSec": 6,
         "obstacles": [
           {
             "kind": "ropes",
-            "count": 4
+            "count": 6
           }
         ],
         "costume": "fugitive",
         "spear": true,
-        "goalLine": "c3-9-tut"
+        "goalLine": "c3-9-tut",
+        "followLine": "c3-9-tut-follow",
+        "alarmLine": "c3-9-tut-fight"
       },
       "events": {
         "enter": [
@@ -804,6 +844,12 @@
             "type": "end-card",
             "line": "c3-9-card-complete"
           }
+        ],
+        "scared": [
+          {
+            "type": "narration",
+            "line": "c3-9-scared"
+          }
         ]
       },
       "win": {
@@ -833,13 +879,15 @@
       "modes": {
         "shepherd": {
           "params": {
-            "raiderSpeed": 66
+            "raiders": 4,
+            "soldierSpeed": 85,
+            "chaseSpeed": 170,
+            "courage": 1
           }
         },
         "lamb": {
           "params": {
-            "raiders": 0,
-            "goalLine": "c3-9-tut-lamb"
+            "raiders": 0
           }
         }
       },

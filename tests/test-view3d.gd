@@ -58,7 +58,7 @@ func _every_stage_builds(t: TestRunner) -> void:
 					host._process(1.0 / 30.0)
 					view._process(1.0 / 30.0)
 				t.eq(_hidden_unmirrored(view, stage), [], "%s: no 2D drawing is hidden without a 3D stand-in" % def.id)
-				if StringName(view.look_key) == &"cutscene" and Sets3D.opening_kind(def) != &"":
+				if StringName(view.look_key) == &"cutscene" and Sets3D.opening_cue(def) != "":
 					t.truthy(view.scenery.get_node_or_null("Diorama") != null, "%s: the cutscene opens on its diorama" % def.id)
 			host.clear_stage()
 			tree.root.remove_child(host)

@@ -458,15 +458,6 @@ static func _draw_head(p: Ink3D.Pen, hat: StringName, beard: bool, fine: bool = 
 				[Vector3(0, 0.1, -0.004), 0.07, 0.08], [Vector3(0, 0.125, -0.006), 0.045, 0.05], [Vector3(0, 0.132, -0.006), 0.001, 0.001]], 16)
 
 
-## The 2.7 cut-away: a soldier's head with wide eyes and an open mouth.
-static func draw_frightened(p: Ink3D.Pen) -> void:
-	_draw_head(p, &"helmet", true, true)
-	for x in [-0.026, 0.026]:
-		p.ball(EYE_WHITE, Vector3(x, 0.012, 0.071), Vector3(0.036, 0.034, 0.018), 10)
-		p.ball(DARK, Vector3(x, 0.012, 0.08), Vector3(0.012, 0.013, 0.006), 8, false)
-	p.ball("lips", Vector3(0, -0.055, 0.078), Vector3(0.036, 0.034, 0.02), 10)
-
-
 ## Raises both arms: 0 = down, 1 = straight up (cheering, throwing, dancing).
 static func arms_up(root: Node3D, k: float) -> void:
 	var body: Node3D = root.get_node_or_null("Body")
@@ -552,9 +543,12 @@ static func _draw_eyes(p: Ink3D.Pen, x: float, y: float, z: float, r: float, c: 
 
 
 ## A sheep (or a lamb with `lamb`): curly fleece, dark face, four legs. Faces +z.
-static func sheep(lamb: bool = false) -> Node3D:
+## `moonlit`: darker wool, so the pen marks in it still show under the bright night light.
+static func sheep(lamb: bool = false, moonlit: bool = false) -> Node3D:
 	var s: float = 0.7 if lamb else 1.0
 	var paint: Dictionary = {"wool": Color(1.0, 0.97, 0.86) if lamb else WOOL, "face": Color(0.62, 0.52, 0.42) if lamb else Color(0.27, 0.22, 0.2)}
+	if moonlit:
+		paint["wool"] = (paint["wool"] as Color) * Color(0.68, 0.66, 0.62)
 	var root: Node3D = _beast("sheep", _draw_sheep, _draw_beast_leg.bind(0.21, 0.034, Vector3(0.045, 0.035, 0.055), "face", DARK),
 		[[-0.085, 0.21, 0.15, false], [0.085, 0.21, 0.15, false], [-0.085, 0.21, -0.17, true], [0.085, 0.21, -0.17, true]], paint, s)
 	blob_shadow(root, 0.32 * s)
