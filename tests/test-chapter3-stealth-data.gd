@@ -6,10 +6,7 @@ const U := preload("res://tests/ch3-stages-util.gd")
 
 
 func run(t: TestRunner) -> void:
-	var pool: Array = [""]
-	var ch: Dictionary = BalanceData.read_json("res://data/chapters/ch3.json")
-	for b in (ch.get("blessingPool", []) as Array):
-		pool.append(str(b))
+	var pool: Array = preload("res://tests/blessing-util.gd").with_none(3)
 	for mode in U.modes():
 		var defs: Array[StageDef] = StageDef.load_chapter(3, mode)
 		var robe: StageDef = _find(defs, "3-6-en-gedi")

@@ -4,7 +4,7 @@ extends StagePlayBase
 ## Phase 1: a shield-bearer walks in front of Goliath (stones bounce off, no stone is spent) and
 ## spears fly along the lanes. Phase 2: Goliath stops to laugh, tilts his head back and his forehead
 ## glows for glowSec; OK during the glow hits and ends the fight. That win is ALWAYS granted: no
-## mode and no Blessing is consulted. OK at any other moment in phase 2 is a miss (one stone, or
+## mode and no Blessing is consulted for it (Five Smooth Stones only makes the glow longer). OK at any other moment in phase 2 is a miss (one stone, or
 ## nothing where stones refill). With no stones left and the fight not won the stage fails with
 ## &"stones-out" (the mode decides whether that restarts the brook). Goliath never falls on screen.
 
@@ -150,7 +150,7 @@ func _enter_laugh(announce: bool) -> void:
 
 func _enter_glow() -> void:
 	phase = Phase.GLOW
-	_phase_left = _glow_sec
+	_phase_left = _glow_sec + float(get_feature(&"throwWindowSec", 0.0))
 	goliath.head_back = true
 	goliath.glow = true
 

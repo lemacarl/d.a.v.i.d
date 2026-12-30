@@ -15,17 +15,19 @@ func run(t: TestRunner) -> void:
 
 func _blessing_data(t: TestRunner) -> void:
 	var cards: Array = BalanceData.blessing_cards()
-	t.eq(cards.size(), 13, "blessings.json has 13 cards")
+	var retired: Array = (BalanceData.read_json("res://data/blessings.json") as Dictionary)["retired"]
+	t.eq(cards.size(), 70, "blessings.json has 70 cards")
+	t.eq(retired.size(), 7, "...and 7 older ones for saved games")
 	t.eq(BalanceData.offer_count(), 3, "three cards offered")
 	var seen: Dictionary = {}
-	for c in cards:
+	for c in cards + retired:
 		var card: Dictionary = c as Dictionary
 		seen[card["id"]] = true
-		for field in ["id", "name", "effect", "chapters", "reference", "modifiers", "modeRelevance"]:
+		for field in ["id", "name", "effect", "reference", "modifiers"]:
 			t.truthy(card.has(field), "%s has %s" % [card["id"], field])
 		var m: BlessingModifier = BlessingModifier.new(card)
 		t.eq(m.invalid_keys.size(), 0, "%s uses registry keys only" % card["id"])
-	t.eq(seen.size(), 13, "13 unique ids")
+	t.eq(seen.size(), 77, "every id is unique")
 	var bad: Dictionary = {"id": "evil", "modifiers": {"goliath-falls": true, "skipStoryMult": 2}}
 	var s: ModifierStack = ModifierStack.new()
 	t.falsy(s.add_blessing(bad), "card with unregistered keys is refused")
@@ -94,6 +96,12 @@ func _combos(t: TestRunner) -> void:
 	var all: Array[Modifier] = []
 	for c in BalanceData.blessing_cards():
 		all.append(BlessingModifier.new(c as Dictionary))
+	# None, each one, every pair, and all of them together.
+	var sets: Array = [[] as Array[Modifier], all]
+	for i in all.size():
+		sets.append([all[i]] as Array[Modifier])
+		for j in range(i + 1, all.size()):
+			sets.append([all[i], all[j]] as Array[Modifier])
 	var bad_story: int = 0
 	var bad_veto: int = 0
 	var bad_rejects: int = 0
@@ -104,11 +112,7 @@ func _combos(t: TestRunner) -> void:
 		var expect_fall: bool = bare.allows(&"david-fall")
 		var expect_spawn: bool = bare.allows(&"enemy-spawn")
 		var stack: ModifierStack = ModifierStack.new(mode)
-		for mask in range(1 << all.size()):
-			var picked: Array[Modifier] = []
-			for i in all.size():
-				if mask & (1 << i):
-					picked.append(all[i])
+		for picked in sets:
 			stack.set_blessing_modifiers(picked)
 			count += 1
 			for k in ModifierStack.STORY_KEYS:
@@ -119,7 +123,7 @@ func _combos(t: TestRunner) -> void:
 			for k in ModifierStack.TUNABLE_KEYS:
 				stack.apply(k, 1.0)
 		bad_rejects += stack.rejected_keys.size() - ModifierStack.STORY_KEYS.size()
-	t.eq(count, 4 * (1 << all.size()), "every mode x every Blessing combination checked")
+	t.eq(count, 4 * sets.size(), "every mode x every Blessing and pair of Blessings checked")
 	t.eq(bad_story, 0, "no combination changes a story key or vetoes a story event")
 	t.eq(bad_veto, 0, "Blessings never change mode failure rules")
 	t.eq(bad_rejects, 0, "tunable keys never rejected")

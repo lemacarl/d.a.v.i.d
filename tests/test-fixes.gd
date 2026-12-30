@@ -2,6 +2,9 @@ extends RefCounted
 ## Regression tests for the Milestone 1 test report fixes (D1, D3, D4, D6, D8, D10, D13).
 
 
+const U2 := preload("res://tests/ch2-util.gd")
+
+
 func run(t: TestRunner) -> void:
 	_lamb_offers_three(t)
 	_seed_per_attempt(t)
@@ -24,19 +27,17 @@ func _state() -> Node:
 
 
 func _lamb_offers_three(t: TestRunner) -> void:
-	# D4: Lamb prefers mode-relevant cards, then fills up to three.
+	# D4: every mode has three cards to choose from.
 	for mode in [RunModel.Mode.LAMB, RunModel.Mode.SHEPHERD, RunModel.Mode.NORMAL]:
 		var rs: Node = _state()
 		rs.call("start_chapter", 1, mode)
+		U2.go_to(rs, "1-2-night-1")
 		var offer: Array = rs.call("offer_blessings")
 		t.eq(offer.size(), 3, "mode %s offers three Blessings" % RunModel.mode_key(mode))
 		var ids: Dictionary = {}
 		for c in offer:
 			ids[(c as Dictionary)["id"]] = true
 		t.eq(ids.size(), 3, "offered cards are distinct")
-		if mode == RunModel.Mode.LAMB:
-			for c in rs.call("available_blessings"):
-				t.truthy(ids.has((c as Dictionary)["id"]), "Lamb offer includes every mode-relevant card first")
 		rs.free()
 
 
@@ -127,6 +128,7 @@ func _pause_focus(t: TestRunner) -> void:
 	var main: Node = (load("res://main.tscn") as PackedScene).instantiate()
 	t.root.add_child(main)
 	RunState.start_chapter(1, RunModel.Mode.NORMAL)
+	U2.go_to(RunState, "1-2-night-1")
 	var options: Array = RunState.offer_blessings()
 	RunState.blessing_offered.emit(options)
 	var vp: Viewport = t.root

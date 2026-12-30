@@ -87,6 +87,10 @@
         "lamb": {}
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["jesses-errand", "cheese-for-the-captain", "run-to-the-camp"],
+        "lamb": ["cheese-for-the-captain", "run-to-the-camp", "a-friendly-hello"]
+      },
       "next": "2-2-camp"
     },
     {
@@ -336,6 +340,10 @@
         }
       },
       "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["five-smooth-stones", "no-heavy-armour", "in-the-name-of-the-lord"],
+        "lamb": ["five-smooth-stones", "no-heavy-armour", "a-good-throw"]
+      },
       "next": "2-6-goliath"
     },
     {

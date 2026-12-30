@@ -18,13 +18,9 @@ static func stack(mode: RunModel.Mode, blessing: String) -> ModifierStack:
 	return ms
 
 
-## The Chapter 3 Blessing pool from data, preceded by "" (no Blessing).
+## The Chapter 3 Blessings from data, preceded by "" (no Blessing).
 static func blessings() -> Array:
-	var out: Array = [""]
-	var ch: Dictionary = BalanceData.read_json("res://data/chapters/ch3.json")
-	for b in (ch.get("blessingPool", []) as Array):
-		out.append(str(b))
-	return out
+	return preload("res://tests/blessing-util.gd").with_none(3)
 
 
 static func modes() -> Array:

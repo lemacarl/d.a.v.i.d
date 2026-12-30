@@ -90,7 +90,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		reach_ring.radius = sling_range
 		world.add_child(reach_ring)
 	spear_on = def.param_bool("spear", false)
-	spear_reach = def.param_float("spearReachPx", BalanceData.feel("spearReachPx"))
+	spear_reach = def.param_float("spearReachPx", BalanceData.feel("spearReachPx")) * float(get_feature(&"spearReachMult", 1.0))
 	_spear_cooldown = BalanceData.feel("spearCooldownSec")
 	spear_hits_landed = 0
 	_chase_music = false
@@ -106,6 +106,13 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		s.visible = false
 		world.add_child(s)
 		_stones.append(s)
+
+
+## In Lamb mode a friend from a Blessing walks along in every played stage, not only where there is a fight.
+func begin() -> void:
+	super()
+	if lamb_harp_mode() and def.type != &"cutscene":
+		spawn_companion_if_blessed()
 
 
 func _process(delta: float) -> void:
@@ -299,19 +306,26 @@ func play_harp_tap() -> void:
 	request_sfx(&"harp")
 	if world == null or not world.is_inside_tree():
 		return
+	# Happy Harp: more rings, bigger, in other colours.
+	for i in clampi(int(get_feature(&"harpRings", 0)), 0, 6):
+		_harp_ring(Color.from_hsv(fmod(0.55 + 0.17 * float(i), 1.0), 0.55, 1.0, 0.45), 2.6 + 0.9 * float(i), 0.9 + 0.2 * float(i))
+	_harp_ring(Color(1.0, 0.88, 0.45, 0.55), 1.6, 0.6)
+
+
+func _harp_ring(color: Color, grow: float, sec: float) -> void:
 	var ring: Polygon2D = Polygon2D.new()
 	var pts: PackedVector2Array = PackedVector2Array()
 	for i in 24:
 		pts.append(Vector2.from_angle(TAU * float(i) / 24.0) * 60.0)
 	ring.polygon = pts
-	ring.color = Color(1.0, 0.88, 0.45, 0.55)
+	ring.color = color
 	ring.position = david.position + Vector2(0, -90)
 	ring.scale = Vector2(0.4, 0.4)
 	world.add_child(ring)
 	var tw: Tween = ring.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(ring, "scale", Vector2(1.6, 1.6), 0.6)
-	tw.tween_property(ring, "modulate:a", 0.0, 0.6)
+	tw.tween_property(ring, "scale", Vector2(grow, grow), sec)
+	tw.tween_property(ring, "modulate:a", 0.0, sec)
 	tw.chain().tween_callback(ring.queue_free)
 
 

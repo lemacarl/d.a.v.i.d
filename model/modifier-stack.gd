@@ -15,6 +15,15 @@ const STORY_KEYS: Array[StringName] = [
 ## Non-story events a modifier may veto.
 const EVENTS: Array[StringName] = [&"stage-fail", &"timeout-fail", &"david-fall", &"enemy-spawn"]
 
+## How far a chapter's worth of the same Blessing may push a tuned value, as a share of the mode's own value.
+const LIMITS: Dictionary = {
+	&"walk-speed": Vector2(0.0, 1.73),
+	&"follow-distance": Vector2(0.49, 1.0),
+	&"notice-time": Vector2(0.0, 2.25),
+}
+## The most a summed Blessing number may reach.
+const FEATURE_CAPS: Dictionary = {&"enemyTelegraphSec": 2.0}
+
 var mode_modifier: Modifier = null
 var blessing_modifiers: Array[Modifier] = []
 ## Keys that were asked of the stack but are not tunable (a test failure if non-empty).
@@ -79,8 +88,12 @@ func apply(key: StringName, base: float, ctx: Variant = null) -> float:
 		_reject(key)
 		return base
 	var v: float = mode_modifier.apply(key, base, ctx)
+	var own: float = v
 	for m in blessing_modifiers:
 		v = m.apply(key, v, ctx)
+	if LIMITS.has(key) and own > 0.0:
+		var lim: Vector2 = LIMITS[key]
+		v = clampf(v, own * lim.x, own * lim.y)
 	return v
 
 
@@ -100,13 +113,34 @@ func allows(event: StringName, ctx: Variant = null) -> bool:
 	return true
 
 
-## Non-numeric Blessing data (data-schema registry key, e.g. &"companionCount"). First pick wins.
+## Non-numeric Blessing data (data-schema registry key, e.g. &"companionCount"). Picks add up: numbers are summed
+## (`Mult` keys multiplied, `Px` keys take the largest), lists joined, and a flag is on when any pick sets it.
 func feature(key: StringName, default: Variant = null) -> Variant:
+	var out: Variant = null
 	for m in blessing_modifiers:
 		var v: Variant = m.feature(key, null)
-		if v != null:
-			return v
-	return default
+		if v == null:
+			continue
+		out = v if out == null else _join(key, out, v)
+	if out == null:
+		return default
+	return minf(float(out), float(FEATURE_CAPS[key])) if FEATURE_CAPS.has(key) else out
+
+
+static func _join(key: StringName, a: Variant, b: Variant) -> Variant:
+	if a is bool:
+		return bool(a) or bool(b)
+	if a is Array:
+		var all: Array = (a as Array).duplicate()
+		for x in (b as Array):
+			if not all.has(x):
+				all.append(x)
+		return all
+	if String(key).ends_with("Mult"):
+		return float(a) * float(b)
+	if String(key).ends_with("Px"):
+		return maxf(float(a), float(b))
+	return a + b
 
 
 func _reject(key: StringName) -> void:

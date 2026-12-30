@@ -21,16 +21,6 @@
   ],
   "restartStage": "4-3-jerusalem",
   "resetBlessingsOnStart": true,
-  "blessingPool": [
-    "smooth-stones",
-    "quick-feet",
-    "song-of-courage",
-    "watchful-eyes",
-    "still-waters",
-    "goliaths-sword",
-    "mighty-men",
-    "mercy"
-  ],
   "unlock": {
     "default": false,
     "requires": {
