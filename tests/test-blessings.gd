@@ -23,6 +23,7 @@ var _made: Array = []
 func run(t: TestRunner) -> void:
 	_offers(t)
 	_no_dead_ends(t)
+	_mode_changes_keep_three(t)
 	_run_state_offers(t)
 	_old_saves(t)
 	_merging(t)
@@ -105,6 +106,28 @@ func _no_dead_ends(t: TestRunner) -> void:
 						next[h] = true
 				t.eq(worst, 3, "%s %s: always three cards" % [d.id, RunModel.mode_key(mode)])
 				paths = next.keys()
+
+
+## The same when the mode changes along the way: picks made in any mode still leave three cards in every mode.
+func _mode_changes_keep_three(t: TestRunner) -> void:
+	for ch in range(1, 5):
+		var by_mode: Array = []
+		for mode in MODES:
+			by_mode.append(_defs(ch, mode).filter(func(d: StageDef) -> bool: return d.blessing_after))
+		var paths: Dictionary = {[]: true}
+		for i in by_mode[0].size():
+			var next: Dictionary = {}
+			var worst: int = 99
+			for held in paths:
+				for defs in by_mode:
+					var open: Array = Array(defs[i].blessing_cards).filter(func(id: StringName) -> bool: return not held.has(id))
+					worst = mini(worst, open.size())
+					for id in open.slice(0, 3):
+						var h: Array = held + [id]
+						h.sort()
+						next[h] = true
+			t.truthy(worst >= 3, "%s: three cards after any change of mode (%d)" % [by_mode[0][i].id, worst])
+			paths = next
 
 
 func _run_state_offers(t: TestRunner) -> void:

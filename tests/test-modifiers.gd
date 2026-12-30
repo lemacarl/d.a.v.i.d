@@ -16,7 +16,7 @@ func run(t: TestRunner) -> void:
 func _blessing_data(t: TestRunner) -> void:
 	var cards: Array = BalanceData.blessing_cards()
 	var retired: Array = (BalanceData.read_json("res://data/blessings.json") as Dictionary)["retired"]
-	t.eq(cards.size(), 70, "blessings.json has 70 cards")
+	t.eq(cards.size(), 71, "blessings.json has 71 cards")
 	t.eq(retired.size(), 7, "...and 7 older ones for saved games")
 	t.eq(BalanceData.offer_count(), 3, "three cards offered")
 	var seen: Dictionary = {}
@@ -27,7 +27,7 @@ func _blessing_data(t: TestRunner) -> void:
 			t.truthy(card.has(field), "%s has %s" % [card["id"], field])
 		var m: BlessingModifier = BlessingModifier.new(card)
 		t.eq(m.invalid_keys.size(), 0, "%s uses registry keys only" % card["id"])
-	t.eq(seen.size(), 77, "every id is unique")
+	t.eq(seen.size(), 78, "every id is unique")
 	var bad: Dictionary = {"id": "evil", "modifiers": {"goliath-falls": true, "skipStoryMult": 2}}
 	var s: ModifierStack = ModifierStack.new()
 	t.falsy(s.add_blessing(bad), "card with unregistered keys is refused")

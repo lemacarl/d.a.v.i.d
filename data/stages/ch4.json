@@ -267,7 +267,7 @@
       "blessingCards": {
         "normal": ["the-three-mighty-men", "break-through", "like-rushing-water"],
         "shepherd": ["the-three-mighty-men", "break-through", "deep-bucket"],
-        "lamb": ["a-friend-comes-along", "break-through", "deep-bucket"]
+        "lamb": ["friend-to-the-well", "break-through", "deep-bucket"]
       },
       "next": "4-4-well",
       "onLose": {

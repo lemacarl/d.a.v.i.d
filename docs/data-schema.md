@@ -548,21 +548,21 @@ Chapter unlocks: ch2 `unlock.requires.chapterComplete` 1; ch3 requires 2; ch4 re
 
 ## 8. Blessing mapping
 
-Every pick has its own cards, chosen for the next played scene (`blessingCards` in `data/stages/chN.json`; effects and verses in `data/blessings.json`). Hard uses the Normal cards, and so does Shepherd except in three places where a Normal card would do nothing: soldiers run at the first hit after `3-5-day-2` and `4-4-rephaim`, and nothing can be failed after `4-3-jerusalem`. In Lamb a held card is skipped and the next one takes its place.
+Every pick has its own cards, chosen for the next played scene (`blessingCards` in `data/stages/chN.json`; effects and verses in `data/blessings.json`). Hard uses the Normal cards, and so does Shepherd except in three places where a Normal card would do nothing: soldiers run at the first hit after `3-5-day-2` and `4-4-rephaim`, and nothing can be failed after `4-3-jerusalem`. A held card is skipped and the next one in the list, or the reserve, takes its place.
 
 | After | Normal, Hard | Shepherd | Lamb |
 |---|---|---|---|
 | `1-2-night-1` | Shepherd's Staff, Shepherd's Sling, Quick Feet | the same | Shepherd's Staff, Quick Feet, Happy Harp |
-| `1-2-night-2` | Watchful Eyes, Song in the Night, Still Waters | the same | Come, Little Sheep, A Friend Comes Along, Happy Harp, Quick Feet |
-| `1-2-night-3` | Save the Lamb, Strength of the LORD, Shepherd's Sling | the same | Where Is the Lamb?, Quick Feet, Happy Harp, A Friend Comes Along, Open Arms |
-| `1-3-lion` | Paw of the Lion, Strength of the LORD, Watchful Eyes | the same | Open Arms, Feet Like a Deer, Where Is the Lamb?, Happy Harp, A Friend Comes Along, Quick Feet |
+| `1-2-night-2` | Watchful Eyes, Song in the Night, Still Waters | the same | Come, Little Sheep, A Friend Comes Along, Happy Harp (reserve: Quick Feet) |
+| `1-2-night-3` | Save the Lamb, Strength of the LORD, Shepherd's Sling | the same | Where Is the Lamb?, Quick Feet, Happy Harp (reserve: A Friend Comes Along, Open Arms) |
+| `1-3-lion` | Paw of the Lion, Strength of the LORD, Watchful Eyes | the same | Open Arms, Feet Like a Deer, Where Is the Lamb? (reserve: Happy Harp, A Friend Comes Along, Quick Feet) |
 | `1-4-bear` | Skilful Hands, Strong Strings, Song of Peace | the same | Skilful Hands, Song of Peace, Starry Song |
 | `2-2-road` | Jesse's Errand, Cheese for the Captain, Run to the Camp | the same | Cheese for the Captain, Run to the Camp, A Friendly Hello |
 | `2-5-brook` | Five Smooth Stones, No Heavy Armour, In the Name of the LORD | the same | Five Smooth Stones, No Heavy Armour, A Good Throw |
 | `3-2-spear` | Michal's Warning, The Bed Trick, Slip Away | the same | Show the Way, Slip Away, A Friend Comes Along |
-| `3-5-day-1` | Captain of the Cave, Holy Bread, Goliath's Sword | the same | Captain of the Cave, Quick Feet, A Friend Comes Along, Feet Like a Deer |
-| `3-5-day-2` | Mighty Man, Shelter in the Cave, Watchmen | Mighty Man, Watchmen, Feet Like a Deer | Open Door, A Friend Comes Along, Captain of the Cave, Feet Like a Deer, Quick Feet |
-| `3-5-day-3` | Quiet Steps, Deep in the Cave, Quick Feet | the same | Deep in the Cave, Softly, Softly, David's Men |
+| `3-5-day-1` | Captain of the Cave, Holy Bread, Goliath's Sword | the same | Captain of the Cave, Quick Feet, A Friend Comes Along (reserve: Feet Like a Deer) |
+| `3-5-day-2` | Mighty Man, Shelter in the Cave, Watchmen | Mighty Man, Watchmen, Feet Like a Deer (reserve: Goliath's Sword) | Open Door, A Friend Comes Along, Captain of the Cave (reserve: Feet Like a Deer, Quick Feet) |
+| `3-5-day-3` | Quiet Steps, Deep in the Cave, Quick Feet (reserve: Softly, Softly) | the same | Deep in the Cave, Softly, Softly, David's Men |
 | `3-6-en-gedi` | Deep Sleep, Abishai Goes Too, Goliath's Sword | the same | Abishai Goes Too, Goliath's Sword, Through the Camp |
 | `3-8-camp` | Gift of Abigail, The Egyptian Guide, Goliath's Sword | the same | Goliath's Sword, Come Home Together, Hurry to the Families |
 | `4-3-jerusalem` | Ask the LORD, Listening Ears, Behind the Trees | Listening Ears, Hear Us, LORD, The King's Men | Listening Ears, Hear Us, LORD, The King's Men |

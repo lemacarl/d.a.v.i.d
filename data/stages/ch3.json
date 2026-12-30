@@ -507,7 +507,7 @@
       "blessingAfter": true,
       "blessingCards": {
         "normal": ["mighty-man", "shelter-in-the-cave", "watchmen"],
-        "shepherd": ["mighty-man", "watchmen", "feet-like-a-deer"],
+        "shepherd": ["mighty-man", "watchmen", "feet-like-a-deer", "goliaths-sword-reach"],
         "lamb": ["open-door", "a-friend-comes-along", "captain-of-the-cave", "feet-like-a-deer", "quick-feet"]
       },
       "next": "3-5-day-3"
@@ -589,7 +589,7 @@
       },
       "blessingAfter": true,
       "blessingCards": {
-        "normal": ["quiet-steps", "deep-in-the-cave", "quick-feet"],
+        "normal": ["quiet-steps", "deep-in-the-cave", "quick-feet", "softly-softly"],
         "lamb": ["deep-in-the-cave", "softly-softly", "davids-men"]
       },
       "next": "3-6-en-gedi"

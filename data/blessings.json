@@ -26,7 +26,7 @@
     {"id": "michals-warning", "name": "Michal's Warning", "effect": "Guards glow before they notice David", "reference": "1 Sam 19:11", "modifiers": {"enemyTelegraphSec": 1.0}},
     {"id": "the-bed-trick", "name": "The Bed Trick", "effect": "Guards take longer to notice David", "reference": "1 Sam 19:13", "modifiers": {"patrolNoticeTimeMult": 1.5}},
     {"id": "slip-away", "name": "Slip Away", "effect": "David walks 20% faster", "reference": "1 Sam 19:12", "modifiers": {"walkSpeedMult": 1.2}},
-    {"id": "captain-of-the-cave", "name": "Captain of the Cave", "effect": "People follow closer and are safer", "reference": "1 Sam 22:2", "modifiers": {"followRadiusMult": 0.7}},
+    {"id": "captain-of-the-cave", "name": "Captain of the Cave", "effect": "People follow closer to David", "reference": "1 Sam 22:2", "modifiers": {"followRadiusMult": 0.7}},
     {"id": "holy-bread", "name": "Holy Bread", "effect": "Get one heart back at the start of each scene", "reference": "1 Sam 21:6", "modifiers": {"heartsRestoreOnStageStart": 1}},
     {"id": "goliaths-sword-reach", "name": "Goliath's Sword", "effect": "David strikes from farther away", "reference": "1 Sam 21:9", "modifiers": {"spearReachMult": 1.3}},
     {"id": "mighty-man", "name": "Mighty Man", "effect": "One of the men fights beside David", "reference": "2 Sam 23:8", "modifiers": {"companionCount": 1, "companionThrowsStones": true}},
@@ -70,6 +70,7 @@
     {"id": "run-to-ziklag", "name": "Hurry to the Families", "effect": "David walks 20% faster", "reference": "1 Sam 30:8", "modifiers": {"walkSpeedMult": 1.2}},
     {"id": "hear-us-lord", "name": "Hear Us, LORD", "effect": "The sign in the treetops comes sooner", "reference": "2 Sam 5:19", "modifiers": {"signWaitMult": 0.5}},
     {"id": "the-kings-men", "name": "The King's Men", "effect": "One of the men stands beside David", "reference": "2 Sam 5:21", "modifiers": {"companionCount": 1}},
+    {"id": "friend-to-the-well", "name": "A Friend Comes Along", "effect": "A friend walks along to the well", "reference": "Prov 17:17", "modifiers": {"companionCount": 1}},
     {"id": "deep-bucket", "name": "Deep Bucket", "effect": "The water jug fills twice as fast", "reference": "2 Sam 23:16", "modifiers": {"drawSpeedMult": 2.0}},
     {"id": "kind-words", "name": "Kind Words", "effect": "David can talk to people from farther away", "reference": "2 Sam 9:7", "modifiers": {"talkReachMult": 1.5}}
   ],
