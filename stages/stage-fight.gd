@@ -149,17 +149,23 @@ func _fight(delta: float) -> void:
 # --- Archers, arrows and rocks ---
 
 func _archer_step(s: ActorSoldier, delta: float) -> void:
-	match s.archery(delta, david.position, _may_shoot(s), _archer_near, _archer_far, _aim_sec, _archer_rest, FIELD):
+	var stands: bool = _stands(s)
+	match s.archery(delta, david.position, _may_shoot(s), 0.0 if stands else _archer_near, 0.0 if stands else _archer_far, _aim_sec, _archer_rest, FIELD):
 		&"aim":
 			_on_aim(s)
 		&"shoot":
 			_shoot(s)
 	if s.state == ActorSoldier.State.WINDUP:
 		s.lane_px = _lane_length(s.position, s.aim_dir)
-	elif s.state == ActorSoldier.State.PATROL and not covers.is_empty():
+	elif s.state == ActorSoldier.State.PATROL and not covers.is_empty() and not stands:
 		s.position = _round_rocks(s.position)
 	if s.state == ActorSoldier.State.GONE:
 		_on_gone(s)
+
+
+## Override: this archer never leaves his place.
+func _stands(_s: ActorSoldier) -> bool:
+	return false
 
 
 ## Override: false while this archer holds his bow down.
@@ -232,7 +238,7 @@ func _alarm_line_step(delta: float) -> void:
 	if _alarm_left <= 0.0:
 		return
 	_alarm_left -= delta
-	if _alarm_left <= 0.0 and str(_prompt_line.get("id", "")) == def.param_string("alarmLine", "-"):
+	if _alarm_left <= 0.0 and [def.param_string("alarmLine", "-"), def.param_string("archerLine", "-")].has(str(_prompt_line.get("id", ""))):
 		show_prompt(_goal_prompt())
 
 
@@ -277,7 +283,7 @@ func _allies_step(delta: float) -> void:
 		a.thrust = maxf(0.0, a.thrust - delta * 4.0)
 		a.timer = maxf(0.0, a.timer - delta)
 		var foe: ActorSoldier = _foe_for(a, i)
-		var to: Vector2 = david.position + _ally_slot(i)
+		var to: Vector2 = _ally_post(i)
 		if foe != null:
 			to = foe.position + foe.position.direction_to(a.position) * (ALLY_REACH - 20.0)
 			if a.timer <= 0.0 and a.position.distance_to(foe.position) <= ALLY_REACH:
@@ -292,6 +298,11 @@ func _allies_step(delta: float) -> void:
 		elif foe != null:
 			a.heading = a.position.direction_to(foe.position)
 		a.queue_redraw()
+
+
+## Override: where an ally stands while he has nobody to fight.
+func _ally_post(i: int) -> Vector2:
+	return david.position + _ally_slot(i)
 
 
 ## The nearest soldier within the ally's call of David. Two allies share one only when there are too few.

@@ -440,7 +440,7 @@ func _reset_attempt(idx: int, keep_blessings: bool, whole_chapter: bool) -> void
 		model.followers = 0
 		model.stats["sheep_saved"] = 0
 		model.stats["stones_thrown"] = 0
-		if model.chapter != RunModel.SWORD_CARRIES_INTO_CHAPTER:
+		if model.chapter < RunModel.SWORD_CARRIES_INTO_CHAPTER:
 			model.sword_unlocked = false
 	_reseed()
 	var kept: Array[StringName] = []

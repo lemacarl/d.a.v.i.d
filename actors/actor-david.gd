@@ -20,6 +20,10 @@ var facing: Vector2 = Vector2.RIGHT
 var thrust: float = 0.0
 
 
+## Out of breath, bent over his spear (5.6).
+var bent: bool = false
+
+
 func set_facing(dir: Vector2) -> void:
 	if dir.length_squared() < 0.01 or dir.is_equal_approx(facing):
 		return

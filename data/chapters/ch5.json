@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "ch5",
+  "number": 5,
+  "title": "The King's Battles",
+  "davidIs": "King over all Israel, growing old",
+  "loop": "Win long battles, part by part",
+  "boss": "The last giant",
+  "scripture": "2 Sam 8–10; 21–22",
+  "mainAction": "OK uses the spear or acts.",
+  "stages": [
+    "5-1-zobah",
+    "5-2-salt",
+    "5-3-lo-debar",
+    "5-4-two-armies",
+    "5-5-helam",
+    "5-6-giant",
+    "5-6-lamp",
+    "5-7-ending"
+  ],
+  "restartStage": "5-1-zobah",
+  "resetBlessingsOnStart": true,
+  "unlock": {
+    "default": false,
+    "requires": {
+      "chapterComplete": 4
+    },
+    "anyMode": true
+  },
+  "completeCard": "c4-8-card-end"
+}

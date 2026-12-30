@@ -7,10 +7,7 @@
       "chapter": 4,
       "type": "cutscene",
       "title": "Sad news",
-      "params": {
-        "cutsceneId": "4-1-sad-news",
-        "lineSec": 4.0
-      },
+      "params": { "cutsceneId": "4-1-sad-news", "lineSec": 4.0 },
       "lose": [],
       "blessingAfter": false,
       "next": "4-2-hebron"
@@ -21,10 +18,7 @@
       "chapter": 4,
       "type": "cutscene",
       "title": "Crowned at Hebron",
-      "params": {
-        "cutsceneId": "4-2-hebron",
-        "lineSec": 4.0
-      },
+      "params": { "cutsceneId": "4-2-hebron", "lineSec": 4.0 },
       "lose": [],
       "blessingAfter": false,
       "next": "4-3-jerusalem"
@@ -40,10 +34,7 @@
         "costume": "king",
         "spear": true,
         "walkSpeed": 290,
-        "waves": [
-          4,
-          5
-        ],
+        "waves": [4, 5],
         "lastWave": 5,
         "soldierSpeed": 120,
         "chaseSpeed": 215,
@@ -52,96 +43,181 @@
         "turnOnDavidPx": 330,
         "allies": 3,
         "allyHitSec": 3.6,
-        "rocks": {
-          "everySec": 3.0,
-          "warnSec": 1.2
-        },
+        "rocks": { "everySec": 3.0, "warnSec": 1.2 },
         "goalLine": "c4-3-tut",
         "alarmLine": "c4-3-tut-fight",
         "shaftLine": "c4-3-tut-shaft",
         "lastLine": "c4-3-tut-last",
         "enterLine": "c4-3-tut-enter"
       },
-      "references": [
-        "2 Sam 5:8"
-      ],
+      "references": ["2 Sam 5:8"],
       "events": {
-        "enter": [
-          {
-            "type": "dialogue",
-            "line": "c4-3-guards"
-          }
-        ],
-        "rock-warning": [
-          {
-            "type": "dialogue",
-            "line": "c4-3-rock"
-          }
-        ],
-        "gate-shut": [
-          {
-            "type": "narration",
-            "line": "c4-3-shut"
-          }
-        ],
-        "gate-open": [
-          {
-            "type": "narration",
-            "line": "c4-3-open"
-          }
-        ],
+        "enter": [{"type": "dialogue", "line": "c4-3-guards"}],
+        "rock-warning": [{"type": "dialogue", "line": "c4-3-rock"}],
+        "gate-shut": [{"type": "narration", "line": "c4-3-shut"}],
+        "gate-open": [{"type": "narration", "line": "c4-3-open"}],
         "spare": [],
-        "win": [
-          {
-            "type": "narration",
-            "line": "c4-3-narr"
-          }
-        ]
+        "win": []
       },
-      "win": {
-        "kind": "reach-goal",
-        "goal": "city-gate"
-      },
-      "lose": [
-        {
-          "cond": "hearts-zero"
-        }
-      ],
-      "onLose": {
-        "target": "restart-stage",
-        "message": "pool:david-falls"
-      },
+      "win": { "kind": "reach-goal", "goal": "city-gate" },
+      "lose": [{"cond": "hearts-zero"}],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
       "modes": {
         "shepherd": {
           "params": {
-            "waves": [
-              2,
-              3
-            ],
+            "waves": [2, 3],
             "lastWave": 3,
             "courage": 1,
             "soldierSpeed": 85,
             "chaseSpeed": 170,
-            "rocks": {
-              "everySec": 4.5,
-              "warnSec": 2.0
-            }
+            "rocks": { "everySec": 4.5, "warnSec": 2.0 }
           }
         },
-        "lamb": {
+        "lamb": { "params": {"goalLine": "c4-3-tut-lamb", "shaftLine": "c4-3-tut-lamb"} }
+      },
+      "blessingAfter": false,
+      "next": "4-3-zion"
+    },
+    {
+      "id": "4-3-zion",
+      "scriptRef": "4.3",
+      "chapter": 4,
+      "type": "war",
+      "title": "The fortress of Zion",
+      "params": {
+        "costume": "king",
+        "spear": true,
+        "walkSpeed": 290,
+        "soldierSpeed": 150,
+        "chaseSpeed": 215,
+        "courage": 3,
+        "attackersMax": 3,
+        "windupSec": 0.7,
+        "jabSec": 0.55,
+        "turnOnDavidPx": 330,
+        "allies": 2,
+        "allyHitSec": 5.0,
+        "strip": [360, 880],
+        "look": "jebusite",
+        "set": "zion",
+        "winBanner": [1330, 330],
+        "goalLine": "c4-3z-tut-shield",
+        "leaderLine": "c4-3z-tut-leader",
+        "lambLine": "c4-3z-tut-lamb",
+        "parts": [
+          {
+            "kind": "fight",
+            "start": [380, 640],
+            "banner": [230, 560],
+            "lamb": [800, 620],
+            "nextAt": 0,
+            "groups": [{"men": {"shield": 1}}, {"men": {"shield": 1, "spear": 1}}, {"men": {"shield": 1, "spear": 2}}]
+          },
+          {
+            "kind": "fight",
+            "prompt": "leaderLine",
+            "shieldPrompt": "goalLine",
+            "banner": [230, 560],
+            "lamb": [1300, 560],
+            "nextAt": 1,
+            "captainAt": [1480, 500],
+            "captainHits": 4,
+            "rallies": 1,
+            "rally": 2,
+            "groups": [{"men": {"captain": 1, "shield": 2}}]
+          }
+        ]
+      },
+      "references": ["2 Sam 5:7"],
+      "events": {
+        "enter": [],
+        "part-2": [{"type": "dialogue", "line": "c4-3z-leader"}],
+        "win": [{"type": "dialogue", "line": "c4-3z-david"}, {"type": "narration", "line": "c4-3-narr"}]
+      },
+      "win": { "kind": "task-done" },
+      "lose": [{"cond": "hearts-zero"}],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
+      "modes": {
+        "shepherd": {
           "params": {
-            "goalLine": "c4-3-tut-lamb",
-            "shaftLine": "c4-3-tut-lamb"
+            "foeShare": 0.5,
+            "courage": 1,
+            "attackersMax": 2,
+            "wardSec": 0.0,
+            "windupSec": 0.9,
+            "soldierSpeed": 110,
+            "chaseSpeed": 210,
+            "breathCost": 0.1
           }
         }
       },
       "blessingAfter": true,
       "blessingCards": {
-        "normal": ["ask-the-lord", "listening-ears", "behind-the-trees"],
-        "lamb": ["listening-ears", "hear-us-lord", "the-kings-men"],
-        "shepherd": ["listening-ears", "hear-us-lord", "the-kings-men"]
+        "normal": ["the-three-mighty-men", "break-through", "like-rushing-water"],
+        "shepherd": ["the-three-mighty-men", "break-through", "deep-bucket"],
+        "lamb": ["friend-to-the-well", "break-through", "deep-bucket"]
       },
-      "next": "4-4-rephaim"
+      "next": "4-4-well"
+    },
+    {
+      "id": "4-4-well",
+      "scriptRef": "4.4",
+      "chapter": 4,
+      "type": "battle",
+      "title": "Water from Bethlehem",
+      "params": {
+        "place": "well",
+        "costume": "mighty",
+        "spear": true,
+        "walkSpeed": 290,
+        "garrison": 10,
+        "atOnce": 4,
+        "pursuers": 6,
+        "drawSec": 1.5,
+        "soldierSpeed": 120,
+        "chaseSpeed": 220,
+        "courage": 2,
+        "attackersMax": 3,
+        "turnOnDavidPx": 320,
+        "allies": 2,
+        "allyHitSec": 3.6,
+        "goalLine": "c4-4w-tut",
+        "alarmLine": "c4-4w-tut-fight",
+        "homeLine": "c4-4w-tut-home",
+        "archers": { "near": 0, "far": 0, "aimSec": 1.2, "restSec": 3.4, "arrowSpeed": 900, "count": 2 },
+        "archerLine": "c4-4w-tut-archers"
+      },
+      "events": {
+        "enter": [
+          { "type": "dialogue", "line": "c4-4w-heard" },
+          { "type": "narration", "line": "c4-4w-narr" },
+          { "type": "dialogue", "line": "c4-4w-david-thirst" }
+        ],
+        "pickups-complete": [{"type": "dialogue", "line": "c4-4w-got-it"}],
+        "win": [{"type": "narration", "line": "c4-4w-narr-pour"}, {"type": "dialogue", "line": "c4-4w-david-pour"}]
+      },
+      "win": { "kind": "reach-goal", "goal": "cave", "requireItems": ["water-jug"] },
+      "lose": [{"cond": "hearts-zero", "onLose": {"target": "restart-stage", "message": "pool:david-falls"}}],
+      "modes": {
+        "shepherd": {
+          "params": {
+            "garrison": 6,
+            "atOnce": 3,
+            "pursuers": 2,
+            "courage": 1,
+            "soldierSpeed": 85,
+            "chaseSpeed": 175,
+            "archers": { "near": 0, "far": 0, "aimSec": 1.8, "restSec": 5.0, "arrowSpeed": 700, "count": 1 }
+          }
+        },
+        "lamb": { "params": {"goalLine": "c4-4w-tut-lamb"} }
+      },
+      "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["the-lord-is-my-shield", "the-kings-guard", "run-through-a-troop"],
+        "lamb": ["the-kings-guard", "run-through-a-troop", "harp-of-victory"]
+      },
+      "next": "4-5-perazim"
     },
     {
       "id": "4-5-perazim",
@@ -241,239 +317,221 @@
           }
         }
       },
-      "blessingAfter": false,
+      "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["circle-round", "thick-leaves", "swift-and-silent"],
+        "lamb": ["swift-and-silent", "friend-in-the-valley", "song-of-the-valley"]
+      },
+      "next": "4-6-behind"
+    },
+    {
+      "id": "4-6-behind",
+      "scriptRef": "4.6",
+      "chapter": 4,
+      "type": "war",
+      "title": "Behind the camp",
+      "params": {
+        "costume": "king",
+        "spear": true,
+        "walkSpeed": 290,
+        "soldierSpeed": 150,
+        "chaseSpeed": 215,
+        "courage": 3,
+        "attackersMax": 3,
+        "windupSec": 0.7,
+        "jabSec": 0.55,
+        "turnOnDavidPx": 330,
+        "allies": 3,
+        "allyHitSec": 5.0,
+        "strip": [330, 880],
+        "look": "philistine",
+        "set": "camp",
+        "goalLine": "c4-6s-tut",
+        "lambLine": "c4-6s-tut-lamb",
+        "parts": [
+          {
+            "kind": "sneak",
+            "start": [190, 800],
+            "lamb": [1660, 640],
+            "goalAt": [1690, 640],
+            "sightPx": 175,
+            "noticeSec": 0.55,
+            "speed": 125,
+            "bushes": [[470, 810], [790, 600], [1090, 810], [1400, 600]],
+            "lookouts": [[[640, 420], [640, 840]], [[940, 860], [940, 430]], [[1250, 430], [1250, 860]], [[1180, 385], [1540, 385]]]
+          }
+        ]
+      },
+      "references": ["2 Sam 5:22-23"],
+      "events": {
+        "enter": [
+          { "type": "narration", "line": "c4-6s-narr" },
+          { "type": "dialogue", "line": "c4-4-david" },
+          { "type": "gold-light", "line": "c4-6s-lord", "seconds": 4 }
+        ],
+        "win": []
+      },
+      "win": { "kind": "task-done" },
+      "lose": [{"cond": "hearts-zero"}],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
+      "modes": {
+        "shepherd": {
+          "params": {
+            "foeShare": 0.5,
+            "courage": 1,
+            "attackersMax": 2,
+            "wardSec": 0.0,
+            "windupSec": 0.9,
+            "soldierSpeed": 110,
+            "chaseSpeed": 210,
+            "breathCost": 0.1
+          }
+        }
+      },
+      "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["ask-the-lord", "listening-ears", "behind-the-trees"],
+        "lamb": ["listening-ears", "hear-us-lord", "the-kings-men"],
+        "shepherd": ["listening-ears", "hear-us-lord", "the-kings-men"]
+      },
       "next": "4-4-rephaim"
     },
     {
       "id": "4-4-rephaim",
-      "scriptRef": "4.4",
+      "scriptRef": "4.6",
       "chapter": 4,
       "type": "patience",
       "title": "The sound in the treetops",
       "params": {
-        "rustleDelaySecRange": [
-          4,
-          9
-        ],
+        "rustleDelaySecRange": [4, 9],
         "rustleWindowSec": 1.2,
         "earlyLine": "c4-4-not-yet",
         "earlyCooldownSec": 1.5,
         "windSfx": "wind",
-        "gusts": {
-          "everySecRange": [
-            1.6,
-            3.0
-          ],
-          "sec": 1.1
-        },
+        "gusts": { "everySecRange": [1.6, 3.0], "sec": 1.1 },
         "falseStartLimit": 3,
         "marches": 3,
-        "windowsSec": [
-          1.2,
-          0.95,
-          0.75
-        ],
+        "windowsSec": [1.2, 0.95, 0.75],
         "missLimit": 3,
         "badgeMarches": 1,
-        "decoys": {
-          "share": 0.55,
-          "sec": 1.0
-        },
+        "decoys": { "share": 0.55, "sec": 1.0 },
         "costume": "king",
         "spear": true
       },
       "events": {
-        "enter": [
-          {
-            "type": "dialogue",
-            "line": "c4-4-david"
-          },
-          {
-            "type": "gold-light",
-            "line": "c4-4-lord",
-            "seconds": 4
-          },
-          {
-            "type": "dialogue",
-            "line": "c4-4-tut"
-          }
-        ],
-        "gust": [
-          {
-            "type": "narration",
-            "line": "c4-4-gust"
-          }
-        ],
-        "missed": [
-          {
-            "type": "dialogue",
-            "line": "c4-4-missed"
-          }
-        ],
-        "decoy": [
-          {
-            "type": "narration",
-            "line": "c4-4-decoy"
-          }
-        ],
-        "pushed": [
-          {
-            "type": "narration",
-            "line": "c4-4-pushed"
-          }
-        ]
+        "enter": [{"type": "gold-light", "line": "c4-4-lord", "seconds": 4}, {"type": "dialogue", "line": "c4-4-tut"}],
+        "gust": [{"type": "narration", "line": "c4-4-gust"}],
+        "missed": [{"type": "dialogue", "line": "c4-4-missed"}],
+        "decoy": [{"type": "narration", "line": "c4-4-decoy"}],
+        "pushed": [{"type": "narration", "line": "c4-4-pushed"}]
       },
-      "win": {
-        "kind": "timing-hit",
-        "target": "rustle",
-        "windowParam": "rustleWindowSec"
-      },
-      "lose": [
-        {
-          "cond": "too-early"
-        },
-        {
-          "cond": "too-late",
-          "onLose": {
-            "target": "restart-stage",
-            "message": "line:c4-4-late"
-          }
-        }
-      ],
+      "win": { "kind": "timing-hit", "target": "rustle", "windowParam": "rustleWindowSec" },
+      "lose": [{"cond": "too-early"}, {"cond": "too-late", "onLose": {"target": "restart-stage", "message": "line:c4-4-late"}}],
       "modes": {
-        "shepherd": {
-          "params": {
-            "rustleWindowSec": 2.5,
-            "marches": 2,
-            "windowsSec": [
-              2.5,
-              2.0
-            ],
-            "badgeMarches": 2
-          }
-        },
-        "lamb": {
-          "params": {
-            "rustleWindowSec": 3.0,
-            "marches": 1,
-            "windowsSec": [
-              3.0
-            ],
-            "badgeMarches": 1,
-            "decoys": {
-              "share": 0
-            }
-          }
-        }
+        "shepherd": { "params": {"rustleWindowSec": 2.5, "marches": 2, "windowsSec": [2.5, 2.0], "badgeMarches": 2} },
+        "lamb": { "params": {"rustleWindowSec": 3.0, "marches": 1, "windowsSec": [3.0], "badgeMarches": 1, "decoys": {"share": 0}} }
       },
       "blessingAfter": true,
       "blessingCards": {
-        "normal": ["the-three-mighty-men", "break-through", "like-rushing-water"],
-        "shepherd": ["the-three-mighty-men", "break-through", "deep-bucket"],
-        "lamb": ["friend-to-the-well", "break-through", "deep-bucket"]
+        "normal": ["he-goes-before-you", "men-of-gezer-road", "all-the-way-to-gezer"],
+        "lamb": ["men-of-gezer-road", "all-the-way-to-gezer", "harp-on-the-road"]
       },
-      "next": "4-4-well",
-      "onLose": {
-        "target": "restart-stage",
-        "message": "line:c4-4-again"
-      }
+      "next": "4-6-chase",
+      "onLose": { "target": "restart-stage", "message": "line:c4-4-again" }
     },
     {
-      "id": "4-4-well",
-      "scriptRef": "4.4b",
+      "id": "4-6-chase",
+      "scriptRef": "4.6",
       "chapter": 4,
-      "type": "battle",
-      "title": "Water from Bethlehem",
+      "type": "war",
+      "title": "The chase to Gezer",
       "params": {
-        "place": "well",
-        "costume": "mighty",
+        "costume": "king",
         "spear": true,
         "walkSpeed": 290,
-        "garrison": 10,
-        "atOnce": 4,
-        "pursuers": 6,
-        "drawSec": 1.5,
-        "soldierSpeed": 120,
-        "chaseSpeed": 220,
-        "courage": 2,
+        "soldierSpeed": 150,
+        "chaseSpeed": 215,
+        "courage": 3,
         "attackersMax": 3,
-        "turnOnDavidPx": 320,
-        "allies": 2,
-        "allyHitSec": 3.6,
-        "goalLine": "c4-4w-tut",
-        "alarmLine": "c4-4w-tut-fight",
-        "homeLine": "c4-4w-tut-home"
-      },
-      "events": {
-        "enter": [
+        "windupSec": 0.7,
+        "jabSec": 0.55,
+        "turnOnDavidPx": 330,
+        "allies": 3,
+        "allyHitSec": 5.0,
+        "strip": [190, 880],
+        "look": "philistine",
+        "goalLine": "c4-6c-tut",
+        "onLine": "c4-6c-tut-on",
+        "lambLine": "c4-6c-tut-lamb",
+        "parts": [
           {
-            "type": "narration",
-            "line": "c4-4w-narr"
+            "kind": "fight",
+            "prompt": "goalLine",
+            "start": [300, 560],
+            "banner": [190, 480],
+            "lamb": [1700, 560],
+            "nextAt": 1,
+            "clockSec": 45,
+            "goalAt": [1740, 560],
+            "goalPrompt": "onLine",
+            "set": "chase-1",
+            "groups": [{"men": {"spear": 4}}, {"men": {"spear": 3}}]
           },
           {
-            "type": "dialogue",
-            "line": "c4-4w-david-thirst"
-          }
-        ],
-        "pickups-complete": [
-          {
-            "type": "dialogue",
-            "line": "c4-4w-got-it"
-          }
-        ],
-        "win": [
-          {
-            "type": "narration",
-            "line": "c4-4w-narr-pour"
+            "kind": "fight",
+            "prompt": "goalLine",
+            "start": [300, 560],
+            "banner": [190, 480],
+            "lamb": [1700, 560],
+            "nextAt": 1,
+            "clockSec": 45,
+            "goalAt": [1740, 560],
+            "goalPrompt": "onLine",
+            "set": "chase-2",
+            "groups": [{"men": {"archer": 1, "spear": 3}}, {"men": {"spear": 4}}]
           },
           {
-            "type": "dialogue",
-            "line": "c4-4w-david-pour"
+            "kind": "fight",
+            "set": "gezer",
+            "prompt": "goalLine",
+            "start": [300, 560],
+            "banner": [190, 480],
+            "lamb": [1660, 560],
+            "nextAt": 1,
+            "captainAt": [1600, 540],
+            "captainHits": 5,
+            "rallies": 1,
+            "rally": 2,
+            "groups": [{"men": {"captain": 1, "shield": 2, "spear": 1}}]
           }
         ]
       },
-      "win": {
-        "kind": "reach-goal",
-        "goal": "cave",
-        "requireItems": [
-          "water-jug"
-        ]
-      },
-      "lose": [
-        {
-          "cond": "hearts-zero",
-          "onLose": {
-            "target": "restart-stage",
-            "message": "pool:david-falls"
-          }
-        }
-      ],
+      "references": ["2 Sam 5:24-25"],
+      "events": { "enter": [], "part-2": [{"type": "dialogue", "line": "c4-6c-men"}], "win": [{"type": "narration", "line": "c4-6c-narr"}] },
+      "win": { "kind": "task-done" },
+      "lose": [{"cond": "hearts-zero"}, {"cond": "too-late", "onLose": {"target": "restart-stage", "message": "line:c4-6c-late"}}],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
       "modes": {
         "shepherd": {
           "params": {
-            "garrison": 6,
-            "atOnce": 3,
-            "pursuers": 2,
+            "foeShare": 0.5,
             "courage": 1,
-            "soldierSpeed": 85,
-            "chaseSpeed": 175
-          }
-        },
-        "lamb": {
-          "params": {
-            "goalLine": "c4-4w-tut-lamb"
+            "attackersMax": 2,
+            "wardSec": 0.0,
+            "windupSec": 0.9,
+            "soldierSpeed": 110,
+            "chaseSpeed": 210,
+            "breathCost": 0.1
           }
         }
       },
       "blessingAfter": true,
-      "blessingCards": {
-        "normal": ["harps-and-cymbals", "linen-ephod", "shouts-and-trumpets"]
-      },
+      "blessingCards": { "normal": ["harps-and-cymbals", "linen-ephod", "shouts-and-trumpets"] },
       "next": "4-5-ark"
     },
     {
       "id": "4-5-ark",
-      "scriptRef": "4.5",
+      "scriptRef": "4.7",
       "chapter": 4,
       "type": "rhythm",
       "title": "The ark comes home",
@@ -488,191 +546,19 @@
         "maxDancers": 24,
         "maxMusicians": 8
       },
-      "events": {
-        "enter": [
-          {
-            "type": "narration",
-            "line": "c4-5-narr"
-          },
-          {
-            "type": "narration",
-            "line": "c4-5-how"
-          }
-        ]
-      },
-      "win": {
-        "kind": "duration-elapsed"
-      },
+      "events": { "enter": [{"type": "narration", "line": "c4-5-narr"}, {"type": "narration", "line": "c4-5-how"}] },
+      "win": { "kind": "duration-elapsed" },
       "lose": [],
-      "blessingAfter": true,
-      "blessingCards": {
-        "normal": ["zibas-help", "for-jonathans-sake", "the-kings-messenger"],
-        "lamb": ["for-jonathans-sake", "the-kings-messenger", "kind-words"]
-      },
+      "blessingAfter": false,
       "next": "4-6-promise"
     },
     {
       "id": "4-6-promise",
-      "scriptRef": "4.6",
-      "chapter": 4,
-      "type": "cutscene",
-      "title": "God's promise",
-      "params": {
-        "cutsceneId": "4-6-promise",
-        "lineSec": 4.0
-      },
-      "lose": [],
-      "blessingAfter": false,
-      "next": "4-7-lo-debar"
-    },
-    {
-      "id": "4-7-lo-debar",
-      "scriptRef": "4.7",
-      "chapter": 4,
-      "type": "search",
-      "title": "Kindness to Mephibosheth",
-      "params": {
-        "walkSpeed": 240,
-        "villagers": 4,
-        "hintChain": true,
-        "villagerHintIds": [
-          "villager-1",
-          "villager-2",
-          "villager-3",
-          "villager-4"
-        ],
-        "goal": "mephibosheth-house",
-        "enemies": 0,
-        "clueLines": [
-          "c4-7-clue-blue",
-          "c4-7-clue-well",
-          "c4-7-clue-feet",
-          "c4-7-clue-two"
-        ],
-        "villagerSpots": [
-          [
-            0.22,
-            0.66
-          ],
-          [
-            0.36,
-            0.3
-          ],
-          [
-            0.5,
-            0.78
-          ],
-          [
-            0.68,
-            0.68
-          ]
-        ],
-        "houses": [
-          {
-            "spot": [
-              0.92,
-              0.42
-            ],
-            "door": "blue"
-          },
-          {
-            "spot": [
-              0.9,
-              0.8
-            ],
-            "door": "blue"
-          },
-          {
-            "spot": [
-              0.62,
-              0.42
-            ],
-            "door": "red"
-          },
-          {
-            "spot": [
-              0.34,
-              0.8
-            ],
-            "door": "green"
-          }
-        ],
-        "targetHouse": 1,
-        "landmarks": [
-          {
-            "kind": "tree",
-            "spot": [
-              0.79,
-              0.36
-            ]
-          },
-          {
-            "kind": "well",
-            "spot": [
-              0.74,
-              0.81
-            ]
-          }
-        ],
-        "wrongLines": [
-          "c4-7-wrong-1",
-          "c4-7-wrong-2"
-        ],
-        "guideAfterWrong": 2,
-        "costume": "king"
-      },
-      "events": {
-        "enter": [
-          {
-            "type": "dialogue",
-            "line": "c4-7-david-ask"
-          },
-          {
-            "type": "dialogue",
-            "line": "c4-7-tut"
-          }
-        ],
-        "win": [
-          {
-            "type": "dialogue",
-            "line": "c4-7-meph"
-          },
-          {
-            "type": "dialogue",
-            "line": "c4-7-david-table"
-          },
-          {
-            "type": "visual",
-            "cue": "long-table-palace",
-            "note": "A long table in the palace. David, his men, Mephibosheth, everyone together."
-          }
-        ]
-      },
-      "win": {
-        "kind": "reach-goal",
-        "goal": "mephibosheth-house"
-      },
-      "lose": [],
-      "blessingAfter": false,
-      "next": "4-8-ending",
-      "modes": {
-        "lamb": {
-          "params": {
-            "guideAfterWrong": 0
-          }
-        }
-      }
-    },
-    {
-      "id": "4-8-ending",
       "scriptRef": "4.8",
       "chapter": 4,
       "type": "cutscene",
-      "title": "The ending",
-      "params": {
-        "cutsceneId": "4-8-ending",
-        "lineSec": 4.0
-      },
+      "title": "God's promise",
+      "params": { "cutsceneId": "4-6-promise", "lineSec": 4.0 },
       "lose": [],
       "blessingAfter": false,
       "next": null

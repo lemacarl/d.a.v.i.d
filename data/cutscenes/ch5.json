@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "cutscenes": [
+    {
+      "id": "5-6-lamp",
+      "scriptRef": "5.6",
+      "chapter": 5,
+      "skippable": true,
+      "beats": [
+        {
+          "type": "visual",
+          "cue": "abishai-saved-the-king",
+          "note": "David's men help him up and kneel around him."
+        },
+        {
+          "type": "narration",
+          "line": "c5-6-narr-saved"
+        },
+        {
+          "type": "dialogue",
+          "line": "c5-6-men"
+        },
+        {
+          "type": "narration",
+          "line": "c5-6-narr-three"
+        },
+        {
+          "type": "visual",
+          "cue": "old-david-lamp-harp",
+          "note": "A lamp is lit beside David. He takes up his harp."
+        },
+        {
+          "type": "dialogue",
+          "line": "c5-6-david-lamp"
+        },
+        {
+          "type": "caption",
+          "line": "c5-6-caption"
+        }
+      ]
+    },
+    {
+      "id": "5-7-ending",
+      "scriptRef": "5.7",
+      "chapter": 5,
+      "skippable": true,
+      "beats": [
+        {
+          "type": "visual",
+          "cue": "king-david-over-israel",
+          "note": "King David on the height of Zion, all Israel before him."
+        },
+        {
+          "type": "narration",
+          "line": "c4-8-narr-1"
+        },
+        {
+          "type": "visual",
+          "cue": "david-with-young-solomon",
+          "note": "David with his young son Solomon beside the throne."
+        },
+        {
+          "type": "narration",
+          "line": "c4-8-narr-2"
+        },
+        {
+          "type": "visual",
+          "cue": "bethlehem-night-star",
+          "note": "the hills of Bethlehem at night, sheep resting, a star overhead"
+        },
+        {
+          "type": "narration",
+          "line": "c4-8-narr-3"
+        },
+        {
+          "type": "caption",
+          "line": "c4-8-caption"
+        },
+        {
+          "type": "end-card",
+          "line": "c4-8-card-end"
+        }
+      ]
+    }
+  ]
+}

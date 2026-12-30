@@ -72,6 +72,10 @@ class David extends Mirror3D:
 		var f: Vector2 = (src as ActorDavid).facing
 		if speed_px < 5.0 and f.length_squared() > 0.01:
 			yaw = lerp_angle(yaw, view.yaw_for(feet(), f), 0.2)
+		if (src as ActorDavid).bent and _body != null:
+			_body.rotation.x = 0.55 + 0.05 * sin(view.clock * 9.0)
+		elif _body != null and _worn == &"old-king":
+			_body.rotation.x = 0.0
 		if (src as ActorDavid).has_spear():
 			MirrorActors.thrust_spear(node, (src as ActorDavid).thrust, 1.0 * k())
 
@@ -446,7 +450,9 @@ class Scout extends Mirror3D:
 			o["shield"] = false
 			o["spear"] = kind != &"archer"
 			o["short"] = true
-			if kind == &"captain":
+			if kind == &"captain" and who == &"shobach":
+				o["height"] = 1.12 * k()
+			elif kind == &"captain":
 				o.merge({"height": 1.1 * k(), "armor": Color(0.78, 0.62, 0.28), "hat": &"helmet", "hat_color": Color(0.85, 0.7, 0.3)}, true)
 		var n: Node3D = Kit3D.person(o)
 		MirrorWar.gear(n, kind, who, float(o["height"]))

@@ -53,6 +53,12 @@ var rang: float = 0.0
 ## Archer: the way his arrow will fly, and how far his red lane reaches.
 var aim_dir: Vector2 = Vector2.LEFT
 var lane_px: float = 0.0
+## A long thrust (Shobach): his red lane shows while he lifts the spear.
+var lunge: bool = false
+## He stands still while he lifts his spear.
+var rooted: bool = false
+## How far his strike reaches.
+var ring_px: float = STRIKE_REACH
 ## 0..1: his own spear thrust (the 3D view moves the spear arm).
 var thrust: float = 0.0
 ## Spear hits he takes before he gives up (3.5 day 3).
@@ -121,6 +127,9 @@ func arm(what: StringName, who: StringName) -> void:
 	rang = 0.0
 	timer = 0.0
 	lane_px = 0.0
+	lunge = false
+	rooted = false
+	ring_px = STRIKE_REACH
 
 
 func run_away(from: Vector2) -> void:
@@ -211,8 +220,8 @@ func hunt(delta: float, target: Vector2, sees: bool, notice_sec: float, field: R
 				_go(target, chase_speed * delta)
 		State.WINDUP:
 			# He keeps coming while he lifts the spear, so only a quick David outruns the strike.
-			heading = position.direction_to(target)
-			if position.distance_to(target) > CLOSE_PX:
+			heading = position.direction_to(target) if not rooted else heading
+			if position.distance_to(target) > CLOSE_PX and not rooted:
 				position += heading * chase_speed * WINDUP_PACE * delta
 			timer -= delta
 			if timer <= 0.0:
@@ -290,11 +299,13 @@ func _draw() -> void:
 		draw_circle(Vector2(-18, -50), 56.0, Color(1.0, 0.85, 0.25, 0.3 if open_left <= 0.0 else 0.55))
 	elif open_left > 0.0:
 		draw_arc(Vector2(0, 6), 44.0, 0.0, TAU, 32, Color(0.5, 1.0, 0.5, 0.9), 6.0)
-	if state == State.WINDUP and lane_px >= 0.0:
+	if lunge and state == State.WINDUP:
+		_draw_lane()
+	elif state == State.WINDUP and lane_px >= 0.0:
 		# The strike is coming: a red ring shows how far his spear reaches.
 		var k: float = clampf(1.0 - timer / windup_sec, 0.0, 1.0)
-		draw_circle(Vector2.ZERO, STRIKE_REACH * k, Color(1.0, 0.2, 0.1, 0.3))
-		draw_arc(Vector2.ZERO, STRIKE_REACH, 0.0, TAU, 40, Color(1.0, 0.3, 0.15, 0.9), 5.0)
+		draw_circle(Vector2.ZERO, ring_px * k, Color(1.0, 0.2, 0.1, 0.3))
+		draw_arc(Vector2.ZERO, ring_px, 0.0, TAU, 40, Color(1.0, 0.3, 0.15, 0.9), 5.0)
 	if not View3D.active:
 		draw_rect(Rect2(-radius * 0.7, -radius * 0.2, radius * 1.4, radius * 1.3), BODY)
 		draw_circle(Vector2(0, -radius * 0.55), radius * 0.45, Color(0.87, 0.68, 0.5))

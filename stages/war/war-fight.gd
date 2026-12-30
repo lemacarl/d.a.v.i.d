@@ -6,6 +6,11 @@ extends WarPart
 ## `clockSec`: the part is lost when the time runs out (`clockAlways`: also where nothing else is timed).
 ## `goalAt`: when the field is clear David walks there (prompt `goalPrompt`).
 
+## `chariots`: see WarChariots (`stuckPrompt` when one has crashed). `breath`: the hero grows tired: every thrust costs
+## `breathCost`, standing still brings it back, and out of breath he is bent over for `spentSec`.
+## `looms` [[x, y], [x, y]]: the giant walks slowly from the first place to the second while the clock runs (5.6).
+## `scene`: [{ "kind", "at" }], people and things (ActorProp) that stand there during this part.
+
 const GAP_SEC: float = 0.7
 const EDGE: float = 40.0
 
@@ -19,6 +24,12 @@ var _side: String = "right"
 var _look: StringName = &"philistine"
 var _slot: int = 0
 var _last_sec: int = -1
+var chariots: WarChariots = null
+var looming: ActorGiant = null
+var breath: float = 1.0
+var spent: float = 0.0
+var _lungs: ActorMeter = null
+var _cost: float = 0.0
 
 
 func prepare() -> void:
@@ -26,10 +37,88 @@ func prepare() -> void:
 	clock = float(cfg.get("clockSec", 0.0))
 	if clock > 0.0 and not bool(cfg.get("clockAlways", false)) and not war.timer_enabled():
 		clock = 0.0
+	if bool(cfg.get("breath", false)):
+		_cost = war.def.param_float("breathCost", 0.2)
+		_lungs = ActorMeter.new()
+		_lungs.width = 110.0
+		_lungs.color = Color(0.45, 0.75, 0.95)
+		war.world.add_child(_lungs)
+		_place_lungs()
+	if cfg.has("looms") and war.enemies_enabled():
+		looming = ActorGiant.new()
+		looming.state = ActorGiant.State.LOOM
+		looming.position = StageWar.spot((cfg["looms"] as Array)[0], Vector2.ZERO)
+		looming.heading = looming.position.direction_to(StageWar.spot((cfg["looms"] as Array)[1], Vector2.ZERO))
+		war.world.add_child(looming)
+	for q in (cfg.get("scene", []) as Array):
+		var p: ActorProp = ActorProp.new(StringName(str(q["kind"])), StageWar.spot(q["at"], Vector2.ZERO), float(q.get("size", 1.0)))
+		war.world.add_child(p)
+		war.props.append(p)
 
 
 func enter() -> void:
+	if cfg.has("chariots"):
+		chariots = WarChariots.new(war, cfg["chariots"] as Dictionary)
 	_call_next()
+
+
+func leave() -> void:
+	if chariots != null:
+		chariots.free_nodes()
+		chariots = null
+	if looming != null:
+		looming.queue_free()
+		looming = null
+	if _lungs != null:
+		_lungs.queue_free()
+		_lungs = null
+	war.david.bent = false
+
+
+func _place_lungs() -> void:
+	_lungs.position = war.david.position + Vector2(0, -205)
+
+
+func _breathe(delta: float) -> void:
+	if _lungs == null:
+		return
+	if spent > 0.0:
+		spent -= delta
+		breath = minf(1.0, breath + delta * 0.3)
+	else:
+		breath = minf(1.0, breath + delta * (0.4 if war.input_dir.length_squared() < 0.01 else 0.09))
+	war.david.bent = spent > 0.0
+	_lungs.value = breath
+	_lungs.calling = spent > 0.0
+	_place_lungs()
+
+
+## Out of breath: he can only stand and pant.
+func may_strike() -> bool:
+	if _lungs == null or war._throw_cd > 0.0:
+		return true
+	if spent > 0.0:
+		return false
+	breath -= _cost
+	if breath <= 0.0:
+		breath = 0.0
+		spent = float(cfg.get("spentSec", 2.0))
+	return true
+
+
+func pace() -> float:
+	return 0.4 if spent > 0.0 else 1.0
+
+
+func on_crash() -> void:
+	if cfg.has("stuckPrompt"):
+		war.show_prompt(str(cfg["stuckPrompt"]))
+
+
+func hint(me: Vector2) -> Variant:
+	if chariots != null and (war.foes_left() == 0 or chariots.threatens(me, 24.0)):
+		return chariots.hint(me)
+	return null
 
 
 func _call_next() -> void:
@@ -54,10 +143,13 @@ func _call_next() -> void:
 
 func step(delta: float) -> void:
 	_gap = maxf(0.0, _gap - delta)
+	_breathe(delta)
+	if chariots != null:
+		chariots.step(delta)
 	if not _queue.is_empty() and _gap <= 0.0 and war.free_soldier() != null:
 		_gap = GAP_SEC
 		_come(_queue.pop_front())
-	if _queue.is_empty() and next_group < groups.size() and war.foes_left() <= int(cfg.get("nextAt", 1)):
+	if _queue.is_empty() and next_group < groups.size() and _ready_for_more() and foes() <= int(cfg.get("nextAt", 1)):
 		_call_next()
 	if not _tick_clock(delta):
 		return
@@ -69,13 +161,28 @@ func step(delta: float) -> void:
 		_field_clear()
 
 
+## The men who have to be driven off.
+func foes() -> int:
+	return war.foes_left()
+
+
+## A group with `withChariot` waits for that chariot (5.1: the second army comes while the last one charges).
+func _ready_for_more() -> bool:
+	return chariots == null or chariots.sent >= int((groups[next_group] as Dictionary).get("withChariot", 0))
+
+
 func cleared() -> bool:
-	return _queue.is_empty() and next_group >= groups.size() and war.foes_left() == 0
+	if not _queue.is_empty() or next_group < groups.size() or foes() > 0:
+		return false
+	return chariots == null or chariots.over() or bool(chariots.cfg.get("endless", false))
 
 
 func _field_clear() -> void:
 	clock = 0.0
 	war.report_counter(&"time", -1)
+	if chariots != null and not chariots.over():
+		chariots.free_nodes()
+		chariots = null
 	if cfg.has("goalAt"):
 		walking = true
 		war.show_prompt(str(cfg.get("goalPrompt", "goalLine")))
@@ -89,6 +196,9 @@ func _tick_clock(delta: float) -> bool:
 	if clock <= 0.0:
 		return true
 	clock -= delta
+	if looming != null:
+		var way: Array = cfg["looms"] as Array
+		looming.position = StageWar.spot(way[1], Vector2.ZERO).lerp(StageWar.spot(way[0], Vector2.ZERO), clampf(clock / float(cfg["clockSec"]), 0.0, 1.0))
 	if ceili(clock) != _last_sec:
 		_last_sec = ceili(clock)
 		war.report_counter(&"time", _last_sec)

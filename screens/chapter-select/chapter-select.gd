@@ -6,7 +6,7 @@ signal chapter_chosen(chapter: int)
 ## After the last chapter: begin the story again.
 signal start_over_requested
 
-const CHAPTER_COUNT: int = 4
+const CHAPTER_COUNT: int = 5
 const CHAPTER_PATH: String = "res://data/chapters/ch%d.json"
 const HEADING_SIZE: int = 56
 const CARD_SIZE: Vector2 = Vector2(400, 360)

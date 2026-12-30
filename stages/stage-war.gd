@@ -19,6 +19,12 @@ const KINDS: Dictionary = {
 	"wall": preload("res://stages/war/war-wall.gd"),
 	"act": preload("res://stages/war/war-act.gd"),
 	"walk": preload("res://stages/war/war-walk.gd"),
+	"run": preload("res://stages/war/war-run.gd"),
+	"hold": preload("res://stages/war/war-hold.gd"),
+	"lines": preload("res://stages/war/war-lines.gd"),
+	"duel": preload("res://stages/war/war-duel.gd"),
+	"giant": preload("res://stages/war/war-giant.gd"),
+	"sneak": preload("res://stages/war/war-sneak.gd"),
 }
 
 var parts: Array = []
@@ -141,14 +147,17 @@ func _lay_out(i: int) -> void:
 		david.set_facing(Vector2.RIGHT if david.position.x < 960.0 else Vector2.LEFT)
 	david.visible = true
 	allies_wait = false
+	var placed: Array[int] = []
 	var n: int = int(c.get("allies", def.param_int("allies", 0)))
 	for k in allies.size():
 		var a: ActorSoldier = allies[k]
-		a.look = StringName(str(c.get("allyLook", def.param_string("allyLook", "israel"))))
+		var looks: Array = c.get("allyLooks", def.param_array("allyLooks")) as Array
+		a.look = StringName(str(looks[k])) if k < looks.size() else &"israel"
 		var was: bool = a.visible
 		a.visible = k < n
 		if a.visible and (moved or not was or c.has("start")):
 			a.position = _keep_in(david.position + _ally_slot(k))
+			placed.append(k)
 	var kind: String = str(c.get("kind", "fight"))
 	if not enemies_enabled() and not ["act", "walk"].has(kind):
 		kind = "walk"
@@ -156,6 +165,8 @@ func _lay_out(i: int) -> void:
 	job.war = self
 	job.cfg = c
 	job.prepare()
+	for k in placed:
+		allies[k].position = _keep_in(_ally_post(k))
 	resting = true
 	_rest_t = 0.0
 	_quiet = not wait_for_lines
@@ -197,6 +208,10 @@ func _next_part() -> void:
 	if part + 1 >= parts.size():
 		_marker.visible = false
 		_badge.visible = false
+		if not def.param_array("winBanner").is_empty():
+			banner.position = spot(def.param_array("winBanner"), banner.position)
+			banner.up = 0.0
+			banner.visible = true
 		_apply_visuals(play_event(&"win"))
 		win()
 		return
@@ -213,6 +228,9 @@ func lose_part(reason: StringName) -> void:
 	parts_lost += 1
 	if fail(reason):
 		return
+	job.leave()
+	_veil.modulate.a = 1.0
+	report_heal(1)
 	_lay_out(part)
 	_announce()
 
@@ -247,12 +265,26 @@ func _step(delta: float) -> void:
 		job.step(delta)
 		if _finished:
 			return
+		job.before_fight(delta)
 		_fight(delta)
 		_captain_step()
 	if job.done and not resting:
 		_next_part()
 	if not _finished:
 		_update_marker()
+
+
+## After the win the banner still goes up and beaten men still run.
+func _idle(delta: float) -> bool:
+	if banner == null:
+		return false
+	banner.raise(delta)
+	var busy: bool = banner.visible and banner.up < 1.0
+	for s in soldiers:
+		if s.state == ActorSoldier.State.FLEE:
+			s.hunt(delta, david.position, false, 1.0, FIELD)
+			busy = true
+	return busy
 
 
 func _fight(delta: float) -> void:
@@ -378,7 +410,16 @@ func _can_engage(s: ActorSoldier) -> bool:
 
 
 func _may_shoot(s: ActorSoldier) -> bool:
-	return super(s) and job.may_shoot(s)
+	return not resting and FIELD.has_point(s.position) and job.may_shoot(s)
+
+
+func _stands(s: ActorSoldier) -> bool:
+	return job.stands(s)
+
+
+func _ally_post(i: int) -> Vector2:
+	var at: Vector2 = job.ally_at(i)
+	return at if at != Vector2.INF else super(i)
 
 
 func _on_aim(s: ActorSoldier) -> void:

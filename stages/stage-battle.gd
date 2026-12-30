@@ -32,6 +32,8 @@ const CAVE_RECT: Rect2 = Rect2(96, 400, 200, 280)
 const HOME: Vector2 = Vector2(330, 590)
 const REACH_PX: float = 95.0
 const WELL_GUARD_PX: float = 230.0
+## Two archers beside the well (4.4): they shoot at whoever comes for the water.
+const ARCHER_POSTS: Array[Vector2] = [Vector2(1735, 350), Vector2(1400, 235)]
 const POSTS: Array[Vector2] = [Vector2(1420, 520), Vector2(1700, 560), Vector2(1100, 380), Vector2(1000, 700), Vector2(1330, 760), Vector2(1640, 260)]
 
 var place: StringName = &"city"
@@ -58,6 +60,9 @@ var _awake: bool = true
 var _marker: ActorGoalMarker = null
 var _jug: ActorCampLoad = null
 var _ring: ActorReachRing = null
+var _archer_told: bool = false
+var _flag: ActorBanner = null
+var _archers: Array[ActorSoldier] = []
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -77,6 +82,9 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	city = null
 	_jug = null
 	_ring = null
+	_flag = null
+	_archer_told = false
+	_archers.clear()
 	_marker = ActorGoalMarker.new()
 	if place == &"well":
 		_setup_well()
@@ -85,7 +93,34 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	world.add_child(_marker)
 	_build_allies(def.param_int("allies", 0))
 	world.move_child(david, -1)
+	_start_at(run.stage_part if run != null else 0)
 	_update_marker()
+
+
+## Starts again at the last banner.
+func _start_at(part: int) -> void:
+	if part <= 0:
+		return
+	_raise_banner(part)
+	if place == &"well":
+		has_water = true
+		phase = Phase.HOME
+		_ring.visible = false
+		_reserve = def.param_int("pursuers", 0) if enemies_enabled() else 0
+		david.position = WELL + Vector2(-60, 130)
+	else:
+		wave = _waves.size()
+		if part == 1:
+			phase = Phase.SHAFT
+			city.open = 0.0
+			david.position = Vector2(960, 800)
+		else:
+			phase = Phase.LAST
+			city.open = 1.0
+			david.position = OPENED_AT
+			david.facing = Vector2.DOWN
+	for i in allies.size():
+		allies[i].position = _keep_in(david.position + _ally_slot(i))
 
 
 func _on_begin() -> void:
@@ -93,7 +128,7 @@ func _on_begin() -> void:
 	_eat_food()
 	spawn_companion_if_blessed()
 	_apply_visuals(play_event(&"enter"))
-	show_prompt("goalLine")
+	show_prompt(_goal_prompt())
 
 
 func on_lines_drained() -> void:
@@ -102,6 +137,8 @@ func on_lines_drained() -> void:
 
 
 func _step(delta: float) -> void:
+	if _flag != null:
+		_flag.raise(delta)
 	if place == &"well":
 		_well_step(delta)
 	else:
@@ -155,6 +192,22 @@ func _spear_enemies() -> Array[Node2D]:
 func _on_driven_off(s: ActorSoldier) -> void:
 	if place == &"city":
 		s.away = Vector2(-1.0 if s.position.x < GATE.x else 1.0, 0.25).normalized()
+
+
+func _stands(_s: ActorSoldier) -> bool:
+	return true
+
+
+## They only shoot at a man they can see well.
+func _may_shoot(s: ActorSoldier) -> bool:
+	return super(s) and _awake and s.position.distance_to(david.position) < 1050.0
+
+
+func _on_aim(_s: ActorSoldier) -> void:
+	if not _archer_told:
+		_archer_told = true
+		show_prompt("archerLine")
+		_alarm_left = ALARM_LINE_SEC
 
 
 func _goal_prompt() -> String:
@@ -250,7 +303,24 @@ func _come_out() -> void:
 			return
 
 
+## A banner: from here David starts again when he falls.
+func _reach(part: int) -> void:
+	if run != null and run.stage_part >= part:
+		return
+	_raise_banner(part)
+	part_reached.emit(part)
+
+
+func _raise_banner(_part: int) -> void:
+	if _flag == null:
+		_flag = ActorBanner.new()
+		world.add_child(_flag)
+	_flag.up = 0.0
+	_flag.position = HOME + Vector2(40, -140) if place == &"well" else Vector2(300, 830)
+
+
 func _shut_gate() -> void:
+	_reach(1)
 	phase = Phase.SHAFT
 	city.open = 0.0
 	if enemies_enabled():
@@ -276,6 +346,7 @@ func _climb_step(delta: float) -> void:
 	david.position = OPENED_AT
 	david.set_facing(Vector2.DOWN)
 	_hit_cd = _invuln_sec
+	_reach(2)
 	phase = Phase.LAST
 	request_sfx(&"thud")
 	_apply_visuals(play_event(&"gate-open"))
@@ -353,6 +424,12 @@ func _setup_well() -> void:
 	for i in _at_once:
 		var s: ActorSoldier = _new_soldier(&"philistine")
 		_send(s, _round_of(i), 0.4)
+	for i in mini(int(def.param_dict("archers").get("count", 0)), ARCHER_POSTS.size()):
+		var a: ActorSoldier = _new_soldier(&"philistine")
+		a.arm(&"archer", &"philistine")
+		_send(a, PackedVector2Array([ARCHER_POSTS[i]]))
+		a.timer = 1.5 + 1.7 * float(i)
+		_archers.append(a)
 
 
 func _round_of(i: int) -> PackedVector2Array:
@@ -388,12 +465,13 @@ func _well_step(delta: float) -> void:
 ## A Philistine on his feet close to the well: no water until he is driven off.
 func _well_guarded() -> bool:
 	for s in soldiers:
-		if s.can_be_hit() and s.position.distance_to(WELL) <= WELL_GUARD_PX:
+		if s.can_be_hit() and not _archers.has(s) and s.position.distance_to(WELL) <= WELL_GUARD_PX:
 			return true
 	return false
 
 
 func _draw_water() -> void:
+	_reach(1)
 	has_water = true
 	phase = Phase.HOME
 	_ring.visible = false
@@ -404,6 +482,8 @@ func _draw_water() -> void:
 	show_prompt("homeLine")
 	# Everyone who is left comes after the water.
 	for s in soldiers:
+		if _archers.has(s):
+			continue
 		if s.state == ActorSoldier.State.PATROL or s.state == ActorSoldier.State.BACK:
 			s.retarget(PackedVector2Array([HOME + Vector2(300, 0)]))
 
@@ -414,7 +494,7 @@ func _reinforce(delta: float) -> void:
 	if _reserve <= 0 or _spawn_left > 0.0:
 		return
 	for i in soldiers.size():
-		if soldiers[i].state != ActorSoldier.State.GONE:
+		if soldiers[i].state != ActorSoldier.State.GONE or _archers.has(soldiers[i]):
 			continue
 		_reserve -= 1
 		_spawn_left = 2.2

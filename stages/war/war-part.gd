@@ -23,6 +23,11 @@ func step(_delta: float) -> void:
 	pass
 
 
+## Just before the men move and strike.
+func before_fight(_delta: float) -> void:
+	pass
+
+
 func leave() -> void:
 	pass
 
@@ -103,6 +108,30 @@ func may_rally() -> bool:
 
 ## The captain calls `n` men back.
 func rally(_n: int) -> void:
+	pass
+
+
+## Men who hold their ground and neither come nearer nor step back (archers on a cliff).
+func stands(_s: ActorSoldier) -> bool:
+	return false
+
+
+## Where ally `i` belongs, or Vector2.INF: behind David.
+func ally_at(_i: int) -> Vector2:
+	return Vector2.INF
+
+
+## A chariot has just crashed (WarChariots).
+func on_crash() -> void:
+	pass
+
+
+func crew_gone() -> bool:
+	return war.foes_left() == 0
+
+
+## A chariot drove one of its own men off.
+func on_scattered(_s: ActorSoldier) -> void:
 	pass
 
 

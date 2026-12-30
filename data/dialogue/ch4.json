@@ -91,85 +91,6 @@
       "reference": "2 Sam 7:18"
     },
     {
-      "id": "c4-7-david-ask",
-      "speaker": "david",
-      "text": "Is anyone left from Saul's family? I want to be kind for Jonathan's sake.",
-      "reference": "2 Sam 9:1"
-    },
-    {
-      "id": "c4-7-meph",
-      "speaker": "mephibosheth",
-      "text": "Why would the king be kind to someone like me?"
-    },
-    {
-      "id": "c4-7-david-table",
-      "speaker": "david",
-      "text": "Don't be afraid. You will always eat at my table.",
-      "reference": "2 Sam 9:7"
-    },
-    {
-      "id": "c4-8-narr-1",
-      "speaker": "narrator",
-      "text": "The shepherd boy became the shepherd of all Israel."
-    },
-    {
-      "id": "c4-8-narr-2",
-      "speaker": "narrator",
-      "text": "And God kept His promise to David."
-    },
-    {
-      "id": "c4-8-narr-3",
-      "speaker": "narrator",
-      "text": "From David's family, God sent a King whose kingdom never ends."
-    },
-    {
-      "id": "c4-8-caption",
-      "speaker": "caption",
-      "text": "The Lord God shall give unto him the throne of his father David… and of his kingdom there shall be no end.",
-      "reference": "Luke 1:32–33"
-    },
-    {
-      "id": "c4-8-card-end",
-      "speaker": "ui",
-      "text": "The End. Thank you for playing Shepherd King."
-    },
-    {
-      "id": "c4-7-tut",
-      "speaker": "ui",
-      "text": "Walk to the people and press OK to talk. Then find the right door and press OK."
-    },
-    {
-      "id": "c4-7-clue-blue",
-      "speaker": "villager",
-      "text": "Mephibosheth? He lives behind a blue door."
-    },
-    {
-      "id": "c4-7-clue-well",
-      "speaker": "villager",
-      "text": "His house is right beside the well."
-    },
-    {
-      "id": "c4-7-clue-feet",
-      "speaker": "villager",
-      "text": "He hurt his feet when he was little. Be gentle with him.",
-      "reference": "2 Sam 4:4"
-    },
-    {
-      "id": "c4-7-clue-two",
-      "speaker": "villager",
-      "text": "Careful! There are two blue doors in our town."
-    },
-    {
-      "id": "c4-7-wrong-1",
-      "speaker": "villager",
-      "text": "No one by that name lives here."
-    },
-    {
-      "id": "c4-7-wrong-2",
-      "speaker": "villager",
-      "text": "Not here, my lord. Try another door."
-    },
-    {
       "id": "c4-4w-narr",
       "speaker": "narrator",
       "text": "The Philistines held Bethlehem, and David was in his stronghold.",
@@ -372,6 +293,101 @@
       "speaker": "narrator",
       "text": "The Philistines left their idols behind, and David burned them.",
       "reference": "2 Sam 5:21"
+    },
+    {
+      "id": "c4-3z-tut-shield",
+      "speaker": "ui",
+      "text": "His shield stops your spear! Strike right after he does!"
+    },
+    {
+      "id": "c4-3z-leader",
+      "speaker": "guard-leader",
+      "text": "You came through the water shaft? Impossible!"
+    },
+    {
+      "id": "c4-3z-david",
+      "speaker": "david",
+      "text": "The LORD opened the way for us!"
+    },
+    {
+      "id": "c4-3z-tut-lamb",
+      "speaker": "ui",
+      "text": "Walk to the tower of Zion."
+    },
+    {
+      "id": "c4-3z-tut-leader",
+      "speaker": "ui",
+      "text": "Drive the leader of the guards away!"
+    },
+    {
+      "id": "c4-4w-heard",
+      "speaker": "narrator",
+      "text": "The Philistines heard David was king. They came for him.",
+      "reference": "2 Sam 5:17"
+    },
+    {
+      "id": "c4-4w-tut-archers",
+      "speaker": "ui",
+      "text": "Archers! Step out of the red lane!"
+    },
+    {
+      "id": "c4-6s-narr",
+      "speaker": "narrator",
+      "text": "But the Philistines came back to the valley again.",
+      "reference": "2 Sam 5:22"
+    },
+    {
+      "id": "c4-6s-lord",
+      "speaker": "lord",
+      "text": "Do not go straight up. Circle round behind them.",
+      "reference": "2 Sam 5:23"
+    },
+    {
+      "id": "c4-6s-tut",
+      "speaker": "ui",
+      "text": "Lead your men behind the camp. Stay out of sight!"
+    },
+    {
+      "id": "c4-6s-tut-lamb",
+      "speaker": "ui",
+      "text": "Lead your men round the camp to the trees."
+    },
+    {
+      "id": "c4-6c-tut",
+      "speaker": "ui",
+      "text": "They are running! Follow them and press OK to fight!"
+    },
+    {
+      "id": "c4-6c-men",
+      "speaker": "david-men",
+      "text": "The LORD goes ahead of us!",
+      "reference": "2 Sam 5:24"
+    },
+    {
+      "id": "c4-6c-narr",
+      "speaker": "narrator",
+      "text": "David chased them all the way from Geba to Gezer.",
+      "reference": "2 Sam 5:25"
+    },
+    {
+      "id": "c4-6c-tut-lamb",
+      "speaker": "ui",
+      "text": "They are running! Walk after them to the gate."
+    },
+    {
+      "id": "c4-6c-tut-on",
+      "speaker": "ui",
+      "text": "After them! Run on to the right!"
+    },
+    {
+      "id": "c4-6c-late",
+      "speaker": "ui",
+      "text": "They were ready for you. Beat them before the time runs out!"
+    },
+    {
+      "id": "c4-6-card-end",
+      "speaker": "ui",
+      "text": "Chapter 4 complete — The King. Next: The King's Battles."
     }
   ]
 }

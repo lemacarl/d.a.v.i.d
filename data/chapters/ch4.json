@@ -6,19 +6,20 @@
   "davidIs": "Anointed king over Israel",
   "loop": "Build and defend the kingdom",
   "boss": "Taking Jerusalem",
-  "scripture": "2 Sam 2; 5–7; 9",
+  "scripture": "2 Sam 2; 5–7",
   "mainAction": "OK commands David's men or acts.",
   "stages": [
     "4-1-sad-news",
     "4-2-hebron",
     "4-3-jerusalem",
-    "4-5-perazim",
-    "4-4-rephaim",
+    "4-3-zion",
     "4-4-well",
+    "4-5-perazim",
+    "4-6-behind",
+    "4-4-rephaim",
+    "4-6-chase",
     "4-5-ark",
-    "4-6-promise",
-    "4-7-lo-debar",
-    "4-8-ending"
+    "4-6-promise"
   ],
   "restartStage": "4-3-jerusalem",
   "resetBlessingsOnStart": true,
@@ -29,5 +30,5 @@
     },
     "anyMode": true
   },
-  "completeCard": "c4-8-card-end"
+  "completeCard": "c4-6-card-end"
 }
