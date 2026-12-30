@@ -153,7 +153,7 @@ SaveModel (one player)
   finished             : bool     # the last chapter is complete
 ```
 
-While a player is playing, `SaveData` writes the checkpoint `run` whenever a stage or a Blessing pick begins. `RunState.resume_run()` continues from it at the start of that stage. A version 1 file (one unnamed profile) becomes "Player 1". Writes are atomic: write `save.json.tmp`, then rename. Unknown or corrupt file: fall back to no players and keep the corrupt file as `save.json.bad`. Never written to `res://`; never sent anywhere.
+While a player is playing, `SaveData` writes the checkpoint `run` whenever a stage or a Blessing pick begins. `RunState.resume_run()` continues from it at the start of that stage. A version 1 file (one unnamed profile) becomes "Player 1". Writes go to `save.json.tmp`, are read back (full storage can cut a write short without an error), and only then replace `save.json`; the previous file stays as `save.json.bak`. A missing or corrupt file falls back to the `.bak`, then to no players; the corrupt file is kept as `save.json.bad`. A damaged field costs only that field. Never written to `res://`; never sent anywhere.
 
 ## 8. Stage class model
 

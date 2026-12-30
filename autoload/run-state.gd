@@ -99,8 +99,10 @@ func resume_run(d: Dictionary, mode: RunModel.Mode) -> bool:
 	var mode_key: String = RunModel.mode_key(mode)
 	m.mode = mode
 	m.next_stage_food = maxi(int(d.get("next_stage_food", 0)), 0)
+	var was_full: bool = m.hearts >= m.hearts_max
 	m.hearts_max = BalanceData.hearts_max(mode_key)
-	m.hearts = clampi(m.hearts, 1, m.hearts_max)
+	# Full hearts stay full when the new mode has more of them.
+	m.hearts = m.hearts_max if was_full else clampi(m.hearts, 1, m.hearts_max)
 	model = m
 	BalanceData.active_mode_key = mode_key
 	mods.set_mode(mode)

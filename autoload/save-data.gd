@@ -1,6 +1,6 @@
 extends Node
-## Keeps every player's SaveModel in user://save.json, on this device only. Atomic write; a corrupt
-## file is kept as save.json.bad. While a player is playing, a checkpoint is saved whenever a stage
+## Keeps every player's SaveModel in user://save.json, on this device only. The last good file is
+## kept as save.json.bak, a corrupt one as save.json.bad. While a player is playing, a checkpoint is saved whenever a stage
 ## or a Blessing pick begins. No gameplay decisions. Never writes to res://.
 
 signal saved
@@ -41,23 +41,26 @@ func load_save() -> void:
 	active = -1
 	playing = false
 	model = SaveModel.new()
-	if not FileAccess.file_exists(save_path):
+	# The last good file stands in for a missing or unreadable one.
+	if not _load_file(save_path) and not _load_file(save_path + ".bak"):
 		return
-	var f: FileAccess = FileAccess.open(save_path, FileAccess.READ)
-	if f == null:
-		return
-	var text: String = f.get_as_text()
-	f.close()
+	if not players.is_empty():
+		active = clampi(active, 0, players.size() - 1)
+		model = players[active]
+
+
+## False when the file is missing or unreadable (an unreadable one is kept as .bad).
+func _load_file(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var text: String = FileAccess.get_file_as_string(path)
 	var json: JSON = JSON.new()
-	var parsed: Variant = json.data if json.parse(text) == OK else null
-	if _read(parsed):
-		if not players.is_empty():
-			active = clampi(active, 0, players.size() - 1)
-			model = players[active]
-	else:
-		players.clear()
-		active = -1
-		DirAccess.rename_absolute(save_path, save_path + ".bad")
+	if _read(json.data if json.parse(text) == OK else null):
+		return true
+	players.clear()
+	active = -1
+	DirAccess.rename_absolute(path, save_path + ".bad")
+	return false
 
 
 func _read(parsed: Variant) -> bool:
@@ -75,15 +78,24 @@ func _read(parsed: Variant) -> bool:
 	if not (version is float or version is int) or int(version) > FILE_VERSION or not d["players"] is Array:
 		return false
 	for p in (d["players"] as Array):
-		if not SaveModel.validate(p):
-			return false
-		players.append(SaveModel.from_dict(p as Dictionary))
+		if p is Dictionary:
+			players.append(SaveModel.from_dict(_valid_fields(p as Dictionary)))
 	var last: Variant = d.get("active", 0)
 	active = int(last) if last is float or last is int else 0
 	return true
 
 
-## Writes save.json.tmp then renames it over save.json. Returns false on failure.
+## One damaged field must not cost a player the rest of their progress, or cost the others theirs.
+func _valid_fields(p: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for key in p:
+		if SaveModel.validate({key: p[key]}):
+			out[key] = p[key]
+	return out
+
+
+## Writes save.json.tmp, checks it, keeps the old file as save.json.bak and puts the new one in
+## place. Returns false on failure (such as full storage) and then leaves the old file alone.
 func save() -> bool:
 	var list: Array = []
 	for p in players:
@@ -92,15 +104,27 @@ func save() -> bool:
 	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify({"version": FILE_VERSION, "active": active, "players": list}))
+	var text: String = JSON.stringify({"version": FILE_VERSION, "active": active, "players": list})
+	f.store_string(text)
 	f.close()
-	var err: Error = DirAccess.rename_absolute(tmp, save_path)
-	if err != OK:
-		DirAccess.remove_absolute(save_path)
-		err = DirAccess.rename_absolute(tmp, save_path)
-	if err == OK:
-		saved.emit()
-	return err == OK
+	return _replace_with(tmp, text)
+
+
+## Moves the finished tmp file into place, if it holds exactly `text`.
+func _replace_with(tmp: String, text: String) -> bool:
+	# A short write reports no error, so read it back.
+	if FileAccess.get_file_as_bytes(tmp) != text.to_utf8_buffer():
+		DirAccess.remove_absolute(tmp)
+		return false
+	var bak: String = save_path + ".bak"
+	if FileAccess.file_exists(save_path):
+		if FileAccess.file_exists(bak):
+			DirAccess.remove_absolute(bak)
+		DirAccess.rename_absolute(save_path, bak)
+	if DirAccess.rename_absolute(tmp, save_path) != OK:
+		return false
+	saved.emit()
+	return true
 
 
 ## Adds a player at the start of the story and saves. Returns their index, or -1 when full.

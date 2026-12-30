@@ -83,7 +83,9 @@
       "continue": "Continue",
       "done": "Finished",
       "locked": "Not yet",
-      "startOver": "Start again from the beginning"
+      "startOver": "Start again from the beginning",
+      "startOverNo": "Not now",
+      "startOverYes": "Yes, start again"
     },
     "run-summary": {
       "template": "Sheep saved: {sheepSaved} · Stones thrown: {stonesThrown} · Blessings: {blessings}",

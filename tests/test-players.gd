@@ -12,9 +12,11 @@ func run(t: TestRunner) -> void:
 	_clean()
 	SaveData.load_save()
 	_migration(t)
+	_file_safety(t)
 	_players(t)
 	_resume_every_stage(t)
 	_resume_blessing_pick(t)
+	_carried_over(t)
 	_sequential(t)
 	_screens(t)
 	_name_entry(t)
@@ -25,7 +27,7 @@ func run(t: TestRunner) -> void:
 
 
 func _clean() -> void:
-	for suffix in ["", ".bad", ".tmp"]:
+	for suffix in ["", ".bad", ".tmp", ".bak"]:
 		if FileAccess.file_exists(TMP + suffix):
 			DirAccess.remove_absolute(TMP + suffix)
 
@@ -38,7 +40,11 @@ func _fresh(names: Array) -> void:
 
 
 func _write(text: String) -> void:
-	var f: FileAccess = FileAccess.open(TMP, FileAccess.WRITE)
+	_write_to(TMP, text)
+
+
+func _write_to(path: String, text: String) -> void:
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(text)
 	f.close()
 
@@ -50,12 +56,40 @@ func _migration(t: TestRunner) -> void:
 	t.eq(SaveData.model.player_name, "Player 1", "...with a default name")
 	t.eq(SaveData.model.current_chapter(), 3, "...who keeps their chapter")
 	t.eq(SaveData.model.mode, "shepherd", "...and mode")
-	for bad in ['{"players":[]}', '{"version":9,"players":[]}', '{"version":2,"players":[{"run":"x"}]}', '[]']:
+	for bad in ['{"players":[]}', '{"version":9,"players":[]}', '[]']:
 		_clean()
 		_write(bad)
 		SaveData.load_save()
 		t.eq(SaveData.players.size(), 0, "bad file gives no players: %s" % bad)
 		t.truthy(FileAccess.file_exists(TMP + ".bad"), "...and is kept as .bad")
+
+
+## A cut-off write, a kill between the two renames and a damaged field cost nobody their progress.
+func _file_safety(t: TestRunner) -> void:
+	_fresh(["Ann", "Ben"])
+	SaveData.select_player(1)
+	SaveData.unlock_after(1)
+	_write_to(TMP + ".tmp", '{"version":2,"pla')
+	t.falsy(SaveData._replace_with(TMP + ".tmp", '{"version":2,"players":[]}'), "a cut-off write is refused")
+	t.falsy(FileAccess.file_exists(TMP + ".tmp"), "...and thrown away")
+	SaveData.load_save()
+	t.eq(SaveData.model.current_chapter(), 2, "...and the good file is untouched")
+	SaveData.save()
+	_write("{ not json")
+	SaveData.load_save()
+	t.eq(SaveData.players.size(), 2, "a corrupt file falls back to the last good one")
+	t.eq(SaveData.model.current_chapter(), 2, "...with the progress")
+	t.truthy(FileAccess.file_exists(TMP + ".bad"), "...and is kept as .bad")
+	t.truthy(SaveData.save() and SaveData.save(), "saving works again")
+	DirAccess.remove_absolute(TMP)
+	SaveData.load_save()
+	t.eq(SaveData.players.size(), 2, "a missing file falls back too")
+	_clean()
+	_write('{"version":2,"active":0,"players":[{"name":"Ann","chapters_unlocked":3,"mode":"future","run":"x"},{"name":"Ben","chapters_unlocked":2}]}')
+	SaveData.load_save()
+	t.eq(SaveData.players.size(), 2, "a damaged field does not drop players")
+	t.eq(SaveData.model.current_chapter(), 3, "...nor the rest of that player's progress")
+	t.eq(SaveData.model.mode, "normal", "...only the field itself")
 
 
 func _players(t: TestRunner) -> void:
@@ -98,6 +132,7 @@ func _resume_every_stage(t: TestRunner) -> void:
 			RunState.model.stats["sheep_saved"] = guard
 			RunState.model.followers = guard * 3
 			RunState.model.next_stage_food = guard
+			RunState.model.hearts = 1
 			var done: Array = []
 			var on_done: Callable = func(c: int) -> void: done.append(c)
 			RunState.chapter_completed.connect(on_done)
@@ -108,11 +143,13 @@ func _resume_every_stage(t: TestRunner) -> void:
 			if not done.is_empty():
 				break
 			var before: Dictionary = RunState.snapshot()
+			var active_blessings: int = RunState.mods.blessing_modifiers.size()
 			RunState.end_run()
 			SaveData.load_save()
 			SaveData.select_player(0)
 			t.truthy(RunState.resume_run(SaveData.model.run, RunModel.Mode.NORMAL), "chapter %d resumes" % n)
 			t.eq(JSON.stringify(RunState.snapshot()), JSON.stringify(before), "ch%d %s: the same state after resuming" % [n, before["stage_id"]])
+			t.eq(RunState.mods.blessing_modifiers.size(), active_blessings, "...with the Blessings in effect")
 		t.eq(RunState.model.cleared_stages.size(), RunState.stage_defs.size(), "chapter %d played through every stage" % n)
 		t.eq(SaveData.model.run, {}, "chapter %d complete: no checkpoint left" % n)
 		t.eq(SaveData.model.sword_unlocked, n >= 3, "the Sword is saved after chapter %d only from Nob on" % n)
@@ -138,11 +175,51 @@ func _resume_blessing_pick(t: TestRunner) -> void:
 	RunState.add_blessing(StringName(str(offer[0])))
 	t.eq(main.get("_screen"), 3, "...and the pick leads on to a stage")
 	t.truthy(RunState.current_stage.id != stage, "...the next one")
+	t.truthy(RunState.mods.blessing_modifiers.size() > 0, "...with the Blessing in effect")
 	# A changed mode applies to the resumed run.
 	SaveData.set_mode("hard")
 	main.call("_on_chapter_chosen", 1)
 	t.eq(RunState.model.mode, RunModel.Mode.HARD, "resuming uses the mode chosen on the journey screen")
 	t.truthy(RunState.model.blessings.has(StringName(str(offer[0]))), "...and keeps the Blessings")
+	main.free()
+
+
+## What a stage was entered with survives a resume: hearts, carried stones, the Sword.
+func _carried_over(t: TestRunner) -> void:
+	_fresh(["Ann"])
+	SaveData.select_player(0)
+	SaveData.model.chapters_unlocked = 2
+	RunState.start_chapter(2)
+	while RunState.current_stage.id != &"2-6-goliath":
+		RunState.model.hearts = 1
+		if RunState.current_stage.next_id == &"2-6-goliath" or RunState.stage_defs[RunState.model.stage_index + 1].id == &"2-6-goliath":
+			RunState.set_stones(5)
+		RunState.advance()
+		if RunState.awaiting_blessing:
+			RunState.skip_blessing()
+	t.eq(RunState.model.hearts, 1, "2.6 is entered with one heart")
+	RunState.end_run()
+	SaveData.load_save()
+	SaveData.select_player(0)
+	var main: Node = _main(t)
+	main.call("_on_chapter_chosen", 2)
+	t.eq(RunState.model.hearts, 1, "resuming does not refill hearts")
+	t.eq(RunState.model.stones, 5, "the five stones are still carried")
+	RunState.restart_stage()
+	t.eq(RunState.model.stones, 5, "...and after a pause-menu restart too")
+	RunState.start_chapter(1, RunModel.Mode.HARD)
+	var full: Dictionary = RunState.snapshot()
+	RunState.resume_run(full, RunModel.Mode.NORMAL)
+	t.eq(RunState.model.hearts, RunState.model.hearts_max, "full hearts stay full in a mode with more")
+	SaveData.model.chapters_unlocked = 3
+	RunState.start_chapter(3)
+	RunState.unlock_sword()
+	RunState.chapter_completed.emit(3)
+	RunState.end_run()
+	SaveData.load_save()
+	SaveData.select_player(0)
+	main.call("_on_chapter_chosen", 4)
+	t.truthy(RunState.model.sword_unlocked, "the Sword goes into chapter 4 after quitting in between")
 	main.free()
 
 
@@ -165,7 +242,14 @@ func _sequential(t: TestRunner) -> void:
 	var again: Button = main.get_viewport().gui_get_focus_owner() as Button
 	t.eq(again.text, UiText.text("journey", "startOver"), "after the end, Start again has focus")
 	again.pressed.emit()
-	t.eq(SaveData.model.current_chapter(), 1, "...and goes back to the first chapter")
+	var no: Button = main.get_viewport().gui_get_focus_owner() as Button
+	t.eq(no.text, UiText.text("journey", "startOverNo"), "...but it asks again, with Not now in focus")
+	no.pressed.emit()
+	t.eq(main.get_viewport().gui_get_focus_owner(), again, "Not now goes back")
+	t.truthy(SaveData.model.finished, "...and keeps the finished story")
+	again.pressed.emit()
+	(again.get_parent().get_child(2) as Button).pressed.emit()
+	t.eq(SaveData.model.current_chapter(), 1, "Yes goes back to the first chapter")
 	t.falsy(SaveData.model.finished, "...as a new story")
 	main.free()
 

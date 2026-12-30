@@ -42,14 +42,7 @@ func _ready() -> void:
 		if not b.disabled:
 			first = b
 	if SaveData.model.finished:
-		var again: Button = Button.new()
-		again.text = UiText.text("journey", "startOver")
-		again.custom_minimum_size = Vector2(640, 112)
-		again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		UiFocus.bind(again)
-		again.pressed.connect(start_over_requested.emit)
-		box.add_child(again)
-		first = again
+		first = _add_start_over(box)
 	var modes: HBoxContainer = HBoxContainer.new()
 	modes.alignment = BoxContainer.ALIGNMENT_CENTER
 	modes.add_theme_constant_override("separation", 24)
@@ -76,6 +69,38 @@ func _ready() -> void:
 		first.grab_focus()
 	elif not _mode_buttons.is_empty():
 		_mode_buttons[0].grab_focus()
+
+
+## "Start again" asks once more: the first press swaps in Not now (focused) and the real button.
+func _add_start_over(box: VBoxContainer) -> Button:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	box.add_child(row)
+	var buttons: Array[Button] = []
+	for key in ["startOver", "startOverNo", "startOverYes"]:
+		var b: Button = Button.new()
+		b.text = UiText.text("journey", key)
+		b.custom_minimum_size = Vector2(480, 112)
+		b.visible = key == "startOver"
+		UiFocus.bind(b)
+		row.add_child(b)
+		buttons.append(b)
+	buttons[0].pressed.connect(_ask_start_over.bind(buttons, true))
+	buttons[1].pressed.connect(_ask_start_over.bind(buttons, false))
+	buttons[2].pressed.connect(start_over_requested.emit)
+	return buttons[0]
+
+
+func _ask_start_over(buttons: Array[Button], asking: bool) -> void:
+	buttons[0].visible = not asking
+	buttons[1].visible = asking
+	buttons[2].visible = asking
+	var focus: Button = buttons[1] if asking else buttons[0]
+	UiFocus.stop_at_ends([buttons[1], buttons[2]] if asking else [buttons[0]])
+	for m in _mode_buttons:
+		m.focus_neighbor_top = m.get_path_to(focus)
+	focus.grab_focus()
 
 
 ## Key of the card's status text (screens.journey).
