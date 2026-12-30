@@ -51,9 +51,13 @@ Use `install -r` (replace) and never uninstall: saved progress lives in the app'
 
 Every stage can be completed with the D-pad, OK and Back alone.
 
+## Players and progress
+
+Up to six players share one TV. Each has a name, a mode, settings and their own place in the story. The game saves at the start of every stage (and when a Blessing pick opens), so a player resumes on the stage where they stopped. The story goes in order: only the chapter a player has reached can be opened, and there is no stage picker, in debug builds either. After the ending a player can start again from the beginning. To look at a particular stage while developing, use `tools/shot.gd`.
+
 ## Offline and child safety
 
-The game is fully offline: the exported app requests no permissions (no INTERNET), has no ads, no analytics, no accounts, no purchases and no links out. Progress is saved only on the device. There is no gore; the story is told gently with a narrator and subtitles.
+The game is fully offline: the exported app requests no permissions (no INTERNET), has no ads, no analytics, no online accounts, no purchases and no links out. Players and their progress are saved only on the device. There is no gore; the story is told gently with a narrator and subtitles.
 
 ## Layout
 
@@ -62,7 +66,7 @@ The game is fully offline: the exported app requests no permissions (no INTERNET
 | `actors/` | Characters, hazards and props on the play plane (their 2D drawing is the fallback art) |
 | `view3d/` | The 3D view of every stage (see [docs/3d-view.md](docs/3d-view.md)) |
 | `stages/` | Stage logic per type (play, boss, stealth, rhythm, maze, camp, cutscene) |
-| `screens/`, `ui/`, `theme/` | Title, chapter select, stage host, menus, HUD, shared theme |
+| `screens/`, `ui/`, `theme/` | Title, player select, name entry, chapter select (the journey), stage host, menus, HUD, shared theme |
 | `autoload/` | RunState, SaveData, Settings, Audio singletons |
 | `model/`, `modifiers/` | Run model and Blessing / mode modifiers |
 | `data/` | All story, stage, balance, audio and Blessing data (JSON) |

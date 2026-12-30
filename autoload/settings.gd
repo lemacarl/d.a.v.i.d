@@ -10,6 +10,14 @@ var subtitle_scale: float = 1.0
 
 func _ready() -> void:
 	var sd: Node = get_node_or_null("/root/SaveData")
+	if sd != null and sd.has_signal("player_changed"):
+		sd.connect("player_changed", _load)
+	_load()
+
+
+## Settings belong to the player, so they are read again when the player changes.
+func _load() -> void:
+	var sd: Node = get_node_or_null("/root/SaveData")
 	if sd != null:
 		var m: SaveModel = sd.get("model") as SaveModel
 		if m != null:

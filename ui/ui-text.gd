@@ -53,6 +53,11 @@ static func mode_name(id: String) -> String:
 	return id
 
 
+## One operational label from a screen's section (players, journey).
+static func text(screen: String, key: String) -> String:
+	return str(_screen(screen).get(key, ""))
+
+
 ## The Continue button label (screens.run-summary.continue).
 static func continue_label() -> String:
 	return str(_screen("run-summary").get("continue", ""))

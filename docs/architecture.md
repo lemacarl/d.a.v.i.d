@@ -98,7 +98,8 @@ Main (Node)                         main.tscn, main.gd
 Screens (each is a `Control`, full rect, inside the 5% safe margin container):
 
 - **Title**: `MarginContainer(SafeArea) > VBox > Label(title) + Label("Press OK to begin") + AnimatedSprite2D(sheep)`. Back here quits. Text matches script: "Shepherd King — Press OK to begin."
-- **ChapterSelect**: `SafeArea > VBox > HBox of ChapterCard x4 + ModeRow (Lamb / Shepherd / Normal)`. Locked chapters are visible but unfocusable.
+- **PlayerSelect** / **NameEntry**: "Who is playing?" (choose, add, remove with a confirm step) and an on-screen letter grid for a new name.
+- **ChapterSelect** (the journey): `SafeArea > VBox > HBox of ChapterCard x4 + ModeRow (Lamb / Shepherd / Normal)`. Only the chapter the player has reached can be opened; finished and later ones are visible but unfocusable. After the ending: "Start again from the beginning".
 - **StageHost**: `Node > StageSlot (Node2D/Control) + Hud (CanvasLayer: hearts, stones, followers, timer, caption box, subtitle box)`. Loads a stage scene from `stage-scenes/`, calls `setup(stage_def, run)`, listens to its signals.
 - **Cutscene**: not a screen of its own; it is the `delivery` of the `cutscene` stage type inside StageHost (`StageCutscene`). Backdrop + character sprites + subtitle label + caption label + gold-light overlay.
 - **BlessingPick**: `SafeArea > VBox > Label(prompt) + HBox(3 x BlessingCard)`. Each card: name, one-line effect, verse reference. Left/right focus, OK picks.
@@ -110,7 +111,7 @@ Screens (each is a `Control`, full rect, inside the 5% safe margin container):
 | Autoload | Responsibility | Never does |
 |---|---|---|
 | `RunState` | Holds the live `RunModel`, current stage pointer, and the `ModifierStack`. Emits run signals. | Disk I/O, UI, story text. |
-| `SaveData` | Loads/saves `SaveModel` at `user://save.json`. | Gameplay decisions. |
+| `SaveData` | Loads/saves every player's `SaveModel` at `user://save.json`; writes checkpoints. | Gameplay decisions. |
 | `Settings` | Volume, subtitle size, narration on/off; persists via `SaveData`. | Mode (mode belongs to the run and save). |
 | `Audio` | Plays music, narration, harp; ducking; bus volumes. | Any game rule. |
 
@@ -137,14 +138,22 @@ Rules: `start_chapter(n)` clears `blessings`, hearts, stones, followers and stat
 ## 7. Save model (`model/save-model.gd`, `user://save.json`)
 
 ```
-SaveModel
-  version              : int
-  chapters_unlocked    : int      # 1..4 (chapter n+1 unlocks when chapter n completes)
-  mode                 : String   # "normal" | "shepherd" | "lamb"
+save.json
+  version              : int      # 2
+  active               : int      # index of the player who played last
+  players              : [SaveModel]   # up to SaveData.PLAYERS_MAX (6)
+
+SaveModel (one player)
+  name                 : String
+  chapters_unlocked    : int      # 1..4: the chapter the player is in
+  mode                 : String   # "normal" | "shepherd" | "lamb" | "hard"
   settings             : {music_volume, narration_volume, subtitle_scale}
+  run                  : RunState.snapshot(), {} between chapters
+  sword_unlocked       : bool     # carried from Chapter 3 into Chapter 4
+  finished             : bool     # the last chapter is complete
 ```
 
-Only these fields persist. No run progress is saved (a run is 10 to 15 minutes). Writes are atomic: write `save.json.tmp`, then rename. Unknown or corrupt file: fall back to defaults and keep the corrupt file as `save.json.bad`. Never written to `res://`; never sent anywhere.
+While a player is playing, `SaveData` writes the checkpoint `run` whenever a stage or a Blessing pick begins. `RunState.resume_run()` continues from it at the start of that stage. A version 1 file (one unnamed profile) becomes "Player 1". Writes go to `save.json.tmp`, are read back (full storage can cut a write short without an error), and only then replace `save.json`; the previous file stays as `save.json.bak`. A missing or corrupt file falls back to the `.bak`, then to no players; the corrupt file is kept as `save.json.bad`. A damaged field costs only that field. Never written to `res://`; never sent anywhere.
 
 ## 8. Stage class model
 
