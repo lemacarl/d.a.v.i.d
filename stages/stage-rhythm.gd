@@ -39,6 +39,8 @@ extends StageBase
 const NOTE_POOL: int = 16
 const LINE_X: float = 620.0
 const LINE_Y: float = 540.0
+## The arrow notes of the ark parade (4.5) run high, so the ark and the dancers are in full view.
+const PARADE_Y: float = 330.0
 const LANE_MAX: int = 3
 const LANE_Y: float = 840.0
 ## Saul's hand by his throne, and where on David's body a spear is aimed.
@@ -218,7 +220,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		_max_musicians = clampi(def.param_int("maxMusicians", DEFAULT_MAX_MUSICIANS), 0, ActorParade.FIGURE_HARD_CAP)
 		parade = ActorParade.new()
 		parade.line_x = LINE_X
-		parade.line_y = LINE_Y
+		parade.line_y = PARADE_Y
 		parade.track_x0 = TRACK_X0
 		parade.track_x1 = TRACK_X1
 		parade.zone_radius = maxf(70.0, _window_px)
@@ -294,7 +296,7 @@ func tick(delta: float) -> void:
 			continue
 		_note_x[i] -= _note_speed * delta
 		var n: ActorNote = _notes[i]
-		n.position = Vector2(_note_x[i], LINE_Y)
+		n.position = Vector2(_note_x[i], _line_y())
 		if _note_on[i] == 2:
 			_note_fade[i] -= delta / MISS_FADE_SEC
 			n.modulate.a = maxf(0.0, _note_fade[i])
@@ -382,6 +384,10 @@ func _try_hit() -> void:
 
 
 ## The host line queue ran dry: the arrows may start (arrow mode only; the other modes never wait).
+func _line_y() -> float:
+	return PARADE_Y if parade != null else LINE_Y
+
+
 func on_lines_drained() -> void:
 	if not def.param_string("harpLine").is_empty():
 		restore_prompt()
@@ -423,7 +429,7 @@ func press_arrow(dir: StringName) -> bool:
 	brightness = minf(1.0, brightness + _step_gain)
 	parade.flash = 1.0
 	parade.dance = 1.0
-	parade.burst(Vector2(LINE_X, LINE_Y), 12)
+	parade.burst(Vector2(LINE_X, PARADE_Y), 12)
 	_add_figure()
 	request_sfx(&"harp")
 	return true
@@ -713,7 +719,7 @@ func _spawn_note() -> void:
 		if _note_on[i] == 0:
 			_note_on[i] = 1
 			_note_x[i] = SPAWN_X
-			_notes[i].position = Vector2(SPAWN_X, LINE_Y)
+			_notes[i].position = Vector2(SPAWN_X, _line_y())
 			_notes[i].modulate.a = 1.0
 			_notes[i].visible = true
 			_spawned += 1

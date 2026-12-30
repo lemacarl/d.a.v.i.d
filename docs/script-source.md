@@ -143,6 +143,8 @@ The lion runs in circles holding the lamb. Three stone hits make it drop the lam
 Narrator: David chased the lion and saved the lamb from its mouth.
 Caption: 1 Samuel 17:35
 
+Narrator: Press OK to sling stones at the lion until it lets the lamb go!
+Lamb mode (no lion, no bear) — Narrator: Walk to the lost sheep to bring it back to the flock.
 The lion does not only circle: now and then it crouches and leaps at David. A red ring marks the spot.
 UI: The lion crouches! Step out of the red ring!
 When the lion drops the lamb — David: Run, little lamb! Back to the flock!
@@ -153,6 +155,7 @@ David: LORD, help me again!
 The bear charges in straight lines; David sidesteps and slings. When it slips on rocks it can be hit twice. Defeat: the bear runs away into the forest.
 Narrator: The lion and the bear could not beat the LORD's shepherd.
 
+Narrator: The bear runs in straight lines. Step out of the red path, then press OK to sling!
 After three hits the bear gets angry and charges with less warning.
 Narrator: The bear is angry now. It charges faster. Watch closely!
 
@@ -201,6 +204,7 @@ David: Yes, Father! I'll run the whole way.
 ### 2.2 Stage 1 — the road to the camp
 Goal: carry the food basket to the camp in 2 minutes. Dropping the basket (bumping a cart, a goat or a rolling rock) costs one loaf; keep at least one to finish. No enemies here.
 
+UI: Carry the bread to the tents on the right. Don't bump into anything!
 Halfway — David: I can see the tents!
 
 At the camp — Narrator: David left the food with the keeper and ran to the army. (1 Sam 17:22)
@@ -244,7 +248,7 @@ Each stone — David: Smooth and round. Just right.
 Five stones — Narrator: He chose five smooth stones from the brook. (1 Sam 17:40)
 
 The brook flows: standing in the water, David drifts downstream, so hiding below a rock or wading back for a stone means holding the arrows against the current.
-UI: The brook flows fast and pushes you along! Tap the arrows to stay behind a rock.
+UI: Pick up five stones and hide behind the rocks! The brook pushes you along.
 
 ### 2.6 Boss — Goliath
 David walks into the valley with his staff, his sling and his bag.
@@ -253,6 +257,9 @@ David: You come with a sword and a spear.
 David: I come in the name of the LORD of hosts! (1 Sam 17:45)
 Phase 1 — the shield-bearer walks in front of Goliath; stones bounce off the shield. Dodge the spear (thrown in straight lines down the D-pad lanes).
 Phase 2 — Goliath stops to laugh and tilts his head back; his forehead glows for 2 seconds. Press OK then. A hit ends the fight. A miss uses up a stone.
+
+Narrator: Step out of the red lanes. When Goliath's forehead glows, press OK to sling!
+Lamb mode (no spears) — Narrator: When Goliath's forehead glows, press OK to sling!
 
 Goliath laughing: Ha! Ha! A shepherd boy!
 
@@ -376,8 +383,11 @@ David's men return home. Smoke rises. The town is burned. Their families are gon
 Narrator: Raiders had taken all the wives and children away.
 Narrator: But David encouraged himself in the LORD his God. (1 Sam 30:6)
 David: Shall I chase them? Gold light: Pursue, for you will recover all. (1 Sam 30:8)
-Rescue stage, 3 minutes: the raiders' camp is spread over a wide field. Untie families (stand next to them and press OK); raiders chase David but run away when hit by his spear (OK) or by a helper's stone. Every family freed adds a follower who helps for the rest of the stage.
-UI: Stand next to a family and press OK to set them free. OK also uses your spear. (Lamb: only the first sentence.)
+Rescue stage, 3 minutes: six families sit tied in the raiders' camp. David unties them (OK beside them) and they walk behind him in a line, as the people did at Adullam, until he has led them to his men on the left. David is the one who protects them: raiders come at him and at the families, and he drives them off with his spear (OK). A raider who reaches a family frightens it back to where it sat, and David must fetch it again. Raiders who were driven off come back after a while. Every family brought home adds a follower. In Lamb mode there are no raiders.
+UI: Stand next to a family and press OK to untie them.
+UI (the first family is free): They follow you! Lead them to your men on the left, where they are safe.
+UI (the first raider attacks): Raiders! Keep them away from the families. Press OK to use your spear.
+A family runs back — Narrator: The raiders frightened a family away. Go back for them!
 Narrator (end): David got back everything. Nothing was missing. (1 Sam 30:19)
 Chapter complete: "Chapter 3 complete — The Fugitive. Next: The King."
 
@@ -403,9 +413,16 @@ Elders: We are your bone and your flesh. You will lead us.
 ### 4.3 Stage 1 — taking Jerusalem
 A city on a hill with high walls. Jebusite guards laugh from the top.
 Guards: You'll never get in here! (2 Sam 5:6)
-Maze stage: find the hidden water shaft under the city (2 Sam 5:8). Guards on the walls drop rocks onto marked tiles; hidden arrows on the ground point toward the tunnel. Reaching the shaft and climbing it opens the gate for David's men. The whole trail of arrows lights up at the start, when OK is pressed, and when David is lost.
-UI: Find the secret way in! Follow the gold arrows to the water shaft.
-The first rock — David's men: Red square? A rock is falling! Step off it.
+Battle stage. The city stands along the top of the screen with its walls, towers and gate. The Jebusites come out of the gate in two waves; David fights with his spear (OK) and three of his men fight beside him. The men on the wall drop rocks onto red circles. When the field is clear the gate shuts, and David follows a gold arrow to the water shaft (2 Sam 5:8) and climbs it. The gate opens from inside, the last guards come out, and then David walks in through the gate and his banner goes up. Soldiers who are hit run away; nobody is badly hurt. In Lamb mode nobody fights and no rocks fall: David walks to the shaft and then through the gate.
+UI: The Jebusites are coming out! Press OK to fight them with your spear.
+UI (Lamb): Find the secret way in: follow the gold arrow to the water shaft.
+UI (the first soldier attacks): Step back when a spear is raised, then press OK to strike!
+The first rock — David's men: Red circle? A rock is falling! Step out of it.
+The field is clear — Narrator: The gate is shut. But there is a secret way in: the water shaft. (2 Sam 5:8)
+UI: Follow the gold arrow to the water shaft. Watch out for falling rocks!
+The shaft is climbed — Narrator: David's men climbed up through the shaft and opened the gate!
+UI: The last guards! Drive them off and the city is yours.
+UI: The way is free. Walk in through the gate!
 Narrator: David took the stronghold of Zion. It became the city of David. (2 Sam 5:7)
 
 ### 4.4 Stage 2 — the sound in the treetops
@@ -426,11 +443,14 @@ The first false sign — Narrator: Only some of the trees glow. That is not the 
 Every sign missed lets the Philistines come closer. Three missed in a row — UI: The Philistines came too close. Listen for the LORD's sign and be quick!
 
 ### 4.4b Stage — water from Bethlehem
-Night. The Philistines hold Bethlehem (2 Sam 23:13–17). The player is one of David's three mighty men: follow the dark path past the sleeping Philistine camp to the well by the gate, take the water jug, and carry it all the way back. Waking a soldier sends the mighty man back to the start, and if he was carrying the jug it is dropped back at the well. Thorns block the path (Goliath's Sword cuts them).
+Evening. The Philistines hold Bethlehem (2 Sam 23:13–17). The player is one of David's three mighty men, and the other two fight beside him. The Philistines are awake: the three break through them to the well (2 Sam 23:16), stand beside it to draw the water, and carry it back to David at the cave while more Philistines come after them. The spear (OK) drives soldiers off. In Lamb mode there are no soldiers.
+UI (Lamb): Walk to the well, stand beside it to draw the water, and bring it back to David.
+UI (the first soldier attacks): The Philistines are awake! Press OK to use your spear, and step back when they strike.
+UI (with the water): Carry the water home to David, at the cave on the left!
 Narrator: The Philistines held Bethlehem, and David was in his stronghold. (2 Sam 23:14)
 David: Oh, for a drink from the well of Bethlehem by the gate! (2 Sam 23:15)
-UI: Fetch the water and bring it back. Stay on the dark path. Don't wake the soldiers!
-The jug is taken — Mighty man: Got it! Now back to David, quietly.
+UI: Fight your way to the well and stand beside it to draw the water!
+The jug is taken — Mighty man: Got it! Now back to David!
 Back at the stronghold — Narrator: David would not drink it. He poured it out to the LORD. (2 Sam 23:16)
 David: These men risked their lives for this water.
 

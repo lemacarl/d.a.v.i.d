@@ -55,7 +55,7 @@ pen hatching in the shade, drawn creases, and an ink outline.
 | `view3d/kit-3d.gd` | People, animals and props, drawn with the Pen |
 | `view3d/mirror-3d.gd` | Base stand-in (placement, blink when hurt, walk bob, heading) |
 | `view3d/mirror-actors.gd` | Stand-ins for every field actor |
-| `view3d/mirror-shapes.gd` | Terrain by role, maze walls, charge lane, falling rocks, trees, houses |
+| `view3d/mirror-shapes.gd` | Terrain by role, city, charge lane, falling rocks, trees, houses |
 | `view3d/mirror-scenes.gd` | The drawn scenes as 3D sets |
 | `view3d/sets-3d.gd` | Per-stage camera, light and scenery, cutscene dioramas |
 | `view3d/mirror-factory.gd` | Which stand-in each node gets |

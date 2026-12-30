@@ -295,12 +295,22 @@
     {
       "id": "c3-9-tut",
       "speaker": "ui",
-      "text": "Stand next to a family and press OK to set them free. OK also uses your spear."
+      "text": "Stand next to a family and press OK to untie them."
     },
     {
-      "id": "c3-9-tut-lamb",
+      "id": "c3-9-tut-follow",
       "speaker": "ui",
-      "text": "Stand next to a family and press OK to set them free."
+      "text": "They follow you! Lead them to your men on the left, where they are safe."
+    },
+    {
+      "id": "c3-9-tut-fight",
+      "speaker": "ui",
+      "text": "Raiders! Keep them away from the families. Press OK to use your spear."
+    },
+    {
+      "id": "c3-9-scared",
+      "speaker": "narrator",
+      "text": "The raiders frightened a family away. Go back for them!"
     }
   ]
 }

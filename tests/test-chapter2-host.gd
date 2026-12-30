@@ -72,11 +72,12 @@ func _lamb_entry_lines(t: TestRunner) -> void:
 		el += 0.1
 	t.truthy(s.glow_active(), "Lamb: the glow opens")
 	t.truthy(host._lines.is_idle(), "Lamb: the line queue is empty when the first glow opens")
-	t.eq(shown.size(), 4, "Lamb: three entry lines and the laugh were shown first")
+	t.eq(shown.size(), 5, "Lamb: three entry lines, the instruction and the laugh were shown first")
 	t.eq(shown[0], LineBook.line(&"c2-6-goliath-dog")["text"], "Lamb: the dog line comes first")
 	t.eq(shown[1], LineBook.line(&"c2-6-david-sword")["text"], "Lamb: then the sword line")
 	t.eq(shown[2], LineBook.line(&"c2-6-david-name")["text"], "Lamb: then the name line")
-	t.eq(shown[3], LineBook.line(&"c2-6-laugh")["text"], "Lamb: the laugh line is shown before the glow")
+	t.eq(shown[3], LineBook.line(&"c2-6-tut-lamb")["text"], "Lamb: then what to do")
+	t.eq(shown[4], LineBook.line(&"c2-6-laugh")["text"], "Lamb: the laugh line is shown before the glow")
 	t.truthy(el > 9.0, "Lamb: the glow does not open over the entry lines (%s s)" % el)
 	# The hit cuts away at once: nothing is left to show, so 2.7 follows the moment the stone lands.
 	host._input(_key(true))
@@ -84,7 +85,7 @@ func _lamb_entry_lines(t: TestRunner) -> void:
 	while not s.is_finished() and guard < 100:
 		_step(host)
 		guard += 1
-	t.eq(shown.size(), 4, "Lamb: no line is shown after the hit")
+	t.eq(shown.size(), 5, "Lamb: no line is shown after the hit")
 	t.eq(String(U.cur(RunState)), "2-7-victory", "Lamb: the hit goes straight to the victory scene")
 	_finish(host)
 

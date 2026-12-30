@@ -129,7 +129,7 @@ func load_stage(def: StageDef) -> void:
 		s.on_lines_drained()
 
 
-## Scene file of a stage: `stage-scenes/stage-<scene key>.tscn` (maze, patience and search are their own types).
+## Scene file of a stage: `stage-scenes/stage-<scene key>.tscn` (battle, patience and search are their own types).
 static func scene_path(def: StageDef) -> String:
 	return STAGE_PATH % _scene_key(def)
 

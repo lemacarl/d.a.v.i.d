@@ -788,23 +788,27 @@
       "params": {
         "variant": "rescue",
         "timeLimitSec": 180,
-        "families": 8,
-        "raiders": 6,
+        "families": 6,
+        "raiders": 5,
         "helperPerFamily": 1,
         "walkSpeed": 300,
-        "raiderSpeed": 110,
-        "raiderStunSec": 4.0,
-        "raiderStaggerSec": 3.0,
-        "helperSpeed": 260,
+        "soldierSpeed": 125,
+        "chaseSpeed": 215,
+        "courage": 2,
+        "attackersMax": 2,
+        "turnOnDavidPx": 300,
+        "raiderReturnSec": 6,
         "obstacles": [
           {
             "kind": "ropes",
-            "count": 4
+            "count": 6
           }
         ],
         "costume": "fugitive",
         "spear": true,
-        "goalLine": "c3-9-tut"
+        "goalLine": "c3-9-tut",
+        "followLine": "c3-9-tut-follow",
+        "alarmLine": "c3-9-tut-fight"
       },
       "events": {
         "enter": [
@@ -840,6 +844,12 @@
             "type": "end-card",
             "line": "c3-9-card-complete"
           }
+        ],
+        "scared": [
+          {
+            "type": "narration",
+            "line": "c3-9-scared"
+          }
         ]
       },
       "win": {
@@ -869,13 +879,15 @@
       "modes": {
         "shepherd": {
           "params": {
-            "raiderSpeed": 66
+            "raiders": 4,
+            "soldierSpeed": 85,
+            "chaseSpeed": 170,
+            "courage": 1
           }
         },
         "lamb": {
           "params": {
-            "raiders": 0,
-            "goalLine": "c3-9-tut-lamb"
+            "raiders": 0
           }
         }
       },

@@ -50,18 +50,6 @@ static func camp_dict(thorns: int = 2) -> Dictionary:
 
 
 ## 3.9 Ziklag in the shape the data uses. `stun` is raiderStunSec (0 = a repelled raider stays away).
-static func ziklag_dict(stun: float = 2.0) -> Dictionary:
-	return {
-		"id": "3-9-ziklag", "scriptRef": "3.9", "chapter": 3, "type": "boss", "title": "Ziklag",
-		"params": {"variant": "rescue", "spear": true, "timeLimitSec": 180, "families": 8, "raiders": 6, "helperPerFamily": 1, "walkSpeed": 300,
-			"raiderSpeed": 150, "raiderStunSec": stun, "helperSpeed": 260, "obstacles": [{"kind": "ropes", "count": 4}]},
-		"events": {"enter": [{"type": "narration", "line": "c3-9-narr-raiders"}], "win": [{"type": "narration", "line": "c3-9-end"}, {"type": "end-card", "line": "c3-9-card-complete"}]},
-		"win": {"kind": "all-freed", "key": "families"},
-		"lose": [{"cond": "timeout", "onLose": {"target": "restart-stage", "message": "pool:david-falls"}}, {"cond": "hearts-zero"}],
-		"modes": {"shepherd": {"params": {"raiderSpeed": 90}}, "lamb": {"params": {"raiders": 0}}},
-	}
-
-
 ## Calls setup on `s` (not begin) and returns a recorder dictionary wired to its signals.
 static func build(s: StageBase, d: Dictionary, mode: RunModel.Mode, blessing: String = "", hearts: int = 3) -> Dictionary:
 	var rec: Dictionary = {"won": 0, "failed": 0, "reason": &"", "hits": 0, "ids": [], "sfx": [], "spared": 0, "heals": 0, "followers": 0, "counters": []}

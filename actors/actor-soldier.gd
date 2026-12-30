@@ -1,6 +1,6 @@
 class_name ActorSoldier
 extends ActorScout
-## One of Saul's soldiers who hunts David (3.2b streets, 3.5 cave of Adullam). He walks his route; when
+## A soldier who hunts David (3.2b streets, 3.5 cave of Adullam, and the raiders and armies of StageFight). He walks his route; when
 ## he has seen David for long enough he calls out and runs at him, stops within reach, raises his spear
 ## and strikes. He loses David when David hides, looks around, and walks back to his route. A hit from
 ## David's spear sits him down, dizzy, or sends him running: nobody is badly hurt.
@@ -17,6 +17,8 @@ const REST_SEC: float = 1.1
 const SEARCH_SEC: float = 1.6
 const FLEE_SPEED: float = 620.0
 
+## Whose man he is (3D clothes): "" one of Saul's, &"raider", &"jebusite", &"philistine", or &"israel" (an ally).
+var look: StringName = &""
 var state: State = State.PATROL:
 	set(v):
 		if state != v:
@@ -49,6 +51,13 @@ func start_route(points: PackedVector2Array, at: float = 0.0) -> void:
 		position = points[0].lerp(points[1], clampf(at, 0.0, 1.0))
 	elif points.size() == 1:
 		position = points[0]
+
+
+## A new route while he walks: he goes on from where he is.
+func retarget(points: PackedVector2Array) -> void:
+	route = points
+	_leg = clampi(_leg, 0, maxi(points.size() - 1, 0))
+	_step = 1
 
 
 ## He is after David right now (running, striking, or catching his breath).

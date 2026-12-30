@@ -65,7 +65,7 @@ The game is fully offline: the exported app requests no permissions (no INTERNET
 |---|---|
 | `actors/` | Characters, hazards and props on the play plane (their 2D drawing is the fallback art) |
 | `view3d/` | The 3D view of every stage (see [docs/3d-view.md](docs/3d-view.md)) |
-| `stages/` | Stage logic per type (play, boss, stealth, rhythm, maze, camp, cutscene) |
+| `stages/` | Stage logic per type (play, boss, stealth, rhythm, battle, camp, cutscene) |
 | `screens/`, `ui/`, `theme/` | Title, player select, name entry, chapter select (the journey), stage host, menus, HUD, shared theme |
 | `autoload/` | RunState, SaveData, Settings, Audio singletons |
 | `model/`, `modifiers/` | Run model and Blessing / mode modifiers |

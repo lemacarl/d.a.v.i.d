@@ -41,6 +41,14 @@ class David extends Mirror3D:
 			var fu: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.2, 0.34, 0.62), "armor": Color(0.42, 0.3, 0.2), "hair": Color(0.45, 0.22, 0.1), "spear": true, "sash": Color(0.75, 0.6, 0.3)})
 			Kit3D.blob_shadow(fu, 0.3 * k())
 			return fu
+		if (src as ActorDavid).costume == &"king":
+			# David the king (Chapter 4): crown, long purple robe with a gold sash, a grown man's beard.
+			var o: Dictionary = {"height": 1.08 * k(), "robe": Color(0.42, 0.24, 0.62), "hat": &"crown", "hair": Color(0.45, 0.22, 0.1), "beard": Color(0.45, 0.22, 0.1), "sash": Color(0.95, 0.8, 0.35)}
+			if (src as ActorDavid).armed:
+				o.merge({"spear": true, "armor": Color(0.72, 0.58, 0.3)})
+			var ki: Node3D = Kit3D.person(o)
+			Kit3D.blob_shadow(ki, 0.3 * k())
+			return ki
 		if (src as ActorDavid).costume == &"court":
 			var co: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.25, 0.42, 0.78), "hair": Color(0.45, 0.22, 0.1), "sash": Color(0.85, 0.7, 0.35)})
 			Kit3D.blob_shadow(co, 0.3 * k())
@@ -84,11 +92,13 @@ class Sheep extends Mirror3D:
 		walk_anim = true
 
 	func build() -> Node3D:
-		var n: Node3D = Kit3D.sheep(lamb)
+		var n: Node3D = Kit3D.sheep(lamb, view.look_key != &"cutscene")
 		# Side by side with people in a story scene a sheep comes up to David's waist.
 		n.scale = Vector3.ONE * k()
 		if view.look_key == &"cutscene":
 			(n.get_node("Body") as Node3D).scale = Vector3.ONE * 0.8
+		else:
+			(n.get_node("Body") as Node3D).scale = Vector3.ONE * 1.2
 		return n
 
 	func attach() -> void:
@@ -345,21 +355,6 @@ class Shield extends Mirror3D:
 		return view.plane_pos(src) + Vector2(0, 90)
 
 
-class Raider extends Mirror3D:
-	func _init(s: CanvasItem, v: View3D) -> void:
-		super(s, v)
-		hide_2d = false
-
-	func build() -> Node3D:
-		var n: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.45, 0.2, 0.2), "hat": &"wrap", "hat_color": Color(0.78, 0.72, 0.55), "beard": Color(0.15, 0.1, 0.08), "spear": true})
-		Kit3D.blob_shadow(n, 0.3 * k())
-		return n
-
-	func update(_d: float) -> void:
-		var r: ActorRaider = src as ActorRaider
-		Kit3D.arms_up(node, 0.8 if r.state == ActorRaider.State.AFRAID else 0.0)
-
-
 class Family extends Mirror3D:
 	var _ring: MeshInstance3D = null
 
@@ -372,10 +367,12 @@ class Family extends Mirror3D:
 		var body: Node3D = Node3D.new()
 		body.name = "Body"
 		n.add_child(body)
-		var coats: Array[Color] = [Color(0.8, 0.55, 0.3), Color(0.35, 0.6, 0.7), Color(0.75, 0.4, 0.5)]
+		var all: Array[Color] = [Color(0.8, 0.55, 0.3), Color(0.35, 0.6, 0.7), Color(0.75, 0.4, 0.5), Color(0.5, 0.62, 0.36), Color(0.62, 0.45, 0.66)]
+		var tone: int = (src as ActorFamily).tone
+		var coats: Array[Color] = [all[tone % 5], all[(tone + 2) % 5], all[(tone + 3) % 5]]
 		for i in 3:
 			var hh: float = (0.95 if i == 1 else 0.65) * k()
-			var p: Node3D = Kit3D.person({"height": hh, "robe": coats[i], "hat": &"veil" if i == 0 else &"", "hat_color": Color(0.9, 0.85, 0.75)})
+			var p: Node3D = Kit3D.person({"height": hh, "robe": coats[i], "hat": &"veil" if i == 1 else &"", "hat_color": Color(0.9, 0.85, 0.75)})
 			p.position = Vector3((float(i) - 1.0) * 0.3 * k(), 0, absf(float(i) - 1.0) * -0.1)
 			body.add_child(p)
 		Kit3D.blob_shadow(n, 0.55 * k())
@@ -384,7 +381,7 @@ class Family extends Mirror3D:
 	func update(_d: float) -> void:
 		var f: ActorFamily = src as ActorFamily
 		for c in _body.get_children():
-			Kit3D.arms_up(c as Node3D, 0.55 if f.freed and fmod(view.clock, 1.2) < 0.6 else 0.0)
+			Kit3D.arms_up(c as Node3D, 0.55 if f.safe and fmod(view.clock, 1.2) < 0.6 else 0.0)
 
 
 class Rope extends Mirror3D:
@@ -395,10 +392,14 @@ class Rope extends Mirror3D:
 
 	func build() -> Node3D:
 		var n: Node3D = Node3D.new()
-		Kit3D.part(n, Kit3D.torus_mesh(), Color(0.75, 0.6, 0.3), Vector3(0, 0.35 * k(), 0), Vector3(1.1, 0.8, 1.1) * k())
-		Kit3D.part(n, Kit3D.torus_mesh(), Color(0.6, 0.45, 0.22), Vector3(0, 0.55 * k(), 0), Vector3(1.0, 0.8, 1.0) * k())
-		Kit3D.part(n, Kit3D.cyl_mesh(), Kit3D.WOOD, Vector3(0, 0.5 * k(), -0.55 * k()), Vector3(0.1, 1.0, 0.1) * k())
+		Kit3D._limb(n, "tied-ropes", _draw_ropes, {"rope": Color(0.86, 0.74, 0.46), "wood": Kit3D.WOOD}, k())
 		return n
+
+	## A stake behind them and rope wound round all three, not a cage.
+	static func _draw_ropes(p: Ink3D.Pen) -> void:
+		p.rod("wood", Vector3(0, 0.55, -0.3), 1.1, 0.06, 0.05)
+		for i in 2:
+			p.hoop("rope", Vector3(0, 0.36 + 0.07 * float(i), 0.0), Vector2(0.41, 0.17), 0.016, Vector3(0.0, 0.0, 0.03 * (float(i) - 1.0)), 18)
 
 
 class Scout extends Mirror3D:
@@ -415,7 +416,18 @@ class Scout extends Mirror3D:
 			g.add_child(lamp)
 			Kit3D.blob_shadow(g, 0.3 * k())
 			return g
-		var n: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.55, 0.22, 0.2), "hat": &"helmet", "hat_color": Color(0.75, 0.65, 0.32), "spear": true})
+		var o: Dictionary = {"height": 1.0 * k(), "robe": Color(0.55, 0.22, 0.2), "hat": &"helmet", "hat_color": Color(0.75, 0.65, 0.32), "spear": true}
+		var s: ActorSoldier = src as ActorSoldier
+		match s.look if s != null else &"":
+			&"raider":
+				o.merge({"robe": Color(0.42, 0.2, 0.22), "hat": &"wrap", "hat_color": Color(0.82, 0.74, 0.55), "beard": Color(0.15, 0.1, 0.08)}, true)
+			&"jebusite":
+				o.merge({"robe": Color(0.62, 0.42, 0.16), "hat_color": Color(0.5, 0.46, 0.44), "beard": Color(0.12, 0.09, 0.08), "shield": true}, true)
+			&"philistine":
+				o.merge({"robe": Color(0.6, 0.2, 0.16), "armor": Color(0.68, 0.56, 0.32), "shield": true}, true)
+			&"israel":
+				o.merge({"robe": Color(0.24, 0.42, 0.66), "hat_color": Color(0.7, 0.7, 0.74), "beard": Color(0.2, 0.14, 0.1), "shield": true}, true)
+		var n: Node3D = Kit3D.person(o)
 		Kit3D.blob_shadow(n, 0.3 * k())
 		return n
 
@@ -645,43 +657,6 @@ class Hazard extends Mirror3D:
 			_rock.rotation.x = rolled / (ROCK_MIDDLE * k())
 		for w in _wheels:
 			w.rotation.y = rolled / (WHEEL * k())
-
-
-class Guard extends Mirror3D:
-	var _rock: Node3D = null
-
-	func _init(s: CanvasItem, v: View3D) -> void:
-		super(s, v)
-		face_motion = false
-
-	func build() -> Node3D:
-		var n: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.5, 0.5, 0.58), "armor": Color(0.42, 0.42, 0.5), "hat": &"helmet", "hat_color": Color(0.7, 0.6, 0.3), "beard": Color(0.18, 0.12, 0.08)})
-		_rock = Kit3D.boulder(0.32 * k(), Color(0.45, 0.43, 0.42))
-		_rock.position = Vector3(0, 1.15, 0) * k()
-		n.add_child(_rock)
-		return n
-
-	func update(_d: float) -> void:
-		var g: ActorGuard = src as ActorGuard
-		Kit3D.arms_up(node, 1.0 if g.throwing else 0.0)
-		_rock.visible = g.throwing
-
-
-class MazeRock extends Mirror3D:
-	func _init(s: CanvasItem, v: View3D) -> void:
-		super(s, v)
-		face_motion = false
-		walk_anim = false
-
-	func build() -> Node3D:
-		var n: Node3D = Node3D.new()
-		var b: Node3D = Kit3D.boulder(0.5 * k(), Color(0.46, 0.44, 0.43))
-		b.position.y = -0.1 * k()
-		n.add_child(b)
-		return n
-
-	func update(_d: float) -> void:
-		node.rotation = Vector3(view.clock * 3.0, 0, view.clock * 2.0)
 
 
 class Villager extends Mirror3D:

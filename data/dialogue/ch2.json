@@ -23,6 +23,11 @@
       "text": "I can see the tents!"
     },
     {
+      "id": "c2-2-tut",
+      "speaker": "ui",
+      "text": "Carry the bread to the tents on the right. Don't bump into anything!"
+    },
+    {
       "id": "c2-2-arrival",
       "speaker": "narrator",
       "text": "David heard a giant shouting across the valley."
@@ -92,6 +97,16 @@
       "speaker": "david",
       "text": "I come in the name of the LORD of hosts!",
       "reference": "1 Sam 17:45"
+    },
+    {
+      "id": "c2-6-tut",
+      "speaker": "narrator",
+      "text": "Step out of the red lanes. When Goliath's forehead glows, press OK to sling!"
+    },
+    {
+      "id": "c2-6-tut-lamb",
+      "speaker": "narrator",
+      "text": "When Goliath's forehead glows, press OK to sling!"
     },
     {
       "id": "c2-6-laugh",
@@ -191,7 +206,7 @@
     {
       "id": "c2-5-tut-current",
       "speaker": "ui",
-      "text": "The brook flows fast and pushes you along! Tap the arrows to stay behind a rock."
+      "text": "Pick up five stones and hide behind the rocks! The brook pushes you along."
     }
   ]
 }

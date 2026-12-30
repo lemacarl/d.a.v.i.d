@@ -69,6 +69,16 @@
       "text": "Hey! That lamb belongs to my father!"
     },
     {
+      "id": "c1-3-tut",
+      "speaker": "narrator",
+      "text": "Press OK to sling stones at the lion until it lets the lamb go!"
+    },
+    {
+      "id": "c1-3-tut-lamb",
+      "speaker": "narrator",
+      "text": "Walk to the lost sheep to bring it back to the flock."
+    },
+    {
       "id": "c1-3-lion-narr",
       "speaker": "narrator",
       "text": "David chased the lion and saved the lamb from its mouth.",
@@ -78,6 +88,11 @@
       "id": "c1-4-bear-help",
       "speaker": "david",
       "text": "LORD, help me again!"
+    },
+    {
+      "id": "c1-4-tut",
+      "speaker": "narrator",
+      "text": "The bear runs in straight lines. Step out of the red path, then press OK to sling!"
     },
     {
       "id": "c1-4-bear-narr",

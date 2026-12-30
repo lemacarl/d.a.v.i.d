@@ -543,9 +543,12 @@ static func _draw_eyes(p: Ink3D.Pen, x: float, y: float, z: float, r: float, c: 
 
 
 ## A sheep (or a lamb with `lamb`): curly fleece, dark face, four legs. Faces +z.
-static func sheep(lamb: bool = false) -> Node3D:
+## `moonlit`: darker wool, so the pen marks in it still show under the bright night light.
+static func sheep(lamb: bool = false, moonlit: bool = false) -> Node3D:
 	var s: float = 0.7 if lamb else 1.0
 	var paint: Dictionary = {"wool": Color(1.0, 0.97, 0.86) if lamb else WOOL, "face": Color(0.62, 0.52, 0.42) if lamb else Color(0.27, 0.22, 0.2)}
+	if moonlit:
+		paint["wool"] = (paint["wool"] as Color) * Color(0.68, 0.66, 0.62)
 	var root: Node3D = _beast("sheep", _draw_sheep, _draw_beast_leg.bind(0.21, 0.034, Vector3(0.045, 0.035, 0.055), "face", DARK),
 		[[-0.085, 0.21, 0.15, false], [0.085, 0.21, 0.15, false], [-0.085, 0.21, -0.17, true], [0.085, 0.21, -0.17, true]], paint, s)
 	blob_shadow(root, 0.32 * s)

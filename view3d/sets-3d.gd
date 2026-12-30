@@ -27,7 +27,7 @@ static func build(view: View3D, stage: Node) -> void:
 		"protect-flock", "boss":
 			field_camera(view)
 			look(view, &"night")
-			pasture(view, Color(0.2, 0.3, 0.2), id.contains("bear"))
+			pasture(view, Color(0.32, 0.44, 0.27), id.contains("bear"))
 		"goliath":
 			view.set_camera(40.0, 26.0, 18.0)
 			look(view, &"day")
@@ -68,10 +68,15 @@ static func build(view: View3D, stage: Node) -> void:
 			look(view, &"dusk" if def != null and def.param_int("day", 1) == 3 else &"day")
 			ground_plane(view.scenery, Color(0.5, 0.45, 0.33))
 			border(view, &"wilderness")
-		"maze":
-			view.set_camera(40.0, 74.0, 14.5)
-			look(view, &"underground")
-			ground_plane(view.scenery, Color(0.16, 0.14, 0.16))
+		"battle":
+			field_camera(view)
+			look(view, &"dawn" if def != null and def.param_string("place", "") == "well" else &"day")
+			if def != null and def.param_string("place", "") == "well":
+				ground_plane(view.scenery, Color(0.5, 0.44, 0.33))
+				border(view, &"wilderness")
+			else:
+				ground_plane(view.scenery, Color(0.56, 0.5, 0.35))
+				scatter_grass(view, view.scenery, Rect2(60, 420, 1800, 600), 60, Color(0.42, 0.48, 0.26))
 		"patience":
 			view.set_camera_horizon(45.0, 470.0, 2.2)
 			look(view, &"dawn")
@@ -141,7 +146,7 @@ static func show_story(view: View3D, cue: String) -> void:
 	s.name = "Diorama"
 	s.set_meta(&"kind", cue)
 	view.scenery.add_child(s)
-	if s.has_meta(&"own-sky"):
+	if s.has_meta(&"own_sky"):
 		(view.scenery.get_node("Sky") as Node3D).visible = false
 
 
@@ -282,12 +287,6 @@ static func look(view: View3D, mood: StringName) -> void:
 			e.ambient_light_color = Color(0.55, 0.45, 0.4)
 			e.ambient_light_energy = 1.1
 			sun.light_color = Color(1.0, 0.75, 0.5)
-			sun.light_energy = 1.2
-		&"underground":
-			e.background_color = Color(0.05, 0.04, 0.05)
-			e.ambient_light_color = Color(0.75, 0.6, 0.45)
-			e.ambient_light_energy = 1.0
-			sun.light_color = Color(1.0, 0.8, 0.55)
 			sun.light_energy = 1.2
 		&"interior":
 			e.background_color = Color(0.1, 0.07, 0.08)
@@ -438,7 +437,7 @@ static func scatter_grass(view: View3D, parent: Node3D, r: Rect2, count: int, c:
 ## Pasture for the night stages: a frame of trees, rocks and bushes outside the field.
 static func pasture(view: View3D, ground_color: Color, forest: bool) -> void:
 	ground_plane(view.scenery, ground_color)
-	scatter_grass(view, view.scenery, StagePlayBase.FIELD.grow(-30.0), 70, Color(0.2, 0.34, 0.2))
+	scatter_grass(view, view.scenery, StagePlayBase.FIELD.grow(-30.0), 130, Color(0.34, 0.5, 0.28))
 	border(view, &"forest" if forest else &"pasture")
 	var moon: MeshInstance3D = Kit3D.orb(0.0, Color(0.9, 0.92, 1.0))
 	moon.visible = false

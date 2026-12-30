@@ -44,7 +44,8 @@
             "speed": 180,
             "count": 2
           }
-        ]
+        ],
+        "goalLine": "c2-2-tut"
       },
       "events": {
         "halfway": [
@@ -362,7 +363,8 @@
         "phase2": {
           "laughSec": 6,
           "glowSec": 2
-        }
+        },
+        "goalLine": "c2-6-tut"
       },
       "events": {
         "enter": [
@@ -434,7 +436,8 @@
             "phase1": {
               "shieldBearer": false,
               "spearLanes": 0
-            }
+            },
+            "goalLine": "c2-6-tut-lamb"
           }
         }
       },

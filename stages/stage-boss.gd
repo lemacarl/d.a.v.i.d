@@ -173,6 +173,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 
 func _on_begin() -> void:
 	_apply_visuals(play_event(&"enter"))
+	show_prompt("goalLine")
 
 
 func _step(delta: float) -> void:

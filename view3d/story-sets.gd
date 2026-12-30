@@ -706,7 +706,7 @@ static func _tick_abigail(s: Story) -> void:
 static func _news(s: Story) -> void:
 	Sets3D.look(s.view, &"overcast")
 	Sets3D.sky(s.view, s, Color(0.36, 0.39, 0.44), Color(0.6, 0.62, 0.65))
-	s.set_meta(&"own-sky", true)
+	s.set_meta(&"own_sky", true)
 	Sets3D.far_hills(s.view, s, Color(0.45, 0.47, 0.5), Color(0.38, 0.4, 0.42))
 	for q in [[Vector2(180, 620), 3.0], [Vector2(420, 590), 2.4]]:
 		s.put("", Kit3D.tent(q[1], Color(0.42, 0.37, 0.33)), q[0], 0.3, 0.0)

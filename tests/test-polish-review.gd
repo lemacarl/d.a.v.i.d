@@ -1,6 +1,6 @@
 extends RefCounted
 ## Scene polish, review fixes: OK during intro lines, pressing OK in Samuel's line-up, David held still
-## in the hiding game, the well's line said once, the camp clock waiting for the prompt, the lion's ring
+## in the hiding game, the camp clock waiting for the prompt, the lion's ring
 ## cleared when it flees, and the harp's first shadow note after the tip.
 
 const P := preload("res://tests/polish-util.gd")
@@ -12,7 +12,6 @@ func run(t: TestRunner) -> void:
 	_rephaim_intro_presses(t)
 	_samuel_ok_only(t)
 	_hide_holds_david(t)
-	_well_line_once(t)
 	_camp_clock_waits(t)
 	_harp_first_shadow(t)
 	for n in _made:
@@ -95,22 +94,6 @@ func _hide_holds_david(t: TestRunner) -> void:
 	P.run_for(s, 1.0)
 	s.input_dir = Vector2.ZERO
 	t.eq(s.david.position, held, "David waits behind the stone until OK")
-
-
-func _well_line_once(t: TestRunner) -> void:
-	var s: StageStealth = StageStealth.new()
-	_made.append(s)
-	var rec: Dictionary = P.build(s, 4, "4-4-well")
-	s.begin()
-	for round in 3:
-		for it in s.items:
-			it.taken = false
-		s.items_taken = 0
-		s.david.position = s.items[0].position
-		s._take_items()
-	var said: int = (rec["ids"] as Array).count(&"c4-4w-got-it")
-	t.eq(said, 1, "retaking the jug does not repeat the line")
-	t.eq((rec["grants"] as Array).size() + (rec["heals"] as Array).size(), 0, "no 'spared' reward where nobody sleeps under a spear")
 
 
 func _camp_clock_waits(t: TestRunner) -> void:

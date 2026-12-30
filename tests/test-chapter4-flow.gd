@@ -140,7 +140,7 @@ func _last_playable_stage(t: TestRunner) -> void:
 
 func _scene_mapping(t: TestRunner) -> void:
 	var cases: Dictionary = {
-		"maze": "maze", "patience": "patience", "search": "search", "rhythm": "rhythm", "cutscene": "cutscene",
+		"battle": "battle", "patience": "patience", "search": "search", "rhythm": "rhythm", "cutscene": "cutscene",
 		"stealth": "stealth", "delivery": "delivery", "survival-camp": "survival-camp", "protect-flock": "protect-flock",
 	}
 	for type_id in cases:

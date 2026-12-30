@@ -18,7 +18,7 @@ Source: "Shepherd King: Game Script" (Claude Doc, rev 10, 2026-10-23). Values ma
 | rhythm | 1.6, 3.2 (with spear dodge), 4.5 (arrow prompts) |
 | stealth | 2.5 brook, 3.6 En-gedi, 3.8 Saul's camp |
 | survival-camp | 3.5 (3 days) |
-| maze | 4.3 |
+| battle | 4.3, 4.4b |
 | patience | 4.4 |
 | search | 4.7 |
 | **delivery** (new, **[Q2]**) | 2.2 road to camp (fits no listed type) |
@@ -56,20 +56,21 @@ Modes: Lamb — **[Q1]**. Shepherd — spear slower, stones never run out **[A]*
 | 3.1, 3.3, 3.4, 3.7 | cutscene | lines shown; 3.3 interactive arrow watch **[Q5]**; 3.4 unlocks Goliath's Sword | — |
 | 3.2 | rhythm + dodge | 3 successful dodges **[A]** → escape | **[A]** 3 spear hits → restart stage |
 | 3.5 Stages 2–4 | survival-camp | day 1 food and water, day 2 people in trouble, day 3 drive Saul's soldiers off; 400 men at the end | soldiers who see David attack him; out of hearts replays the day; a soldier who reaches the cave scatters men |
-| 3.6 En-gedi | stealth | reach Saul, press OK once ("cut a corner of his robe"); Saul is always spared | **[A]** noticed → Saul wakes, reset position (no failure) |
+| 3.6 En-gedi | stealth | reach Saul, choose: cut a corner of his robe, or strike him (that fails, try again) | **[A]** noticed → Saul wakes, reset position (no failure) |
 | 3.8 camp | stealth | take spear + jug and reach far hill on dark path | **[A]** off-path/noticed >N s → return to path start |
-| 3.9 Ziklag | boss (rescue) | free all families within 3 min; every freed family adds a helper | timeout **[Q3]** or out of hearts; both restart 3.9 (not the chapter) **[A]**: a deliberate deviation from the global out-of-hearts rule, limited to the final Chapter 3 boss, so a young child never loses the whole chapter (hearts refill, the men David entered with are kept) |
+| 3.9 Ziklag | boss (rescue) | untie the families and lead them to David's men within 3 min, keeping raiders away; every family adds a follower | timeout **[Q3]** or out of hearts; both restart 3.9 (not the chapter) **[A]**: a deliberate deviation from the global out-of-hearts rule, limited to the final Chapter 3 boss, so a young child never loses the whole chapter (hearts refill, the men David entered with are kept) |
 
 Blessings: Smooth Stones, Shepherd's Staff, Quick Feet, Song of Courage, Watchful Eyes, Still Waters, Hidden in the Rock, Faithful Friend, Goliath's Sword (after 3.4), Mighty Men, Gift of Abigail (after 3.7), Mercy.
-Modes: Lamb — no patrols/raiders, families gather around David. Shepherd — patrols slow, sight time doubled.
+Modes: Lamb — no patrols/raiders, families follow David. Shepherd — patrols slow, sight time doubled.
 
 ## Chapter 4 — The King (2 Sam 2; 5–7; 9)
 | Stage | Type | Win | Lose |
 |---|---|---|---|
 | 4.1 | cutscene | 12 s quiet harp moment, OK goes on | — |
 | 4.2 | cutscene | lines shown | — |
-| 4.3 Jerusalem | maze | reach water shaft and climb it | **[A]** rock tile hit = 1 heart; out of hearts → restart stage |
+| 4.3 Jerusalem | battle | drive the Jebusites off, climb the water shaft, open the gate and walk in | spear strike or falling rock = 1 heart; out of hearts → restart stage |
 | 4.4 Rephaim | patience | OK during the rustle window **[A: 1.5 s]** → army charges; early OK only triggers "Not yet!" | never fails |
+| 4.4b Well | battle | fight through to the well, draw water, bring it to David | out of hearts → restart stage |
 | 4.5 Ark | rhythm | arrow prompts for fixed duration **[A: 60 s]**; each hit adds a dancer | never fails |
 | 4.6 | cutscene | lines + caption 2 Sam 7:16 | — |
 | 4.7 Lo-debar | search | talk to villagers **[A: 4]**, reach Mephibosheth's house | never fails |
