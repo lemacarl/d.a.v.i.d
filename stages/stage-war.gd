@@ -285,6 +285,8 @@ func _step(delta: float) -> void:
 		_rest_t += delta
 		_arrows_step(delta)
 		_allies_step(delta)
+		_run_off(delta)
+		job.waiting(delta)
 		var most: float = OPENING_MAX_SEC if _opening else REST_MAX_SEC
 		if (_quiet and (_rest_t >= REST_SEC or not enemies_enabled())) or _rest_t >= most:
 			resting = false
@@ -308,12 +310,17 @@ func _idle(delta: float) -> bool:
 	if banner == null:
 		return false
 	banner.raise(delta)
-	var busy: bool = banner.visible and banner.up < 1.0
+	return _run_off(delta) or banner.visible and banner.up < 1.0
+
+
+## Beaten men run on while nobody fights. True while one is still on the field.
+func _run_off(delta: float) -> bool:
+	var some: bool = false
 	for s in soldiers:
 		if s.state == ActorSoldier.State.FLEE:
 			s.hunt(delta, david.position, false, 1.0, FIELD)
-			busy = true
-	return busy
+			some = true
+	return some
 
 
 func _fight(delta: float) -> void:
@@ -373,7 +380,8 @@ func _goal_prompt() -> String:
 ## A story line from the part's own params: the lamb line where nobody fights.
 func prompt_of(c: Dictionary) -> String:
 	if not enemies_enabled() and not def.param_string("lambLine").is_empty():
-		return "lambLine"
+		# While the thing to do is still ahead the line only says where to walk (`walkLine`).
+		return "walkLine" if part < parts.size() - 1 and not def.param_string("walkLine").is_empty() else "lambLine"
 	return str(c.get("prompt", "goalLine"))
 
 
@@ -429,6 +437,9 @@ func _captain_step() -> void:
 	for s in soldiers:
 		if s != captain and (s.can_be_hit() or s.state == ActorSoldier.State.DOWN):
 			men += 1
+	if men == 0 and not job.may_rally():
+		# The rest of his men are still on their way.
+		men = 1
 	if men == 0 and _rallies > 0 and job.may_rally():
 		_rallies -= 1
 		request_sfx(&"thud")
@@ -452,7 +463,7 @@ func _can_engage(s: ActorSoldier) -> bool:
 
 ## A captain behind his men and a man who cannot be hurt now draw no blow.
 func _spear_enemies() -> Array[Node2D]:
-	return super().filter(func(e: Node2D) -> bool: return not (e as ActorSoldier).guarded)
+	return super().filter(func(e: Node2D) -> bool: return not (e as ActorSoldier).guarded and job.targets(e as ActorSoldier))
 
 
 func _may_shoot(s: ActorSoldier) -> bool:

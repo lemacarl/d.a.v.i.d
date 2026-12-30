@@ -81,7 +81,7 @@ static func _foe(s: StageWar, me: Vector2) -> ActorSoldier:
 	var best: ActorSoldier = null
 	var best_d: float = INF
 	for e in s.soldiers:
-		if not e.can_be_hit() or e.guarded or e.kind == &"archer" and not s.job.engages(e):
+		if not e.can_be_hit() or e.guarded or not s.job.targets(e) or e.kind == &"archer" and not s.job.engages(e):
 			continue
 		var d: float = me.distance_to(e.position) + (250.0 if e.kind == &"archer" else 0.0)
 		if d < best_d:

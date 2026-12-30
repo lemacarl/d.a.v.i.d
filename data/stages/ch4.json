@@ -354,6 +354,7 @@
         "look": "philistine",
         "set": "camp",
         "goalLine": "c4-6s-tut",
+        "seenLine": "c4-6s-tut-seen",
         "lambLine": "c4-6s-tut-lamb",
         "parts": [
           {
@@ -459,13 +460,13 @@
         "soldierSpeed": 150,
         "chaseSpeed": 215,
         "courage": 3,
-        "attackersMax": 3,
+        "attackersMax": 2,
         "windupSec": 0.7,
         "jabSec": 0.55,
         "turnOnDavidPx": 330,
         "allies": 3,
         "allyHitSec": 5.0,
-        "strip": [190, 880],
+        "strip": [255, 880],
         "look": "philistine",
         "goalLine": "c4-6c-tut",
         "onLine": "c4-6c-tut-on",
@@ -482,6 +483,7 @@
             "goalAt": [1740, 560],
             "goalPrompt": "onLine",
             "set": "chase-1",
+            "runners": 4,
             "groups": [{"men": {"spear": 4}}, {"men": {"spear": 3}}]
           },
           {
@@ -495,11 +497,13 @@
             "goalAt": [1740, 560],
             "goalPrompt": "onLine",
             "set": "chase-2",
+            "runners": 3,
             "groups": [{"men": {"archer": 1, "spear": 3}}, {"men": {"spear": 4}}]
           },
           {
             "kind": "fight",
             "set": "gezer",
+            "runners": 2,
             "prompt": "goalLine",
             "start": [300, 560],
             "banner": [190, 480],

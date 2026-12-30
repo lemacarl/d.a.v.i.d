@@ -10,7 +10,6 @@ var lookouts: Array[ActorSoldier] = []
 var bushes: Array[Vector2] = []
 var seen: int = 0
 var _last: Vector2 = Vector2.ZERO
-var _trail: PackedVector2Array = PackedVector2Array()
 
 
 func prepare() -> void:
@@ -30,12 +29,11 @@ func prepare() -> void:
 		s.speed = war.get_modifier(&"enemy-speed", float(cfg.get("speed", 95.0))) * (1.0 + 0.13 * float(i % 3))
 		s.sight_px = float(cfg.get("sightPx", 185.0))
 		lookouts.append(s)
-	for i in 60:
-		_trail.append(war.david.position - Vector2(float(i) * 6.0, 0))
 
 
 func leave() -> void:
 	war.allies_wait = false
+	war.david.bent = false
 	for s in lookouts:
 		s.sight_px = 0.0
 		s.speed = war.get_modifier(&"enemy-speed", war.def.param_float("soldierSpeed", 110.0))
@@ -51,14 +49,13 @@ func hidden() -> bool:
 
 func step(delta: float) -> void:
 	var me: Vector2 = war.david.position
-	if me.distance_to(_trail[0]) > 6.0:
-		_trail.insert(0, me)
-		_trail.resize(60)
 	var safe: bool = hidden()
+	war.david.bent = safe
 	for s in lookouts:
 		# A little eye-level fairness: his sight fills his "!" before he calls out.
 		var sees: bool = not safe and s.position.distance_to(me) <= s.sight_px
-		s.notice = clampf(s.notice + (delta / (float(cfg.get("noticeSec", 0.7)) * float(war.get_feature(&"patrolNoticeTimeMult", 1.0))) if sees else -delta), 0.0, 1.0)
+		# The fight step lets every notice fade; what it takes away here is given back.
+		s.notice = clampf(s.notice + (delta * 0.7 + delta / (float(cfg.get("noticeSec", 0.7)) * float(war.get_feature(&"patrolNoticeTimeMult", 1.0))) if sees else -delta), 0.0, 1.0)
 		if s.notice >= 1.0:
 			_caught()
 			break
@@ -69,19 +66,18 @@ func step(delta: float) -> void:
 
 func _caught() -> void:
 	seen += 1
+	war.show_tip("seenLine")
 	war.request_sfx(&"thud")
 	war.david.position = _last
 	war.david.set_flash(true)
 	war._hit_cd = 0.8
 	for s in lookouts:
 		s.notice = 0.0
-	for i in _trail.size():
-		_trail[i] = _last
 
 
-## His men follow in his footsteps.
+## His men wait at the last bush and follow when he has reached the next.
 func ally_at(i: int) -> Vector2:
-	return _trail[mini(18 + 16 * i, _trail.size() - 1)] if not _trail.is_empty() else Vector2.INF
+	return _last + Vector2(-70.0 - 55.0 * float(i), 34.0 if i % 2 == 0 else -22.0)
 
 
 func engages(_s: ActorSoldier) -> bool:
@@ -93,6 +89,10 @@ func leads(_s: ActorSoldier) -> bool:
 
 
 func may_strike() -> bool:
+	return false
+
+
+func targets(_s: ActorSoldier) -> bool:
 	return false
 
 

@@ -117,6 +117,10 @@ func knock_down(sec: float) -> void:
 
 
 ## Fresh for the next fight: no shield down, no weak place, nobody guarding him.
+## He stands so many men high above the field (archers on a ledge); only the 3D view shows it.
+var lift: float = 0.0
+
+
 func arm(what: StringName, who: StringName) -> void:
 	kind = what
 	look = who
@@ -129,6 +133,7 @@ func arm(what: StringName, who: StringName) -> void:
 	lane_px = 0.0
 	lunge = false
 	rooted = false
+	lift = 0.0
 	ring_px = STRIKE_REACH
 
 

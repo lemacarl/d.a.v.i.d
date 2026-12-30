@@ -12,6 +12,8 @@ extends WarPart
 ## `scene`: [{ "kind", "at" }], people and things (ActorProp) that stand there during this part.
 
 const GAP_SEC: float = 0.7
+## Seconds between one runner and the next.
+const RUN_SEC: float = 1.1
 const EDGE: float = 40.0
 
 var groups: Array = []
@@ -30,6 +32,8 @@ var breath: float = 1.0
 var spent: float = 0.0
 var _lungs: ActorMeter = null
 var _cost: float = 0.0
+var _runners: Array[ActorSoldier] = []
+var _run_t: float = 0.0
 
 
 func prepare() -> void:
@@ -51,13 +55,34 @@ func prepare() -> void:
 		looming.position = StageWar.spot((cfg["looms"] as Array)[0], Vector2.ZERO)
 		looming.heading = looming.position.direction_to(StageWar.spot((cfg["looms"] as Array)[1], Vector2.ZERO))
 		war.world.add_child(looming)
+	# Some of the army beaten in the field before; they run off one by one (4.6).
+	for i in (war.share(int(cfg.get("runners", 0))) if war.enemies_enabled() else 0):
+		var p: Vector2 = Vector2(820.0 + 170.0 * float(i), 400.0 + 130.0 * float(i % 3))
+		var r: ActorSoldier = war.send(&"", _look, p, p)
+		if r != null:
+			r.heading = Vector2.RIGHT
+			_runners.append(r)
 	for q in (cfg.get("scene", []) as Array):
 		var p: ActorProp = ActorProp.new(StringName(str(q["kind"])), StageWar.spot(q["at"], Vector2.ZERO), float(q.get("size", 1.0)))
 		war.world.add_child(p)
 		war.props.append(p)
 
 
+func waiting(delta: float) -> void:
+	_run_t += delta
+	if _run_t >= RUN_SEC and not _runners.is_empty():
+		_run_t = 0.0
+		_send_runner()
+
+
+func _send_runner() -> void:
+	var r: ActorSoldier = _runners.pop_front()
+	r.run_away(r.position - Vector2(200, 0))
+
+
 func enter() -> void:
+	while not _runners.is_empty():
+		_send_runner()
 	if cfg.has("chariots"):
 		chariots = WarChariots.new(war, cfg["chariots"] as Dictionary)
 	_call_next()
@@ -111,8 +136,13 @@ func pace() -> float:
 	return 0.4 if spent > 0.0 else 1.0
 
 
+func on_warn() -> void:
+	if war.foes_left() == 0:
+		war.show_prompt(prompt())
+
+
 func on_crash() -> void:
-	if cfg.has("stuckPrompt"):
+	if cfg.has("stuckPrompt") and chariots.crashes >= int(chariots.cfg.get("crashes", 1)):
 		war.show_prompt(str(cfg["stuckPrompt"]))
 
 
@@ -224,7 +254,7 @@ func gate(side: String, i: int) -> Vector2:
 		"left":
 			return Vector2(StagePlayBase.FIELD.position.x - EDGE, row)
 		"top":
-			return Vector2(lerpf(400.0, 1500.0, fmod(0.5 + 0.38 * float(i), 1.0)), war._strip.x)
+			return Vector2(lerpf(400.0, 1500.0, fmod(0.5 + 0.38 * float(i), 1.0)), war._strip.x - 110.0)
 		"bottom":
 			return Vector2(lerpf(400.0, 1500.0, fmod(0.5 + 0.38 * float(i), 1.0)), war._strip.y)
 	return Vector2(StagePlayBase.FIELD.end.x + EDGE, row)

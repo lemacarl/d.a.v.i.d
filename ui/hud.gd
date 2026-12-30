@@ -52,6 +52,9 @@ func _counter(kind: IconShape.Kind) -> Label:
 	box.add_child(IconShape.new(kind, 56.0))
 	var label: Label = Label.new()
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Readable on pale sand too.
+	label.add_theme_constant_override("outline_size", 14)
+	label.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.1))
 	box.add_child(label)
 	add_child(box)
 	return label

@@ -490,6 +490,7 @@ class Soldier extends Scout:
 		_dizzy.rotation.y = view.clock * 4.0
 		_body.rotation.x = -0.5 if down else 0.0
 		_body.scale.y = 0.72 if down else 1.0
+		node.position.y = s.lift * k()
 		var wind: float = 0.0
 		if s.state == ActorSoldier.State.WINDUP:
 			wind = 0.35

@@ -133,15 +133,15 @@ static func _wood(view: View3D, r: Rect2, count: int) -> void:
 		put(view, Kit3D.tree(rng.randf_range(2.1, 2.7) * man(view), Color(0.24, 0.42, 0.22).lightened(rng.randf_range(0.0, 0.1))), at, rng.randf() * TAU)
 
 
-## A straight cliff behind a narrow valley, with a ledge where archers stand (y about 150).
+## A straight cliff behind a narrow valley, with a ledge a man high where archers stand (y about 285).
 static func _ledge(view: View3D, c: Color) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 31
 	for layer in 2:
 		var x: float = -80.0
 		while x < 2010.0:
-			var size: float = (rng.randf_range(2.0, 2.6) if layer == 0 else rng.randf_range(0.75, 0.95)) * man(view)
-			put(view, Kit3D.boulder(size, c.lightened(rng.randf_range(0.0, 0.1)).darkened(0.08 * float(layer))), Vector2(x, (40.0 if layer == 0 else 262.0) + rng.randf_range(-8, 8)), rng.randf() * TAU)
+			var size: float = (rng.randf_range(2.6, 3.1) if layer == 0 else rng.randf_range(1.2, 1.35)) * man(view)
+			put(view, Kit3D.boulder(size, c.lightened(rng.randf_range(0.0, 0.1)).darkened(0.08 * float(layer))), Vector2(x, (150.0 if layer == 0 else 335.0) + rng.randf_range(-8, 8)), rng.randf() * TAU)
 			x += rng.randf_range(150.0, 230.0) if layer == 0 else rng.randf_range(85.0, 120.0)
 
 
@@ -189,13 +189,13 @@ static func tower(men: float, u: float, c: Color) -> Node3D:
 ## A city wall down the right edge with its gate in the middle: the gate is 1.6 men high.
 static func _side_gate(view: View3D, c: Color) -> void:
 	var m: float = man(view)
-	for y in [90.0, 210.0, 880.0, 1000.0]:
+	for y in [40.0, 150.0, 960.0, 1060.0]:
 		put(view, wall_piece(2.0 * m, c), Vector2(1845, y), -PI * 0.5)
-	for y in [330.0, 760.0]:
+	for y in [285.0, 850.0]:
 		put(view, tower(2.7, m, c.lightened(0.06)), Vector2(1845, y), -PI * 0.5)
 	var arch: Node3D = Kit3D.model("war-gate", func(p: Ink3D.Pen) -> void:
-		p.box("c", Vector3(0, 1.85, 0), Vector3(1.9, 0.5, 0.45))
-		p.box("dark", Vector3(0, 0.8, -0.15), Vector3(1.7, 1.6, 0.05)), {"c": c, "dark": Color(0.24, 0.17, 0.12)})
+		p.box("c", Vector3(0, 1.98, -0.05), Vector3(2.5, 0.36, 0.4))
+		p.box("dark", Vector3(0, 0.9, 0.0), Vector3(2.5, 1.8, 0.05)), {"c": c, "dark": Color(0.24, 0.17, 0.12)})
 	arch.scale = Vector3.ONE * m
 	put(view, arch, Vector2(1850, 540), -PI * 0.5)
 

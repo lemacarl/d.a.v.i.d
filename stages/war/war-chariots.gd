@@ -91,12 +91,15 @@ func step(delta: float) -> void:
 			_charge(delta)
 		Step.STUCK:
 			if left <= 0.0:
-				# The horses pull it free and it drives off to turn.
-				car.state = ActorChariot.State.CHARGE
+				# The horses pull it free and turn it: a new lane shows which way it will drive off.
+				car.state = ActorChariot.State.WAIT
 				car.dir = -car.dir
 				_swung = true
-				_stop_x = INF
-				phase = Step.CHARGE
+				_to_y = car.position.y
+				_look_ahead(car.position.y, false)
+				war.job.on_warn()
+				phase = Step.WARN
+				left = 1.1 + float(war.get_feature(&"enemyTelegraphSec", 0.0))
 		Step.CREW:
 			car.free = minf(1.0, car.free + delta * 0.8)
 			if left <= 0.0 and war.job.crew_gone():
@@ -120,14 +123,15 @@ func _warn() -> void:
 	car.visible = true
 	_to_y = y
 	_look_ahead(y)
+	war.job.on_warn()
 	war.request_sfx(&"thud")
 
 
 ## Finds the first rock in the lane at `y` and draws the lane up to it.
-func _look_ahead(y: float) -> void:
+func _look_ahead(y: float, rocks: bool = true) -> void:
 	_stop_x = INF
-	for c in war.covers:
-		if absf(c.y - y) < c.z + 28.0 and (c.x - car.position.x) * car.dir > 0.0:
+	for c in (war.covers if rocks else []):
+		if absf(c.y - y) < c.z + 5.0 and (c.x - car.position.x) * car.dir > 0.0:
 			var x: float = c.x - car.dir * (c.z + ActorChariot.HALF_LEN - 25.0)
 			if _stop_x == INF or (_stop_x - x) * car.dir > 0.0:
 				_stop_x = x

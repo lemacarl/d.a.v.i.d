@@ -95,6 +95,11 @@
       "reference": "Ps 60:4"
     },
     {
+      "id": "c5-2-tut-block",
+      "speaker": "ui",
+      "text": "Men of Edom are in your way! Press OK to drive them off."
+    },
+    {
       "id": "c5-2-tut-hold",
       "speaker": "ui",
       "text": "Keep them from the banner! Press OK to use your spear."

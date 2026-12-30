@@ -484,6 +484,7 @@ David: LORD, shall I go up against them?
 Gold light: Do not go straight up. Circle round behind them. (2 Sam 5:23)
 Part 1, behind the camp. David leads his men along the edge of the valley to the trees. Four lookouts walk the edge of the camp. If one sees David, he goes back to the last bush.
 UI: Lead your men behind the camp. Stay out of sight!
+UI (a lookout sees him): They saw you! Hide in the bushes on the way.
 UI (Lamb): Lead your men round the camp to the trees.
 Part 2, the sound in the treetops.
 Gold light: When you hear marching in the treetops, then go. (2 Sam 5:23–24)
@@ -499,13 +500,13 @@ A sign heard — Narrator: The Philistines fall back! Wait for the next sign.
 Sometimes only one, two or three trees glow and nobody marches. Pressing OK then is a false start too.
 The first false sign — Narrator: Only some of the trees glow. That is not the sign. Wait...
 Every sign missed lets the Philistines come closer. Three missed in a row — UI: The Philistines came too close. Listen for the LORD's sign and be quick!
-Part 3, the chase. After the third sign the army charges and the Philistines run. David chases them across three fields. In each of the first two fields two groups of three or four turn round to fight, and David has 45 seconds to beat them before the next group is ready. A captain and two shield men wait at the gate of Gezer. If the time runs out, that field starts again.
+Part 3, the chase. After the third sign the army charges and the Philistines run. David chases them across three fields. In each of the first two fields two groups of three or four turn round to fight, one archer among them in the second, and David has 45 seconds to beat them before the next group is ready. A captain and two shield men wait at the gate of Gezer. If the time runs out, that field starts again.
 UI (between two fields): After them! Run on to the right!
 UI (the time runs out): They were ready for you. Beat them before the time runs out!
 UI: They are running! Follow them and press OK to fight!
 David's men: The LORD goes ahead of us! (2 Sam 5:24)
 Narrator: David chased them all the way from Geba to Gezer. (2 Sam 5:25)
-UI (Lamb): They are running! Walk after them to the gate.
+UI (Lamb): The Philistines ran away! Walk after them to the gate.
 
 ### 4.7 Stage 5 — the ark comes home
 A joyful parade. Priests carry the ark of the covenant. Trumpets and singing.
@@ -545,6 +546,7 @@ UI: Walk to the golden shields. Press OK to take them.
 David: Stand firm! The LORD is with us!
 Narrator: The LORD kept David safe wherever he went. (2 Sam 8:6)
 Narrator: David took the golden shields and brought them to Jerusalem. (2 Sam 8:7)
+UI (Lamb, on the way): Follow the gold arrow!
 UI (Lamb): Walk to the golden shields. Press OK to take them.
 
 ### 5.2 Stage 2 — the Valley of Salt
@@ -554,6 +556,7 @@ Narrator: In the Valley of Salt, the men of Edom waited.
 Soldier: There are too many! We are scattered! (Ps 60:1)
 Part 1, the ambush. Archers shoot from the cliffs, where David cannot reach them. He runs from rock to rock to the banner while four Edomites block the way.
 UI: Run to the banner. Hide behind rocks when arrows fly!
+UI (the Edomites still stand in the way): Men of Edom are in your way! Press OK to drive them off.
 David: God has given us a banner. Stand by it! (Ps 60:4)
 Part 2, hold the banner. Ninety seconds. Sixteen Edomites come from the left, the right and the far end, at most six at a time. Any who reach the banner pull at it, and a bar over it shrinks. David cannot be everywhere, so he must choose which side to help. A jar of water at the cliff gives back one heart, once. If the banner falls, this part starts again.
 UI: Keep them from the banner! Press OK to use your spear.

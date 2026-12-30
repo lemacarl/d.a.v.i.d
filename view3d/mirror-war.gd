@@ -190,6 +190,8 @@ class Prop extends Mirror3D:
 				n.add_child(_live)
 				for i in 3:
 					Kit3D.part(n, Kit3D.sphere_mesh(), Kit3D.STONE_GREY, Vector3((float(i) - 1.0) * 0.17, 0.1, 0) * u, Vector3(0.26, 0.24, 0.24) * u)
+				_live.position.y = 0.09 * u
+				_live.scale = Vector3.ONE * 0.65
 				Kit3D._limb(_live, "ram-horn", func(q: Ink3D.Pen) -> void:
 					q.loft(Color(0.93, 0.82, 0.55), [[Vector3(-0.26, 0.3, 0), 0.025, 0.025], [Vector3(-0.1, 0.27, 0), 0.035, 0.035], [Vector3(0.1, 0.32, 0), 0.055, 0.055], [Vector3(0.24, 0.46, 0), 0.085, 0.085]], 9), {}, u)
 		Kit3D.blob_shadow(n, 0.35 * u)

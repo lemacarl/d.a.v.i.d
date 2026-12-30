@@ -52,6 +52,8 @@ func step(delta: float) -> void:
 		coming -= 1
 		_wait = float(cfg.get("everySec", 3.0)) if coming % 2 == 0 else 0.6
 		_come(&"", SIDES[coming % SIDES.size()])
+	if left <= 25.0 or coming <= 3:
+		tell_all()
 	pulling = 0
 	for s in war.soldiers:
 		if s.can_be_hit() and not s.is_hunting() and s.position.distance_to(war.banner.position) <= PULL_PX:
@@ -73,6 +75,11 @@ func step(delta: float) -> void:
 		for s in war.soldiers:
 			if s.can_be_hit():
 				s.run_away(war.banner.position)
+
+
+## Every second man has eyes only for the banner; he turns on David when he stands right before him.
+func engages(s: ActorSoldier) -> bool:
+	return war.soldiers.find(s) % 2 == 0 or s.position.distance_to(war.david.position) < 150.0
 
 
 func post(s: ActorSoldier, index: int) -> Vector2:

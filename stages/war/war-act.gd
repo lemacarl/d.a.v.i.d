@@ -36,6 +36,14 @@ func engages(_s: ActorSoldier) -> bool:
 	return false
 
 
+func targets(_s: ActorSoldier) -> bool:
+	return false
+
+
+func takes_hit(_s: ActorSoldier, _from: Vector2) -> bool:
+	return false
+
+
 func leads(_s: ActorSoldier) -> bool:
 	return false
 

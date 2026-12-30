@@ -372,7 +372,7 @@
     {
       "id": "c4-6c-tut-lamb",
       "speaker": "ui",
-      "text": "They are running! Walk after them to the gate."
+      "text": "The Philistines ran away! Walk after them to the gate."
     },
     {
       "id": "c4-6c-tut-on",
@@ -398,6 +398,16 @@
       "id": "c4-4w-tut-guard",
       "speaker": "ui",
       "text": "Drive the soldiers away from the well first!"
+    },
+    {
+      "id": "c4-5p-tut-follow",
+      "speaker": "ui",
+      "text": "Follow the gold arrow!"
+    },
+    {
+      "id": "c4-6s-tut-seen",
+      "speaker": "ui",
+      "text": "They saw you! Hide in the bushes on the way."
     }
   ]
 }

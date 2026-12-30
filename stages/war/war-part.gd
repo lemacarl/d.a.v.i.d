@@ -14,6 +14,11 @@ func prepare() -> void:
 	pass
 
 
+## Before the part starts, while the opening lines are read.
+func waiting(_delta: float) -> void:
+	pass
+
+
 ## The rest is over: it begins.
 func enter() -> void:
 	pass
@@ -98,6 +103,11 @@ func takes_hit(_s: ActorSoldier, _from: Vector2) -> bool:
 	return true
 
 
+## False for a man the spear does not even aim at.
+func targets(_s: ActorSoldier) -> bool:
+	return true
+
+
 func on_hit(_s: ActorSoldier) -> void:
 	pass
 
@@ -119,6 +129,11 @@ func stands(_s: ActorSoldier) -> bool:
 ## Where ally `i` belongs, or Vector2.INF: behind David.
 func ally_at(_i: int) -> Vector2:
 	return Vector2.INF
+
+
+## A chariot is about to come down its lane (WarChariots).
+func on_warn() -> void:
+	pass
 
 
 ## A chariot has just crashed (WarChariots).
