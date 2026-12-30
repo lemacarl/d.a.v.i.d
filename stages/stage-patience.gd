@@ -171,7 +171,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		_foe_home.append(f.position)
 	# The king stands in front of his men, a little taller than they are.
 	david.position = Vector2(470.0, 880.0)
-	david.tall = 1.5
+	david.tall = 1.2
 	david.facing = Vector2.RIGHT
 	world.move_child(david, -1)
 	_badge_on = run == null or run.mode != RunModel.Mode.HARD
@@ -384,6 +384,7 @@ func _tick_wait(delta: float) -> void:
 		_window_left = window_sec
 		rustles += 1
 		_ok_badge.visible = _badge_on and march < _badge_marches
+		_ok_badge.position.x = david.position.x
 		request_sfx(MARCH_CUE)
 		for t in trees:
 			t.lit = true

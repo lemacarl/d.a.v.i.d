@@ -11,9 +11,13 @@ func run(t: TestRunner) -> void:
 			if def.type in [&"cutscene", &"rhythm"]:
 				continue
 			var worn: StringName = StringName(def.param_string("costume", ""))
+			if ch == 4:
+				t.eq(worn, &"mighty" if def.id == &"4-4-well" else &"king", "%s: king, or one of his mighty men at the well" % def.id)
 			t.truthy(worn in looks[ch], "%s: David's costume '%s' fits chapter %d" % [def.id, worn, ch])
 	_palace(t)
 	_well(t)
+	t.truthy(StorySets.KING.has("beard") and StorySets.KING["hat"] == &"crown", "the king has a beard and a crown")
+	t.truthy(StorySets.GROWN.has("beard") and not StorySets.GROWN.has("hat"), "4.1: bearded, not yet crowned")
 
 
 ## 1.6 is the boy with the harp; 3.2 is a grown man, and he keeps his size when he leaves the harp.

@@ -199,7 +199,7 @@ static func show_diorama(view: View3D, kind: StringName) -> void:
 		&"hebron":
 			look(view, &"day")
 			city(view, d, 560.0)
-			var king: Node3D = Kit3D.person({"height": 1.2, "robe": Color(0.25, 0.4, 0.75), "trim": Color(0.85, 0.7, 0.3), "hat": &"crown", "hair": Color(0.45, 0.22, 0.1), "beard": Color(0.45, 0.22, 0.1)})
+			var king: Node3D = Kit3D.person(StorySets.KING.merged({"height": 1.2}, true))
 			king.position = view.ground(Vector2(960, 760))
 			d.add_child(king)
 			for i in 5:
