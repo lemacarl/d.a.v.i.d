@@ -46,6 +46,8 @@ const LANE_Y: float = 840.0
 ## Saul's hand by his throne, and where on David's body a spear is aimed.
 const SAUL_HAND: Vector2 = Vector2(1400, 500)
 const AIM_UP: float = 70.0
+## 3.2: how much larger David is drawn, so that he is a grown man beside Saul.
+const COURT_TALL: float = 1.4
 const LANE_SIZE: Vector2 = Vector2(320, 110)
 const DAVID_SCENE: PackedScene = preload("res://actors/actor-david.tscn")
 const SPAWN_X: float = 1560.0
@@ -229,6 +231,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 		world.add_child(parade)
 	else:
 		room = ActorHarpRoom.new()
+		room.grown = def.chapter >= 3
 		room.line_x = LINE_X
 		room.line_y = LINE_Y
 		room.track_x0 = TRACK_X0
@@ -521,6 +524,7 @@ func _setup_spears() -> void:
 		_lane_glow.append(g)
 	_david = DAVID_SCENE.instantiate() as ActorDavid
 	_david.costume = &"court"
+	_david.tall = COURT_TALL
 	_david.position = Vector2(_lane_x[0], LANE_Y)
 	_david.visible = false
 	world.add_child(_david)

@@ -49,6 +49,8 @@ const CUES: Dictionary = {
 const JESSE: Dictionary = {"robe": Color(0.55, 0.42, 0.28), "trim": Color(0.75, 0.62, 0.4), "beard": Color(0.78, 0.76, 0.72), "hat": &"wrap"}
 const SHEPHERD: Dictionary = {"robe": Color(0.25, 0.42, 0.78), "hair": Color(0.45, 0.22, 0.1), "sash": Color(0.85, 0.7, 0.35), "sling": true}
 const WARRIOR: Dictionary = {"robe": Color(0.2, 0.34, 0.62), "armor": Color(0.42, 0.3, 0.2), "hair": Color(0.45, 0.22, 0.1), "sash": Color(0.75, 0.6, 0.3)}
+## David in Chapter 4, before the crown: the same man, grown (he is thirty, 2 Sam 5:4).
+const GROWN: Dictionary = {"robe": Color(0.2, 0.34, 0.62), "armor": Color(0.42, 0.3, 0.2), "hair": Color(0.45, 0.22, 0.1), "beard": Color(0.45, 0.22, 0.1), "sash": Color(0.75, 0.6, 0.3)}
 const KING: Dictionary = {"robe": Color(0.22, 0.36, 0.72), "trim": Color(0.88, 0.72, 0.3), "sash": Color(0.88, 0.72, 0.3), "hair": Color(0.45, 0.22, 0.1), "beard": Color(0.45, 0.22, 0.1), "hat": &"crown"}
 const SAUL: Dictionary = {"robe": Color(0.45, 0.2, 0.55), "trim": Color(0.85, 0.7, 0.3), "sash": Color(0.9, 0.78, 0.25), "beard": Color(0.35, 0.25, 0.18), "hair": Color(0.3, 0.2, 0.12), "hat": &"crown"}
 const JONATHAN: Dictionary = {"robe": Color(0.5, 0.2, 0.3), "trim": Color(0.85, 0.7, 0.35), "hair": Color(0.32, 0.18, 0.1), "sash": Color(0.85, 0.7, 0.35), "short": true}
@@ -713,7 +715,7 @@ static func _news(s: Story) -> void:
 	if s.step == 2:
 		# Alone with his harp on a stone, his men a little way off.
 		s.put("", Kit3D.boulder(0.78, Color(0.5, 0.49, 0.48)), Vector2(955, 850), 0.0, 0.0)
-		var d: Node3D = s.person("david", WARRIOR, MAN, Vector2(960, 868), 0.35)
+		var d: Node3D = s.person("david", GROWN, MAN, Vector2(960, 868), 0.35)
 		Props3D.sit(d, 0.46, MAN)
 		var harp: Node3D = Kit3D.harp_model(0.62)
 		harp.name = "Harp"
@@ -721,7 +723,7 @@ static func _news(s: Story) -> void:
 		harp.rotation = Vector3(-0.1, 0.45, 0.0)
 		(d.get_node("Body") as Node3D).add_child(harp)
 	else:
-		s.person("david", WARRIOR, MAN, Vector2(800, 860), 1.0)
+		s.person("david", GROWN, MAN, Vector2(800, 860), 1.0)
 	for i in 4:
 		var at: Vector2 = Vector2(600 - 130 * i, 800 + 30 * (i % 2)) if s.step < 2 else Vector2(330 + 130 * i + (620 if i > 1 else 0), 720 + 20 * (i % 2))
 		var look: Dictionary = {"robe": [Color(0.42, 0.38, 0.32), Color(0.36, 0.4, 0.38)][i % 2], "armor": Color(0.36, 0.28, 0.2), "beard": Color(0.2, 0.14, 0.1)}

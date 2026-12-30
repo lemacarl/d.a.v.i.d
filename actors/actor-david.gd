@@ -8,10 +8,10 @@ const STAFF: Color = Color(0.5, 0.33, 0.15)
 
 var radius: float = 30.0
 ## &"" for the shepherd (staff and sling); &"fugitive" once he runs from Saul (Chapter 3): a dark cloak and
-## a spear, no staff; &"court" in Saul's palace: nothing in his hands; &"mighty" for one of his mighty men
+## a spear, no staff; &"court" in Saul's palace (3.2): the same clothes, nothing in his hands; &"mighty" for one of his mighty men
 ## (4.4b): armour and a helmet in the 3D view; &"king" from Chapter 4: a crown and a long robe. Set before the 3D view attaches (param `costume`).
 var costume: StringName = &""
-## How much bigger than usual the 3D view draws him, for stages with large figures (4.4). Set before it attaches.
+## How much bigger than usual the 3D view draws him, for stages with large figures (3.2, 4.4). Set before it attaches.
 var tall: float = 1.0
 ## A spear in his hand whatever he wears (param `spear`).
 var armed: bool = false
