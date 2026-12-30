@@ -38,6 +38,8 @@ var arrows: Array[ActorArrow] = []
 var arrow_hits: int = 0
 ## Blows that rang off a shield.
 var blocked: int = 0
+## Id of a passing tip on the screen: the goal comes back after it.
+var _tip_id: String = "-"
 var _archer_near: float = 330.0
 var _archer_far: float = 760.0
 var _aim_sec: float = 1.1
@@ -238,8 +240,17 @@ func _alarm_line_step(delta: float) -> void:
 	if _alarm_left <= 0.0:
 		return
 	_alarm_left -= delta
-	if _alarm_left <= 0.0 and [def.param_string("alarmLine", "-"), def.param_string("archerLine", "-")].has(str(_prompt_line.get("id", ""))):
+	if _alarm_left <= 0.0 and [def.param_string("alarmLine", "-"), def.param_string("archerLine", "-"), _tip_id].has(str(_prompt_line.get("id", ""))):
 		show_prompt(_goal_prompt())
+
+
+## Shows a tip for a while (`key`: param key of a ui line). Nothing where the stage has no such line.
+func show_tip(key: String) -> void:
+	if def.param_string(key).is_empty() or _alarm_left > 0.0 and _tip_id == def.param_string(key):
+		return
+	_tip_id = def.param_string(key)
+	_alarm_left = ALARM_LINE_SEC
+	show_prompt(key)
 
 
 ## Override: the param key of the prompt that names what to do now.

@@ -375,7 +375,8 @@ class Basket extends Mirror3D:
 ## 4.3: Jerusalem on its hill. A long wall with battlements and towers, a gate with two doors, houses
 ## climbing the hill behind it, and Jebusites on the wall who laugh and drop rocks.
 class City extends Mirror3D:
-	const HIGH: float = 1.12
+	## The wall in men: high enough to look down from, and the gate (0.93 of it) higher than a king with his crown.
+	const HIGH: float = 1.42
 	var _doors: Array[Node3D] = []
 	var _men: Array[Node3D] = []
 	var _flag: Node3D = null
@@ -412,7 +413,7 @@ class City extends Mirror3D:
 			for i in 46:
 				pen.box("line", Vector3(side * rng.randf_range(half + 1.0 * u, end), rng.randf_range(0.1, 0.92) * h, 0.004), Vector3(rng.randf_range(0.16, 0.34) * u, 0.1 * u, 0.02 * u), Vector3.ZERO, true, Vector2.ONE, false)
 			# The gate tower, and two more along the wall.
-			for t in [[half + 0.42 * u, 0.84, 1.45, 0.2], [half + 3.6 * u, 1.0, 1.35, 0.3], [half + 6.9 * u, 1.0, 1.35, 0.3]]:
+			for t in [[half + 0.42 * u, 0.84, 1.36, 0.2], [half + 3.6 * u, 1.0, 1.25, 0.3], [half + 6.9 * u, 1.0, 1.25, 0.3]]:
 				var tx: float = side * float(t[0])
 				var tw: float = float(t[1]) * u
 				var th: float = float(t[2]) * h
@@ -422,18 +423,18 @@ class City extends Mirror3D:
 					pen.box("top", Vector3(tx + (float(i) - 1.0) * tw * 0.36, th + 0.1 * u, out - 0.09 * u), Vector3(tw * 0.24, 0.24 * u, 0.18 * u))
 				pen.box("dark", Vector3(tx, th * 0.66, out), Vector3(0.1 * u, 0.34 * u, 0.03 * u))
 		# The way in, dark behind the doors, under a lintel with battlements.
-		pen.box("dark", gate + Vector3(0, h * 0.4, -deep * 0.8), Vector3(half * 2.0, h * 0.8, 0.05), Vector3.ZERO, false)
-		pen.box("wall", Vector3(0, h * 0.98, -deep * 0.35), Vector3(half * 2.0, h * 0.42, deep * 0.8))
+		pen.box("dark", gate + Vector3(0, h * 0.47, -deep * 0.8), Vector3(half * 2.0, h * 0.94, 0.05), Vector3.ZERO, false)
+		pen.box("wall", Vector3(0, h * 1.04, -deep * 0.35), Vector3(half * 2.0, h * 0.22, deep * 0.8))
 		for i in 3:
-			pen.box("top", Vector3((float(i) - 1.0) * half * 0.62, h * 1.19 + 0.12 * u, 0.0), Vector3(0.26 * u, 0.26 * u, 0.18 * u))
+			pen.box("top", Vector3((float(i) - 1.0) * half * 0.62, h * 1.15 + 0.12 * u, 0.0), Vector3(0.26 * u, 0.26 * u, 0.18 * u))
 		n.add_child(Ink3D.instance(pen.painted({"wall": stone, "tower": stone.lightened(0.07), "top": stone.lightened(0.14), "line": stone.darkened(0.12), "dark": Color(0.13, 0.1, 0.09)}), false))
 		for side in [-1.0, 1.0]:
 			var hinge: Node3D = Node3D.new()
 			hinge.position = Vector3(side * half * 0.96, 0, -0.16 * u)
 			var door: Ink3D.Pen = Ink3D.Pen.new()
-			door.box("wood", Vector3(-side * half * 0.47, h * 0.38, 0), Vector3(half * 0.94, h * 0.76, 0.1 * u))
+			door.box("wood", Vector3(-side * half * 0.47, h * 0.455, 0), Vector3(half * 0.94, h * 0.91, 0.1 * u))
 			for i in 3:
-				door.box("iron", Vector3(-side * half * 0.47, h * (0.14 + 0.24 * float(i)), 0.055 * u), Vector3(half * 0.9, 0.06 * u, 0.02 * u))
+				door.box("iron", Vector3(-side * half * 0.47, h * (0.16 + 0.29 * float(i)), 0.055 * u), Vector3(half * 0.9, 0.06 * u, 0.02 * u))
 			hinge.add_child(Ink3D.instance(door.painted({"wood": Color(0.45, 0.29, 0.16), "iron": Color(0.25, 0.22, 0.22)})))
 			hinge.set_meta(&"side", side)
 			n.add_child(hinge)

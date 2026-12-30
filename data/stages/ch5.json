@@ -75,7 +75,8 @@
             "rally": 2
           },
           { "kind": "act", "prompt": "takeLine", "prop": "golden-shields", "points": [[1640, 560]], "sfx": "pickup" }
-        ]
+        ],
+        "guardedLine": "c4-5p-tut-first"
       },
       "references": ["2 Sam 8:3-8"],
       "events": {
@@ -187,7 +188,8 @@
             "sfx": "horn",
             "crowd": { "look": "edomite", "men": 6 }
           }
-        ]
+        ],
+        "guardedLine": "c4-5p-tut-first"
       },
       "references": ["1 Chr 18:12-13"],
       "events": {
@@ -352,7 +354,8 @@
             "nextAt": 3,
             "groups": [{"men": {"spear": 3}}, {"men": {"spear": 3}}]
           }
-        ]
+        ],
+        "guardedLine": "c4-5p-tut-first"
       },
       "references": ["2 Sam 10:6-14"],
       "events": {

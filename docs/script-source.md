@@ -433,10 +433,11 @@ A banner goes up when the gate shuts and again when it opens from inside. If Dav
 The fortress of Zion (its own stage, 4-3-zion). Inside the gate two shield men come, one after the other: the first shields in the game. A shield stops every hit from the front, but drops for a moment right after the man strikes. Then the leader of the guards fights with one more shield man beside him; he takes four hits.
 UI: His shield stops your spear! Strike right after he does!
 UI (the leader comes): Drive the leader of the guards away!
+UI (a captain or leader stands behind his men): Drive off his men first. Then strike him!
 UI (Lamb): Walk to the tower of Zion.
 Leader of the guards: You came through the water shaft? Impossible!
 David: The LORD opened the way for us!
-David's banner goes up on the tower.
+David's banner goes up beside the tower.
 Narrator: David took the stronghold of Zion. It became the city of David. (2 Sam 5:7)
 
 ### 4.4 Stage 2 — water from Bethlehem
@@ -447,6 +448,7 @@ UI (with the water): Carry the water home to David, at the cave on the left!
 Two archers stand by the well and shoot along red lanes, while the player draws the water and on the way home. A banner goes up when the jug is full.
 Narrator: The Philistines heard David was king. They came for him. (2 Sam 5:17)
 UI (the first archer aims): Archers! Step out of the red lane!
+UI (a soldier stands beside the well): Drive the soldiers away from the well first!
 Narrator: The Philistines held Bethlehem, and David was in his stronghold. (2 Sam 23:14)
 David: Oh, for a drink from the well of Bethlehem by the gate! (2 Sam 23:15)
 UI: Fight your way to the well and stand beside it to draw the water!

@@ -297,7 +297,8 @@ func _draw() -> void:
 	if glow:
 		draw_arc(Vector2(-18, -50), 56.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.25, 0.95), 8.0)
 		draw_circle(Vector2(-18, -50), 56.0, Color(1.0, 0.85, 0.25, 0.3 if open_left <= 0.0 else 0.55))
-	elif open_left > 0.0:
+	elif open_left > 0.0 and lane_px >= 0.0:
+		# Now he can be hit. (The men of the shield wall have lane_px -1: only the glowing one gives way.)
 		draw_arc(Vector2(0, 6), 44.0, 0.0, TAU, 32, Color(0.5, 1.0, 0.5, 0.9), 6.0)
 	if lunge and state == State.WINDUP:
 		_draw_lane()

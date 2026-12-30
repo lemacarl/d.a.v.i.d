@@ -14,6 +14,10 @@ extends StageFight
 const REST_SEC: float = 2.2
 ## The next part waits no longer than this for the lines to end.
 const REST_MAX_SEC: float = 16.0
+## The lines at the start of the battle may take longer. Till they end the hero stays near his place, and OK
+## goes on to the next line.
+const OPENING_MAX_SEC: float = 60.0
+const OPENING_PX: float = 170.0
 const KINDS: Dictionary = {
 	"fight": preload("res://stages/war/war-fight.gd"),
 	"wall": preload("res://stages/war/war-wall.gd"),
@@ -26,6 +30,8 @@ const KINDS: Dictionary = {
 	"giant": preload("res://stages/war/war-giant.gd"),
 	"sneak": preload("res://stages/war/war-sneak.gd"),
 }
+
+signal line_skipped
 
 var parts: Array = []
 var part: int = 0
@@ -43,6 +49,8 @@ var _ward_sec: float = 0.8
 var captain: ActorSoldier = null
 var parts_lost: int = 0
 var _strip: Vector2 = Vector2(FIELD.position.y + 40.0, FIELD.end.y - 20.0)
+## People walk no farther right than this (param `right`: tents and walls begin there).
+var _right: float = FIELD.end.x
 var _marker: ActorGoalMarker = null
 var _badge: Node2D = null
 var _boss_bar: ActorMeter = null
@@ -55,6 +63,8 @@ var _told: Dictionary = {}
 var _rocks: Array[ColorRect] = []
 var _set: String = ""
 var _veil: ColorRect = null
+var _opening: bool = false
+var _from: Vector2 = Vector2.ZERO
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -63,6 +73,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	foe_share = clampf(def.param_float("foeShare", 1.0), 0.1, 1.0)
 	_spear_cooldown = def.param_float("jabSec", _spear_cooldown)
 	_ward_sec = def.param_float("wardSec", 0.8)
+	_right = def.param_float("right", FIELD.end.x)
 	job = null
 	props.clear()
 	_rocks.clear()
@@ -100,6 +111,11 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 			def.params["set"] = parts[i]["set"]
 		if (parts[i] as Dictionary).has("hero"):
 			def.params["costume"] = parts[i]["hero"]
+	if from > 0 and not (parts[from] as Dictionary).has("start"):
+		# He gets up beside the banner he reached.
+		david.position = _keep_in(spot((parts[from] as Dictionary).get("banner"), david.position) + Vector2(130, 90))
+		for i in allies.size():
+			allies[i].position = _keep_in(david.position + _ally_slot(i))
 	_lay_out(from)
 	world.move_child(david, -1)
 
@@ -110,6 +126,8 @@ func _on_begin() -> void:
 	if part == 0:
 		_apply_visuals(play_event(&"enter"))
 	_announce()
+	_opening = part == 0 and not _quiet
+	_from = david.position
 
 
 ## Parameters of the part that is played now.
@@ -149,6 +167,8 @@ func _lay_out(i: int) -> void:
 		david.costume = hero
 		david.queue_redraw()
 	if c.has("start"):
+		if david.position.distance_to(spot(c["start"], david.position)) > 200.0 and job != null:
+			_veil.modulate.a = 1.0
 		david.position = spot(c["start"], david.position)
 		david.set_facing(Vector2.RIGHT if david.position.x < 960.0 else Vector2.LEFT)
 	david.visible = true
@@ -251,6 +271,7 @@ func tell(event: StringName) -> void:
 
 func on_lines_drained() -> void:
 	_quiet = true
+	_opening = false
 	restore_prompt()
 
 
@@ -264,8 +285,10 @@ func _step(delta: float) -> void:
 		_rest_t += delta
 		_arrows_step(delta)
 		_allies_step(delta)
-		if not enemies_enabled() or (_rest_t >= REST_SEC and _quiet) or _rest_t >= REST_MAX_SEC:
+		var most: float = OPENING_MAX_SEC if _opening else REST_MAX_SEC
+		if (_quiet and (_rest_t >= REST_SEC or not enemies_enabled())) or _rest_t >= most:
 			resting = false
+			_opening = false
 			job.enter()
 	else:
 		job.step(delta)
@@ -312,6 +335,7 @@ func _update_marker() -> void:
 func _keep_in(p: Vector2) -> Vector2:
 	var q: Vector2 = super(p)
 	q.y = clampf(q.y, _strip.x, _strip.y)
+	q.x = minf(q.x, _right)
 	return _round_rocks(q) if not covers.is_empty() else q
 
 
@@ -320,6 +344,8 @@ func _move_david(delta: float) -> void:
 		return
 	super(delta)
 	david.position = job.bound(_keep_in(david.position))
+	if _opening:
+		david.position = _from + (david.position - _from).limit_length(OPENING_PX)
 
 
 func walk_speed() -> float:
@@ -329,6 +355,9 @@ func walk_speed() -> float:
 func on_action_tap() -> void:
 	if _finished:
 		return
+	if _opening:
+		line_skipped.emit()
+		return
 	if job.act():
 		return
 	if job.may_strike():
@@ -336,6 +365,8 @@ func on_action_tap() -> void:
 
 
 func _goal_prompt() -> String:
+	if captain != null and captain.guarded and not def.param_string("guardedLine").is_empty():
+		return "guardedLine"
 	return job.prompt()
 
 
@@ -403,7 +434,11 @@ func _captain_step() -> void:
 		request_sfx(&"thud")
 		job.rally(_rally_men)
 		men = _rally_men
+	var was: bool = captain.guarded
 	captain.guarded = men > 0
+	if was != captain.guarded and _alarm_left <= 0.0:
+		show_prompt(_goal_prompt())
+	_boss_bar.color = Color(0.6, 0.6, 0.6) if captain.guarded else Color(0.95, 0.55, 0.25)
 	_boss_bar.visible = true
 	_boss_bar.position = captain.position + Vector2(0, -215)
 	_boss_bar.value = float(captain.courage) / float(_boss_max)
@@ -413,6 +448,11 @@ func _captain_step() -> void:
 
 func _can_engage(s: ActorSoldier) -> bool:
 	return not resting and FIELD.grow(-10.0).has_point(s.position) and not (s == captain and s.guarded) and job.engages(s)
+
+
+## A captain behind his men and a man who cannot be hurt now draw no blow.
+func _spear_enemies() -> Array[Node2D]:
+	return super().filter(func(e: Node2D) -> bool: return not (e as ActorSoldier).guarded)
 
 
 func _may_shoot(s: ActorSoldier) -> bool:

@@ -97,10 +97,10 @@
         "turnOnDavidPx": 330,
         "allies": 2,
         "allyHitSec": 5.0,
-        "strip": [360, 880],
+        "strip": [400, 880],
         "look": "jebusite",
         "set": "zion",
-        "winBanner": [1330, 330],
+        "winBanner": [1300, 440],
         "goalLine": "c4-3z-tut-shield",
         "leaderLine": "c4-3z-tut-leader",
         "lambLine": "c4-3z-tut-lamb",
@@ -111,27 +111,29 @@
             "banner": [230, 560],
             "lamb": [800, 620],
             "nextAt": 0,
-            "groups": [{"men": {"shield": 1}}, {"men": {"shield": 1, "spear": 1}}, {"men": {"shield": 1, "spear": 2}}]
+            "groups": [{"men": {"shield": 1}}, {"men": {"shield": 1}}]
           },
           {
             "kind": "fight",
             "prompt": "leaderLine",
             "shieldPrompt": "goalLine",
             "banner": [230, 560],
-            "lamb": [1300, 560],
+            "lamb": [1490, 480],
             "nextAt": 1,
-            "captainAt": [1480, 500],
+            "captainAt": [1450, 540],
             "captainHits": 4,
             "rallies": 1,
             "rally": 2,
-            "groups": [{"men": {"captain": 1, "shield": 2}}]
+            "groups": [{"men": {"captain": 1, "shield": 1}, "event": "leader"}],
+            "story": ["leader"]
           }
-        ]
+        ],
+        "guardedLine": "c4-5p-tut-first"
       },
       "references": ["2 Sam 5:7"],
       "events": {
         "enter": [],
-        "part-2": [{"type": "dialogue", "line": "c4-3z-leader"}],
+        "leader": [{"type": "dialogue", "line": "c4-3z-leader"}],
         "win": [{"type": "dialogue", "line": "c4-3z-david"}, {"type": "narration", "line": "c4-3-narr"}]
       },
       "win": { "kind": "task-done" },
@@ -185,7 +187,8 @@
         "alarmLine": "c4-4w-tut-fight",
         "homeLine": "c4-4w-tut-home",
         "archers": { "near": 0, "far": 0, "aimSec": 1.2, "restSec": 3.4, "arrowSpeed": 900, "count": 2 },
-        "archerLine": "c4-4w-tut-archers"
+        "archerLine": "c4-4w-tut-archers",
+        "guardLine": "c4-4w-tut-guard"
       },
       "events": {
         "enter": [
@@ -255,8 +258,8 @@
             "start": [420, 560],
             "banner": [230, 500],
             "lamb": [620, 540],
-            "groups": [{"men": {"spear": 3}}, {"men": {"spear": 3}}, {"men": {"spear": 3}}, {"men": {"spear": 3}}],
-            "nextAt": 2
+            "groups": [{"men": {"spear": 2}}, {"men": {"spear": 2}}, {"men": {"spear": 2}}, {"men": {"spear": 2}}],
+            "nextAt": 1
           },
           {
             "kind": "wall",
@@ -270,22 +273,25 @@
             "marchSec": 3.4,
             "openSec": 1.1,
             "breaks": 3,
-            "story": ["crack"]
+            "story": ["crack"],
+            "start": [700, 560]
           },
           {
             "kind": "fight",
             "prompt": "tentsLine",
             "banner": [760, 500],
             "lamb": [1200, 540],
-            "nextAt": 3,
-            "groups": [{"men": {"captain": 1, "spear": 4}}, {"men": {"spear": 4}}],
-            "captainAt": [1640, 440],
+            "nextAt": 2,
+            "groups": [{"men": {"captain": 1, "spear": 3}}, {"men": {"spear": 3}}],
+            "captainAt": [1300, 520],
             "captainHits": 5,
-            "rallies": 2,
+            "rallies": 1,
             "rally": 2
           },
           { "kind": "act", "prompt": "idolsLine", "prop": "idol", "sfx": "thud" }
-        ]
+        ],
+        "right": 1700,
+        "guardedLine": "c4-5p-tut-first"
       },
       "references": ["2 Sam 5:17-21"],
       "events": {
@@ -505,7 +511,8 @@
             "rally": 2,
             "groups": [{"men": {"captain": 1, "shield": 2, "spear": 1}}]
           }
-        ]
+        ],
+        "guardedLine": "c4-5p-tut-first"
       },
       "references": ["2 Sam 5:24-25"],
       "events": { "enter": [], "part-2": [{"type": "dialogue", "line": "c4-6c-men"}], "win": [{"type": "narration", "line": "c4-6c-narr"}] },

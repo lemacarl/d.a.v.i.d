@@ -251,4 +251,4 @@ func may_rally() -> bool:
 
 func on_blocked(s: ActorSoldier, _from: Vector2) -> void:
 	if s.kind == &"shield" and cfg.has("shieldPrompt"):
-		war.show_prompt(str(cfg["shieldPrompt"]))
+		war.show_tip(str(cfg["shieldPrompt"]))

@@ -388,6 +388,16 @@
       "id": "c4-6-card-end",
       "speaker": "ui",
       "text": "Chapter 4 complete — The King. Next: The King's Battles."
+    },
+    {
+      "id": "c4-5p-tut-first",
+      "speaker": "ui",
+      "text": "Drive off his men first. Then strike him!"
+    },
+    {
+      "id": "c4-4w-tut-guard",
+      "speaker": "ui",
+      "text": "Drive the soldiers away from the well first!"
     }
   ]
 }

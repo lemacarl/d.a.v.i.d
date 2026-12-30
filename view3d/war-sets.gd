@@ -20,7 +20,7 @@ static func show(view: View3D, place: String) -> void:
 			Sets3D.ground_plane(view.scenery, Color(0.62, 0.55, 0.42))
 			_wall(view, Color(0.74, 0.65, 0.48))
 			_houses(view)
-			put(view, tower(3.4 * man(view), Color(0.8, 0.7, 0.52)), Vector2(1500, 235))
+			put(view, tower(2.5, man(view), Color(0.8, 0.7, 0.52)), Vector2(1500, 350))
 		"camp":
 			Sets3D.look(view, &"dusk")
 			Sets3D.ground_plane(view.scenery, Color(0.42, 0.42, 0.28))
@@ -153,7 +153,7 @@ static func _wall(view: View3D, c: Color) -> void:
 
 
 static func _houses(view: View3D) -> void:
-	for q in [[Vector2(110, 330), 1.7], [Vector2(420, 262), 1.5]]:
+	for q in [[Vector2(110, 330), 1.95], [Vector2(420, 262), 1.95]]:
 		put(view, Kit3D.house(1.9 * man(view), float(q[1]) * man(view), 1.4 * man(view)), q[0])
 	_stones(view, Color(0.68, 0.6, 0.46), 1015.0)
 
@@ -169,17 +169,19 @@ static func wall_piece(h: float, c: Color) -> Node3D:
 	return n
 
 
-## A square tower with a door as high as a man, `h` high.
-static func tower(h: float, c: Color) -> Node3D:
-	var n: Node3D = Kit3D.model("war-tower", func(p: Ink3D.Pen) -> void:
+## A square tower `h` high (in metres) with a door 1.2 men high; `men` is its height in men.
+static func tower(men: float, u: float, c: Color) -> Node3D:
+	var h: float = men * u
+	var d: float = 1.2 / men
+	var n: Node3D = Kit3D.model("war-tower|%.2f" % men, func(p: Ink3D.Pen) -> void:
 		p.box("c", Vector3(0, 0.45, 0), Vector3(0.52, 0.9, 0.46), Vector3.ZERO, true, Vector2(0.9, 0.9))
 		p.box("c", Vector3(0, 0.9, 0), Vector3(0.54, 0.06, 0.48))
 		for x in [-0.2, 0.0, 0.2]:
 			p.box("c", Vector3(x, 0.97, 0.2), Vector3(0.11, 0.09, 0.08))
-		p.box("dark", Vector3(0, 0.17, 0.231), Vector3(0.17, 0.34, 0.012))
-		p.box("trim", Vector3(0, 0.355, 0.235), Vector3(0.23, 0.035, 0.03))
+		p.box("dark", Vector3(0, d * 0.5, 0.231), Vector3(0.21, d, 0.012))
+		p.box("trim", Vector3(0, d + 0.015, 0.235), Vector3(0.27, 0.035, 0.03))
 		for x in [-0.12, 0.12]:
-			p.box("dark", Vector3(x, 0.63, 0.214), Vector3(0.05, 0.11, 0.012)), {"c": c, "trim": c.darkened(0.25), "dark": Color(0.2, 0.14, 0.1)})
+			p.box("dark", Vector3(x, 0.72, 0.21), Vector3(0.05, 0.1, 0.012)), {"c": c, "trim": c.darkened(0.25), "dark": Color(0.2, 0.14, 0.1)})
 	n.scale = Vector3.ONE * h
 	return n
 
@@ -190,7 +192,7 @@ static func _side_gate(view: View3D, c: Color) -> void:
 	for y in [90.0, 210.0, 880.0, 1000.0]:
 		put(view, wall_piece(2.0 * m, c), Vector2(1845, y), -PI * 0.5)
 	for y in [330.0, 760.0]:
-		put(view, tower(2.7 * m, c.lightened(0.06)), Vector2(1845, y), -PI * 0.5)
+		put(view, tower(2.7, m, c.lightened(0.06)), Vector2(1845, y), -PI * 0.5)
 	var arch: Node3D = Kit3D.model("war-gate", func(p: Ink3D.Pen) -> void:
 		p.box("c", Vector3(0, 1.85, 0), Vector3(1.9, 0.5, 0.45))
 		p.box("dark", Vector3(0, 0.8, -0.15), Vector3(1.7, 1.6, 0.05)), {"c": c, "dark": Color(0.24, 0.17, 0.12)})
