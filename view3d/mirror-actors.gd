@@ -31,7 +31,14 @@ static func thrust_spear(root: Node3D, k: float, height: float) -> void:
 
 
 class David extends Mirror3D:
+	## What he wears now: the player becomes someone else inside some battles.
+	var _worn: StringName = &""
+
 	func build() -> Node3D:
+		_worn = (src as ActorDavid).costume
+		var other: Node3D = MirrorWar.hero(_worn, k())
+		if other != null:
+			return other
 		if (src as ActorDavid).costume == &"mighty":
 			var m: Node3D = Kit3D.person({"height": 1.05 * k(), "robe": Color(0.3, 0.5, 0.35), "armor": Color(0.62, 0.55, 0.38), "hat": &"helmet", "beard": Color(0.25, 0.16, 0.1), "spear": true})
 			Kit3D.blob_shadow(m, 0.3 * k())
@@ -60,9 +67,16 @@ class David extends Mirror3D:
 		return n
 
 	func update(_d: float) -> void:
+		if (src as ActorDavid).costume != _worn:
+			rebuild()
 		var f: Vector2 = (src as ActorDavid).facing
 		if speed_px < 5.0 and f.length_squared() > 0.01:
 			yaw = lerp_angle(yaw, view.yaw_for(feet(), f), 0.2)
+		node.position.y += (src as ActorDavid).lift * k()
+		if (src as ActorDavid).bent and _body != null:
+			_body.rotation.x = 0.55 + 0.05 * sin(view.clock * 9.0)
+		elif _body != null and _worn == &"old-king":
+			_body.rotation.x = 0.0
 		if (src as ActorDavid).has_spear():
 			MirrorActors.thrust_spear(node, (src as ActorDavid).thrust, 1.0 * k())
 
@@ -420,7 +434,11 @@ class Scout extends Mirror3D:
 			return g
 		var o: Dictionary = {"height": 1.0 * k(), "robe": Color(0.55, 0.22, 0.2), "hat": &"helmet", "hat_color": Color(0.75, 0.65, 0.32), "spear": true}
 		var s: ActorSoldier = src as ActorSoldier
-		match s.look if s != null else &"":
+		var kind: StringName = s.kind if s != null else &""
+		var who: StringName = s.look if s != null else &""
+		if MirrorWar.LOOKS.has(who) or who == &"golden":
+			o.merge(MirrorWar.LOOKS[&"syrian" if who == &"golden" else who], true)
+		match who:
 			&"raider":
 				o.merge({"robe": Color(0.42, 0.2, 0.22), "hat": &"wrap", "hat_color": Color(0.82, 0.74, 0.55), "beard": Color(0.15, 0.1, 0.08)}, true)
 			&"jebusite":
@@ -429,7 +447,16 @@ class Scout extends Mirror3D:
 				o.merge({"robe": Color(0.6, 0.2, 0.16), "armor": Color(0.68, 0.56, 0.32), "shield": true}, true)
 			&"israel":
 				o.merge({"robe": Color(0.24, 0.42, 0.66), "hat_color": Color(0.7, 0.7, 0.74), "beard": Color(0.2, 0.14, 0.1), "shield": true}, true)
+		if kind == &"shield" or kind == &"archer" or kind == &"captain":
+			o["shield"] = false
+			o["spear"] = kind != &"archer"
+			o["short"] = true
+			if kind == &"captain" and who == &"shobach":
+				o["height"] = 1.12 * k()
+			elif kind == &"captain":
+				o.merge({"height": 1.1 * k(), "armor": Color(0.78, 0.62, 0.28), "hat": &"helmet", "hat_color": Color(0.85, 0.7, 0.3)}, true)
 		var n: Node3D = Kit3D.person(o)
+		MirrorWar.gear(n, kind, who, float(o["height"]))
 		Kit3D.blob_shadow(n, 0.3 * k())
 		return n
 
@@ -437,6 +464,8 @@ class Scout extends Mirror3D:
 ## A soldier who hunts David (3.2b, 3.5): he faces where he looks, thrusts his spear, and sits dizzy.
 class Soldier extends Scout:
 	var _dizzy: Node3D = null
+	## Who he is now: the same actor comes back as another man in long battles.
+	var _who: String = ""
 
 	func _init(s: CanvasItem, v: View3D) -> void:
 		super(s, v)
@@ -445,10 +474,19 @@ class Soldier extends Scout:
 	func build() -> Node3D:
 		var n: Node3D = super()
 		_dizzy = MirrorActors.dizzy(n, 0.95 * k())
+		_who = _key()
 		return n
+
+	func feet() -> Vector2:
+		return super() + (src as ActorSoldier).slide
+
+	func _key() -> String:
+		return "%s|%s" % [(src as ActorSoldier).look, (src as ActorSoldier).kind]
 
 	func update(_d: float) -> void:
 		var s: ActorSoldier = src as ActorSoldier
+		if src.is_visible_in_tree() and _key() != _who:
+			rebuild()
 		yaw = lerp_angle(yaw, view.yaw_for(feet(), s.away if s.state == ActorSoldier.State.FLEE else s.heading), 0.25)
 		node.rotation.y = yaw
 		var down: bool = s.state == ActorSoldier.State.DOWN
@@ -456,10 +494,14 @@ class Soldier extends Scout:
 		_dizzy.rotation.y = view.clock * 4.0
 		_body.rotation.x = -0.5 if down else 0.0
 		_body.scale.y = 0.72 if down else 1.0
+		node.position.y = s.lift * k()
 		var wind: float = 0.0
 		if s.state == ActorSoldier.State.WINDUP:
 			wind = 0.35
-		MirrorActors.thrust_spear(node, maxf(s.thrust, wind), 1.0 * k())
+		if s.kind != &"archer":
+			MirrorActors.thrust_spear(node, maxf(s.thrust, wind), 1.0 * k())
+		if s.kind != &"":
+			MirrorWar.pose_gear(node, s, 1.0 * k(), view.clock)
 
 
 class GlowStone extends Mirror3D:

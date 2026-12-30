@@ -77,6 +77,10 @@ static func build(view: View3D, stage: Node) -> void:
 			else:
 				ground_plane(view.scenery, Color(0.56, 0.5, 0.35))
 				scatter_grass(view, view.scenery, Rect2(60, 420, 1800, 600), 60, Color(0.42, 0.48, 0.26))
+		"war":
+			# The stage's backdrop cue names the place (on_cue).
+			field_camera(view)
+			on_cue(view, str((stage.get("backdrop") as Node).get_meta(&"cue", "war-rephaim")))
 		"patience":
 			view.set_camera_horizon(45.0, 470.0, 2.2)
 			look(view, &"dawn")
@@ -111,6 +115,9 @@ static func field_camera(view: View3D) -> void:
 
 ## A visual cue of the stage (from its backdrop). Cutscene cues pick a diorama and a light.
 static func on_cue(view: View3D, cue: String) -> void:
+	if cue.begins_with("war-"):
+		WarSets.show(view, cue.trim_prefix("war-"))
+		return
 	if cue == "long-table-palace":
 		_enter_palace(view)
 		return

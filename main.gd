@@ -285,7 +285,7 @@ func _on_pause_mode(mode: RunModel.Mode) -> void:
 	_close_pause(false)
 	SaveData.set_mode(RunModel.mode_key(mode))
 	RunState.set_mode(mode)
-	RunState.restart_stage()
+	RunState.restart_stage(true)
 
 
 func _on_pause_quit() -> void:

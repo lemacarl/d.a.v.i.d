@@ -107,6 +107,7 @@ func load_stage(def: StageDef) -> void:
 	s.spared.connect(_on_spared)
 	s.heal_requested.connect(RunState.heal)
 	s.grant_requested.connect(RunState.apply_grant)
+	s.part_reached.connect(RunState.reach_part)
 	s.stone_collected.connect(RunState.add_stones.bind(1))
 	s.stone_spent.connect(RunState.spend_stone)
 	s.counter_changed.connect(_hud.set_counter)

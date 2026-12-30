@@ -246,7 +246,7 @@ func _sounds_and_visuals(t: TestRunner) -> void:
 	var p2: Array = _make(RunModel.Mode.NORMAL)
 	(p2[0] as StagePatience).gold_light_requested.connect(func(tx: String, _r: String, _sec: float, _id: StringName) -> void: gold.append(tx))
 	(p2[0] as StagePatience).begin()
-	t.eq(p2[1]["ids"], [&"c4-4-david", &"c4-4-tut"], "David's line plays on entering, then the prompt")
+	t.eq(p2[1]["ids"], [&"c4-4-tut"], "the prompt plays on entering (David asked at 4-6-behind)")
 	t.eq(gold.size(), 1, "the gold-light line plays on entering")
 
 

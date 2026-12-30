@@ -1,0 +1,763 @@
+{
+  "schemaVersion": 1,
+  "stages": [
+    {
+      "id": "5-1-zobah",
+      "scriptRef": "5.1",
+      "chapter": 5,
+      "type": "war",
+      "title": "The chariots of Zobah",
+      "params": {
+        "costume": "king",
+        "spear": true,
+        "walkSpeed": 290,
+        "soldierSpeed": 150,
+        "chaseSpeed": 215,
+        "courage": 3,
+        "attackersMax": 2,
+        "windupSec": 0.7,
+        "jabSec": 0.55,
+        "turnOnDavidPx": 330,
+        "allies": 2,
+        "allyHitSec": 5.0,
+        "strip": [255, 880],
+        "look": "syrian",
+        "set": "zobah",
+        "rocks": [[640, 360, 62], [1000, 690, 66], [1380, 400, 60]],
+        "archers": { "near": 330, "far": 900, "aimSec": 1.1, "restSec": 2.6, "arrowSpeed": 950 },
+        "goalLine": "c5-1-tut",
+        "rocksLine": "c5-1-tut-rocks",
+        "stuckLine": "c5-1-tut-stuck",
+        "behindLine": "c5-1-tut-behind",
+        "guardLine": "c5-1-tut-guard",
+        "takeLine": "c5-1-tut-take",
+        "walkLine": "c4-5p-tut-follow",
+        "lambLine": "c5-1-tut-take",
+        "parts": [
+          {
+            "kind": "fight",
+            "start": [400, 560],
+            "banner": [210, 470],
+            "lamb": [620, 560],
+            "nextAt": 2,
+            "groups": [{"men": {"archer": 1, "spear": 2}}, {"men": {"spear": 2}}, {"men": {"archer": 1, "spear": 2}}]
+          },
+          {
+            "kind": "fight",
+            "prompt": "rocksLine",
+            "stuckPrompt": "stuckLine",
+            "banner": [210, 470],
+            "lamb": [880, 500],
+            "chariots": { "count": 3, "speed": 820, "warnSec": 1.35, "crew": 2, "look": "syrian" }
+          },
+          {
+            "kind": "fight",
+            "prompt": "rocksLine",
+            "stuckPrompt": "stuckLine",
+            "banner": [210, 470],
+            "lamb": [1120, 560],
+            "nextAt": 3,
+            "from": "left",
+            "chariots": { "count": 1, "speed": 900, "warnSec": 1.3, "crew": 2, "look": "syrian", "crashes": 2, "gapSec": 2.2, "firstSec": 6.0 },
+            "groups": [{"men": {"spear": 4}, "event": "behind", "prompt": "behindLine"}, {"men": {"spear": 4}}],
+            "story": ["behind"]
+          },
+          {
+            "kind": "fight",
+            "prompt": "guardLine",
+            "banner": [760, 560],
+            "lamb": [1400, 560],
+            "look": "golden",
+            "nextAt": 1,
+            "groups": [{"men": {"shield": 2}}, {"men": {"captain": 1, "shield": 2}}],
+            "captainAt": [1620, 540],
+            "captainHits": 5,
+            "rallies": 1,
+            "rally": 2
+          },
+          { "kind": "act", "prompt": "takeLine", "prop": "golden-shields", "points": [[1640, 560]], "sfx": "pickup" }
+        ],
+        "guardedLine": "c4-5p-tut-first"
+      },
+      "references": ["2 Sam 8:3-8"],
+      "events": {
+        "enter": [{"type": "narration", "line": "c5-1-narr"}, {"type": "dialogue", "line": "c5-1-david-trust"}],
+        "part-2": [{"type": "dialogue", "line": "c5-1-abishai"}],
+        "behind": [{"type": "narration", "line": "c5-1-narr-syrians"}],
+        "part-4": [{"type": "dialogue", "line": "c5-1-david-firm"}],
+        "win": [{"type": "narration", "line": "c5-1-narr-safe"}, {"type": "narration", "line": "c5-1-narr-shields"}]
+      },
+      "win": { "kind": "task-done" },
+      "lose": [{"cond": "hearts-zero"}],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
+      "modes": {
+        "shepherd": {
+          "params": {
+            "foeShare": 0.5,
+            "courage": 1,
+            "attackersMax": 2,
+            "wardSec": 0.0,
+            "windupSec": 0.9,
+            "soldierSpeed": 110,
+            "chaseSpeed": 210,
+            "breathCost": 0.1
+          }
+        }
+      },
+      "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["a-banner-for-those-who-fear-you", "joabs-brother", "over-the-hot-sand"],
+        "lamb": ["how-good-together", "over-the-hot-sand", "song-of-the-lilies"]
+      },
+      "next": "5-2-salt"
+    },
+    {
+      "id": "5-2-salt",
+      "scriptRef": "5.2",
+      "chapter": 5,
+      "type": "war",
+      "title": "The Valley of Salt",
+      "params": {
+        "costume": "king",
+        "spear": true,
+        "walkSpeed": 290,
+        "soldierSpeed": 150,
+        "chaseSpeed": 215,
+        "courage": 3,
+        "attackersMax": 3,
+        "windupSec": 0.7,
+        "jabSec": 0.55,
+        "turnOnDavidPx": 330,
+        "allies": 2,
+        "allyHitSec": 5.0,
+        "strip": [400, 880],
+        "look": "edomite",
+        "set": "salt",
+        "archers": { "near": 330, "far": 900, "aimSec": 1.25, "restSec": 2.6, "arrowSpeed": 1000 },
+        "goalLine": "c5-2-tut-run",
+        "holdLine": "c5-2-tut-hold",
+        "pushLine": "c5-2-tut-push",
+        "lostLine": "c5-2-falls",
+        "hornLine": "c5-2-tut-horn",
+        "walkLine": "c4-5p-tut-follow",
+        "blockLine": "c5-2-tut-block",
+        "lambLine": "c5-2-tut-lamb",
+        "parts": [
+          {
+            "kind": "run",
+            "start": [180, 640],
+            "banner": [960, 560],
+            "lamb": [620, 600],
+            "allies": 0,
+            "perched": true,
+            "perch": [[420, 305], [800, 300], [1180, 300], [1560, 305]],
+            "rocks": [[400, 520, 68], [640, 760, 68], [790, 520, 66], [1180, 530, 66]],
+            "goalAt": [960, 640],
+            "goalPrompt": "goalLine",
+            "nextAt": 1,
+            "groups": [{"men": {"spear": 2}}, {"men": {"spear": 2}}]
+          },
+          {
+            "kind": "hold",
+            "prompt": "holdLine",
+            "banner": [960, 560],
+            "lamb": [880, 620],
+            "sec": 90,
+            "total": 16,
+            "atOnce": 6,
+            "everySec": 5.0,
+            "pull": 0.05,
+            "jar": [420, 470],
+            "story": ["nearly"]
+          },
+          {
+            "kind": "fight",
+            "prompt": "pushLine",
+            "banner": [960, 560],
+            "lamb": [900, 680],
+            "nextAt": 3,
+            "groups": [{"men": {"captain": 1, "spear": 3}}, {"men": {"spear": 3}, "from": "left"}],
+            "captainAt": [1480, 560],
+            "captainHits": 5,
+            "rallies": 1,
+            "rally": 2
+          },
+          {
+            "kind": "act",
+            "prompt": "hornLine",
+            "banner": [960, 560],
+            "allies": 4,
+            "prop": "horn",
+            "points": [[1040, 600]],
+            "sfx": "horn",
+            "crowd": { "look": "edomite", "men": 6 }
+          }
+        ],
+        "guardedLine": "c4-5p-tut-first"
+      },
+      "references": ["1 Chr 18:12-13"],
+      "events": {
+        "enter": [{"type": "narration", "line": "c5-2-narr"}, {"type": "dialogue", "line": "c5-2-soldier"}],
+        "part-2": [{"type": "dialogue", "line": "c5-2-david-banner"}],
+        "nearly": [{"type": "dialogue", "line": "c5-2-abishai"}],
+        "win": [
+          { "type": "dialogue", "line": "c5-2-david-god" },
+          { "type": "narration", "line": "c5-2-narr-abishai" },
+          { "type": "narration", "line": "c5-2-narr-safe" }
+        ]
+      },
+      "win": { "kind": "task-done" },
+      "lose": [{"cond": "hearts-zero"}, {"cond": "banner-falls", "onLose": {"target": "restart-stage", "message": "line:c5-2-falls"}}],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
+      "modes": {
+        "shepherd": {
+          "params": {
+            "foeShare": 0.5,
+            "courage": 1,
+            "attackersMax": 2,
+            "wardSec": 0.0,
+            "windupSec": 0.9,
+            "soldierSpeed": 110,
+            "chaseSpeed": 210,
+            "breathCost": 0.1
+          }
+        }
+      },
+      "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["zibas-help", "for-jonathans-sake", "the-kings-messenger"],
+        "lamb": ["for-jonathans-sake", "the-kings-messenger", "kind-words"]
+      },
+      "next": "5-3-lo-debar"
+    },
+    {
+      "id": "5-3-lo-debar",
+      "scriptRef": "5.3",
+      "chapter": 5,
+      "type": "search",
+      "title": "Kindness to Mephibosheth",
+      "params": {
+        "walkSpeed": 240,
+        "villagers": 4,
+        "hintChain": true,
+        "villagerHintIds": ["villager-1", "villager-2", "villager-3", "villager-4"],
+        "goal": "mephibosheth-house",
+        "enemies": 0,
+        "clueLines": ["c4-7-clue-blue", "c4-7-clue-well", "c4-7-clue-feet", "c4-7-clue-two"],
+        "villagerSpots": [[0.22, 0.66], [0.36, 0.3], [0.5, 0.78], [0.68, 0.68]],
+        "houses": [
+          { "spot": [0.92, 0.42], "door": "blue" },
+          { "spot": [0.9, 0.8], "door": "blue" },
+          { "spot": [0.62, 0.42], "door": "red" },
+          { "spot": [0.34, 0.8], "door": "green" }
+        ],
+        "targetHouse": 1,
+        "landmarks": [{"kind": "tree", "spot": [0.79, 0.36]}, {"kind": "well", "spot": [0.74, 0.81]}],
+        "wrongLines": ["c4-7-wrong-1", "c4-7-wrong-2"],
+        "guideAfterWrong": 2,
+        "costume": "king"
+      },
+      "events": {
+        "enter": [{"type": "dialogue", "line": "c4-7-david-ask"}, {"type": "dialogue", "line": "c4-7-tut"}],
+        "win": [
+          { "type": "dialogue", "line": "c4-7-meph" },
+          { "type": "dialogue", "line": "c4-7-david-table" },
+          {
+            "type": "visual",
+            "cue": "long-table-palace",
+            "note": "A long table in the palace. David, his men, Mephibosheth, everyone together."
+          }
+        ]
+      },
+      "win": { "kind": "reach-goal", "goal": "mephibosheth-house" },
+      "lose": [],
+      "blessingAfter": true,
+      "modes": { "lamb": {"params": {"guideAfterWrong": 0}} },
+      "blessingCards": {
+        "normal": ["be-of-good-courage", "help-one-another", "run-to-the-horn"],
+        "lamb": ["a-true-brother", "run-to-the-horn", "trumpet-and-harp"],
+        "shepherd": ["help-one-another", "run-to-the-horn", "trumpet-and-harp"]
+      },
+      "next": "5-4-two-armies"
+    },
+    {
+      "id": "5-4-two-armies",
+      "scriptRef": "5.4",
+      "chapter": 5,
+      "type": "war",
+      "title": "Two armies at once",
+      "params": {
+        "costume": "joab",
+        "spear": true,
+        "walkSpeed": 290,
+        "soldierSpeed": 150,
+        "chaseSpeed": 215,
+        "courage": 3,
+        "attackersMax": 2,
+        "windupSec": 0.7,
+        "jabSec": 0.55,
+        "turnOnDavidPx": 330,
+        "allies": 4,
+        "allyHitSec": 5.0,
+        "strip": [230, 880],
+        "look": "syrian",
+        "set": "ammon",
+        "allyLooks": ["israel", "israel", "abishai", "israel"],
+        "archers": { "near": 330, "far": 900, "aimSec": 1.1, "restSec": 2.6, "arrowSpeed": 950 },
+        "right": 1640,
+        "gateY": [470, 610],
+        "fleeTo": { "ammonite": [1980, 540] },
+        "lostLine": "c5-4-line-breaks",
+        "goalLine": "c5-4-tut",
+        "rightLine": "c5-4-tut-right",
+        "leftLine": "c5-4-tut-left",
+        "captainLine": "c5-4-tut-captain",
+        "gateLine": "c5-4-tut-gate",
+        "lambLine": "c5-4-tut-lamb",
+        "parts": [
+          {
+            "kind": "fight",
+            "start": [960, 560],
+            "banner": [960, 440],
+            "allies": 2,
+            "right": 1230,
+            "scene": [
+              { "kind": "abishai", "at": [1440, 520], "face": "right" },
+              { "kind": "israel", "at": [1430, 680], "face": "right" },
+              { "kind": "ammonite", "at": [1580, 470] },
+              { "kind": "ammonite", "at": [1600, 590] },
+              { "kind": "ammonite", "at": [1580, 710] }
+            ],
+            "lamb": [1150, 560],
+            "from": "left",
+            "nextAt": 2,
+            "groups": [{"men": {"spear": 3}}, {"men": {"archer": 1, "spear": 1}}, {"men": {"archer": 1, "spear": 2}}]
+          },
+          {
+            "kind": "lines",
+            "prompt": "rightLine",
+            "banner": [960, 440],
+            "lamb": [1250, 560],
+            "drain": 0.05,
+            "meetSide": "right",
+            "meetEvent": "together",
+            "calls": [
+              { "side": "right", "men": 5, "look": "ammonite", "prompt": "rightLine", "after": 0 },
+              { "side": "left", "men": 5, "look": "syrian", "prompt": "leftLine", "after": 20 },
+              { "side": "right", "men": 4, "look": "ammonite", "prompt": "rightLine", "after": 16 },
+              { "side": "left", "men": 4, "look": "syrian", "prompt": "leftLine", "after": 13 }
+            ],
+            "story": ["together"]
+          },
+          {
+            "kind": "fight",
+            "prompt": "captainLine",
+            "banner": [960, 440],
+            "lamb": [1330, 560],
+            "from": "left",
+            "nextAt": 2,
+            "groups": [{"men": {"shield": 2}}, {"men": {"captain": 1, "shield": 2}}],
+            "captainAt": [380, 560],
+            "captainHits": 5,
+            "rallies": 1,
+            "rally": 2
+          },
+          {
+            "kind": "fight",
+            "prompt": "gateLine",
+            "banner": [960, 440],
+            "lamb": [1420, 560],
+            "from": "right",
+            "look": "ammonite",
+            "nextAt": 3,
+            "groups": [{"men": {"spear": 3}}, {"men": {"spear": 3}}]
+          }
+        ],
+        "guardedLine": "c4-5p-tut-first"
+      },
+      "references": ["2 Sam 10:6-14"],
+      "events": {
+        "enter": [
+          { "type": "narration", "line": "c5-4-narr-words" },
+          { "type": "narration", "line": "c5-4-narr-armies" },
+          { "type": "dialogue", "line": "c5-4-soldier" },
+          { "type": "dialogue", "line": "c5-4-joab-help" },
+          { "type": "dialogue", "line": "c5-4-joab-come" },
+          { "type": "dialogue", "line": "c5-4-joab-brave" }
+        ],
+        "together": [{"type": "dialogue", "line": "c5-4-abishai"}],
+        "part-4": [{"type": "dialogue", "line": "c5-4-joab-gate"}],
+        "win": [{"type": "narration", "line": "c5-4-narr-ran"}]
+      },
+      "win": { "kind": "task-done" },
+      "lose": [
+        { "cond": "hearts-zero" },
+        { "cond": "line-breaks", "onLose": {"target": "restart-stage", "message": "line:c5-4-line-breaks"} }
+      ],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
+      "modes": {
+        "shepherd": {
+          "params": {
+            "foeShare": 0.5,
+            "courage": 1,
+            "attackersMax": 2,
+            "wardSec": 0.0,
+            "windupSec": 0.9,
+            "soldierSpeed": 110,
+            "chaseSpeed": 210,
+            "breathCost": 0.1
+          }
+        },
+        "lamb": {
+          "params": {
+            "allies": 0,
+            "parts": [
+              {
+                "kind": "walk",
+                "start": [700, 560],
+                "banner": [960, 440],
+                "lamb": [1000, 600],
+                "scene": [{"kind": "abishai", "at": [1480, 560]}]
+              },
+              { "kind": "walk", "lamb": [1150, 560], "scene": [{"kind": "abishai", "at": [1480, 560]}] },
+              { "kind": "walk", "lamb": [1280, 560], "scene": [{"kind": "abishai", "at": [1480, 560]}] },
+              {
+                "kind": "act",
+                "prompt": "lambLine",
+                "prop": "abishai",
+                "points": [[1480, 560]],
+                "sfx": "harp",
+                "story": ["together"]
+              }
+            ]
+          }
+        }
+      },
+      "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["he-trains-my-hands", "all-israel-together", "feet-over-the-jordan"],
+        "lamb": ["through-the-waters", "feet-over-the-jordan", "harp-by-the-river"]
+      },
+      "next": "5-5-helam"
+    },
+    {
+      "id": "5-5-helam",
+      "scriptRef": "5.5",
+      "chapter": 5,
+      "type": "war",
+      "title": "The Jordan and Helam",
+      "params": {
+        "costume": "king",
+        "spear": true,
+        "walkSpeed": 290,
+        "soldierSpeed": 150,
+        "chaseSpeed": 215,
+        "courage": 3,
+        "attackersMax": 3,
+        "windupSec": 0.7,
+        "jabSec": 0.55,
+        "turnOnDavidPx": 330,
+        "allies": 3,
+        "allyHitSec": 5.0,
+        "strip": [255, 880],
+        "look": "syrian",
+        "archers": { "near": 330, "far": 900, "aimSec": 1.15, "restSec": 2.6, "arrowSpeed": 1000 },
+        "goalLine": "c5-5-tut-river",
+        "lureLine": "c5-5-tut-lure",
+        "chariotLine": "c5-5-tut-chariot",
+        "downLine": "c5-5-tut-down",
+        "shobachLine": "c5-5-tut-shobach",
+        "stuckLine": "c5-5-tut-chariot",
+        "againLine": "c5-5-tut-again",
+        "blockLine": "c5-5-tut-drive",
+        "walkLine": "c4-5p-tut-follow",
+        "riverLine": "c5-5-tut-lamb",
+        "lambLine": "c4-5p-tut-follow",
+        "parts": [
+          {
+            "kind": "run",
+            "set": "jordan",
+            "start": [330, 520],
+            "banner": [180, 440],
+            "lamb": [1560, 540],
+            "lambPrompt": "riverLine",
+            "lambScene": [{"kind": "israel-flag", "at": [1650, 480]}],
+            "water": [520, 1330],
+            "push": 85,
+            "wade": 0.62,
+            "nextAt": 2,
+            "groups": [{"men": {"spear": 2}}, {"men": {"spear": 3}}],
+            "rocks": [[640, 560, 56], [850, 370, 56], [1060, 610, 58], [1240, 400, 54]],
+            "perch": [[1560, 300], [1610, 450], [1610, 620], [1560, 770]],
+            "goalAt": [1560, 540],
+            "goalPrompt": "goalLine"
+          },
+          {
+            "kind": "fight",
+            "set": "helam",
+            "prompt": "lureLine",
+            "start": [360, 560],
+            "banner": [200, 470],
+            "lamb": [620, 560],
+            "rocks": [],
+            "nextAt": 3,
+            "groups": [{"men": {"shield": 4}}, {"men": {"archer": 2, "spear": 2}, "prompt": "blockLine"}, {"men": {"spear": 4}}],
+            "chariots": {
+              "endless": true,
+              "count": 1,
+              "speed": 780,
+              "warnSec": 1.5,
+              "gapSec": 3.0,
+              "faster": 1.0,
+              "look": "syrian",
+              "firstSec": 2.5
+            }
+          },
+          {
+            "kind": "fight",
+            "set": "helam",
+            "prompt": "chariotLine",
+            "stuckPrompt": "stuckLine",
+            "againPrompt": "againLine",
+            "banner": [200, 470],
+            "lamb": [1000, 560],
+            "rocks": [[640, 360, 62], [1000, 690, 66], [1380, 400, 60]],
+            "chariots": { "boss": true, "count": 1, "crashes": 2, "crew": 0, "speed": 1000, "warnSec": 1.2, "look": "syrian" }
+          },
+          {
+            "kind": "duel",
+            "prompt": "shobachLine",
+            "banner": [200, 470],
+            "lamb": [1400, 560],
+            "rocks": [],
+            "right": 1580,
+            "army": 4,
+            "scene": [{"kind": "wreck", "at": [1450, 350]}],
+            "captainAt": [1380, 540],
+            "bossLook": "shobach",
+            "hits": 8,
+            "rally": 2,
+            "groups": [{"men": {"spear": 2}}],
+            "story": ["shout"]
+          }
+        ]
+      },
+      "references": ["2 Sam 10:15-19"],
+      "events": {
+        "enter": [
+          { "type": "narration", "line": "c5-5-narr-shobach" },
+          { "type": "narration", "line": "c5-5-narr-over" },
+          { "type": "dialogue", "line": "c5-5-david" }
+        ],
+        "part-2": [{"type": "dialogue", "line": "c5-5-shobach"}],
+        "shout": [{"type": "dialogue", "line": "c5-5-shobach-stand"}],
+        "win": [{"type": "narration", "line": "c5-5-narr-fell"}, {"type": "narration", "line": "c5-5-narr-peace"}]
+      },
+      "win": { "kind": "task-done" },
+      "lose": [{"cond": "hearts-zero"}],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
+      "modes": {
+        "shepherd": {
+          "params": {
+            "foeShare": 0.5,
+            "courage": 1,
+            "attackersMax": 2,
+            "wardSec": 0.0,
+            "windupSec": 0.9,
+            "soldierSpeed": 110,
+            "chaseSpeed": 210,
+            "breathCost": 0.1,
+            "bossSlow": 0.4
+          }
+        }
+      },
+      "blessingAfter": true,
+      "blessingCards": {
+        "normal": ["the-lamp-of-israel", "abishai-is-near", "strength-for-the-weary"],
+        "lamb": ["one-lifts-the-other", "strength-for-the-weary", "harp-in-the-evening"]
+      },
+      "next": "5-6-giant"
+    },
+    {
+      "id": "5-6-giant",
+      "scriptRef": "5.6",
+      "chapter": 5,
+      "type": "war",
+      "title": "The last giant",
+      "params": {
+        "costume": "old-king",
+        "spear": true,
+        "walkSpeed": 290,
+        "soldierSpeed": 150,
+        "chaseSpeed": 215,
+        "courage": 3,
+        "attackersMax": 3,
+        "windupSec": 0.7,
+        "jabSec": 0.55,
+        "turnOnDavidPx": 330,
+        "allies": 2,
+        "allyHitSec": 5.0,
+        "strip": [255, 880],
+        "look": "philistine",
+        "set": "gob",
+        "breathCost": 0.2,
+        "goalLine": "c5-6-tut-breath",
+        "giantLine": "c5-6-tut-giant",
+        "stuckLine": "c5-6-tut-stuck",
+        "runLine": "c5-6-tut-run",
+        "blockLine": "c5-6-tut-block",
+        "lostLine": "c5-6-late",
+        "downLine": "c5-5-tut-down",
+        "guardLine": "c5-6-tut-guard",
+        "lambLine": "c5-6-tut-lamb",
+        "parts": [
+          {
+            "kind": "fight",
+            "breath": true,
+            "right": 1500,
+            "scene": [{"kind": "giant", "at": [1700, 420]}],
+            "start": [420, 560],
+            "banner": [220, 470],
+            "lamb": [620, 560],
+            "nextAt": 2,
+            "groups": [{"men": {"spear": 3}}, {"men": {"spear": 3}}, {"men": {"spear": 4}}]
+          },
+          {
+            "kind": "giant",
+            "prompt": "giantLine",
+            "stuckPrompt": "stuckLine",
+            "breath": true,
+            "banner": [220, 470],
+            "lamb": [760, 560],
+            "allies": 0,
+            "giantAt": [1560, 520],
+            "hits": 3,
+            "stick": 0.55,
+            "stuckSec": 2.4,
+            "aimSec": 1.15,
+            "adds": 2
+          },
+          {
+            "kind": "fight",
+            "prompt": "runLine",
+            "hero": "abishai",
+            "allies": 0,
+            "start": [1520, 640],
+            "courage": 2,
+            "banner": [1600, 520],
+            "lamb": [900, 560],
+            "clockSec": 45,
+            "clockAlways": true,
+            "goalAt": [470, 560],
+            "goalPrompt": "runLine",
+            "nextAt": 3,
+            "looms": [[1080, 430], [620, 480]],
+            "scene": [{"kind": "kneeling-king", "at": [380, 560]}],
+            "groups": [{"men": {"spear": 3}, "from": "top"}, {"men": {"spear": 3}, "from": "bottom"}]
+          },
+          {
+            "kind": "giant",
+            "prompt": "guardLine",
+            "hero": "abishai",
+            "allies": 0,
+            "veil": true,
+            "banner": [1600, 520],
+            "start": [620, 600],
+            "lamb": [700, 560],
+            "giantAt": [1050, 520],
+            "guard": [380, 560],
+            "scene": [{"kind": "kneeling-king", "at": [380, 560]}],
+            "hits": 4,
+            "stick": 0.5,
+            "stuckSec": 1.7,
+            "aimSec": 1.0,
+            "pace": 1.35,
+            "falls": true
+          }
+        ]
+      },
+      "references": ["2 Sam 21:15-17"],
+      "events": {
+        "enter": [{"type": "narration", "line": "c5-6-narr"}, {"type": "dialogue", "line": "c5-6-david"}],
+        "part-2": [{"type": "dialogue", "line": "c5-6-giant"}],
+        "part-3": [{"type": "narration", "line": "c5-6-narr-tired"}],
+        "part-4": [{"type": "dialogue", "line": "c5-6-abishai"}],
+        "win": []
+      },
+      "win": { "kind": "task-done" },
+      "lose": [{"cond": "hearts-zero"}, {"cond": "too-late", "onLose": {"target": "restart-stage", "message": "line:c5-6-late"}}],
+      "onLose": { "target": "restart-stage", "message": "pool:david-falls" },
+      "modes": {
+        "shepherd": {
+          "params": {
+            "foeShare": 0.5,
+            "courage": 1,
+            "attackersMax": 2,
+            "wardSec": 0.0,
+            "windupSec": 0.9,
+            "soldierSpeed": 110,
+            "chaseSpeed": 210,
+            "breathCost": 0.1
+          }
+        },
+        "lamb": {
+          "params": {
+            "costume": "abishai",
+            "allies": 0,
+            "parts": [
+              {
+                "kind": "walk",
+                "start": [1500, 600],
+                "banner": [1600, 520],
+                "lamb": [1250, 580],
+                "scene": [{"kind": "kneeling-king", "at": [470, 560]}, {"kind": "giant", "at": [700, 330]}]
+              },
+              {
+                "kind": "walk",
+                "lamb": [1050, 560],
+                "scene": [{"kind": "kneeling-king", "at": [470, 560]}, {"kind": "giant", "at": [700, 330]}]
+              },
+              {
+                "kind": "walk",
+                "lamb": [860, 560],
+                "scene": [{"kind": "kneeling-king", "at": [470, 560]}, {"kind": "giant", "at": [700, 330]}]
+              },
+              {
+                "kind": "act",
+                "prompt": "lambLine",
+                "prop": "kneeling-king",
+                "points": [[470, 560]],
+                "sfx": "harp",
+                "scene": [{"kind": "giant", "at": [700, 330]}]
+              }
+            ]
+          }
+        }
+      },
+      "blessingAfter": false,
+      "next": "5-6-lamp"
+    },
+    {
+      "id": "5-6-lamp",
+      "scriptRef": "5.6",
+      "chapter": 5,
+      "type": "cutscene",
+      "title": "The lamp of Israel",
+      "params": { "cutsceneId": "5-6-lamp", "lineSec": 4.0 },
+      "lose": [],
+      "blessingAfter": false,
+      "next": "5-7-ending"
+    },
+    {
+      "id": "5-7-ending",
+      "scriptRef": "5.7",
+      "chapter": 5,
+      "type": "cutscene",
+      "title": "The ending",
+      "params": { "cutsceneId": "5-7-ending", "lineSec": 4.0 },
+      "lose": [],
+      "blessingAfter": false,
+      "next": null
+    }
+  ]
+}

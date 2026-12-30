@@ -35,6 +35,9 @@ signal heal_requested(amount: int)
 ## Nob unlock, amount 1). The host applies it; stages never touch RunState.
 signal grant_requested(resource: StringName, amount: int)
 
+## A banner went up: part `index` of a long battle begins. If David falls he starts again there (RunModel.stage_part).
+signal part_reached(index: int)
+
 var def: StageDef = null
 var run: RunModel = null
 var mods: ModifierStack = null

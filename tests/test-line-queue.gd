@@ -189,7 +189,7 @@ func _spoken_lines_are_heard_out(t: TestRunner) -> void:
 
 func _every_story_line_is_recorded(t: TestRunner) -> void:
 	var ids: Dictionary = {}
-	for n in range(1, 5):
+	for n in range(1, 6):
 		for l in (BalanceData.read_json("res://data/dialogue/ch%d.json" % n)["lines"] as Array):
 			var id: String = str((l as Dictionary)["id"])
 			if str((l as Dictionary)["speaker"]) == "ui":

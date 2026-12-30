@@ -33,6 +33,7 @@ func _ready() -> void:
 	if rs != null and rs.has_signal("chapter_completed"):
 		rs.connect("chapter_completed", _on_chapter_completed)
 		rs.connect("stage_changed", _checkpoint.unbind(1))
+		rs.connect("part_changed", _checkpoint.unbind(1))
 		rs.connect("blessing_offered", _checkpoint.unbind(1))
 
 

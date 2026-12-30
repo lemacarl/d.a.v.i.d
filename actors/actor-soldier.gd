@@ -16,6 +16,8 @@ const CLOSE_PX: float = 80.0
 const REST_SEC: float = 1.1
 const SEARCH_SEC: float = 1.6
 const FLEE_SPEED: float = 620.0
+## Half the width of an archer's lane: an arrow hits a man whose feet are inside it.
+const LANE_HALF: float = 34.0
 
 ## Whose man he is (3D clothes): "" one of Saul's, &"raider", &"jebusite", &"philistine", or &"israel" (an ally).
 var look: StringName = &""
@@ -31,11 +33,39 @@ var chase_speed: float = 215.0
 var lose_sec: float = 0.8
 ## 0..1: how sure he is that he has seen David (the meter over his head).
 var notice: float = 0.0
+## How he fights (the King's battles): &"" a spear, &"shield" (nothing hurts him from the front until his own strike
+## has come down), &"archer" (keeps away and shoots along a red lane), &"captain" (untouchable while his men stand).
+var kind: StringName = &""
+## Shield man: seconds his shield is still down after his strike.
+var open_left: float = 0.0
+## Captain: seconds in which nothing reaches him after a blow.
+var parry: float = 0.0
+## Captain: his men still stand beside him.
+var guarded: bool = false
+## This is the weak place in a wall of shields.
+var glow: bool = false:
+	set(v):
+		if glow != v:
+			glow = v
+			queue_redraw()
+## A blow just rang off his shield (1 fading to 0).
+var rang: float = 0.0
+## Archer: the way his arrow will fly, and how far his red lane reaches.
+var aim_dir: Vector2 = Vector2.LEFT
+var lane_px: float = 0.0
+## A long thrust (Shobach): his red lane shows while he lifts the spear.
+var lunge: bool = false
+## He stands still while he lifts his spear.
+var rooted: bool = false
+## How far his strike reaches.
+var ring_px: float = STRIKE_REACH
 ## 0..1: his own spear thrust (the 3D view moves the spear arm).
 var thrust: float = 0.0
 ## Spear hits he takes before he gives up (3.5 day 3).
 var courage: int = 1
 var timer: float = 0.0
+## Seconds his spear is lifted before it comes down.
+var windup_sec: float = WINDUP_SEC
 var away: Vector2 = Vector2.RIGHT
 var heading: Vector2 = Vector2.LEFT
 var _leg: int = 1
@@ -86,6 +116,30 @@ func knock_down(sec: float) -> void:
 	thrust = 0.0
 
 
+## He stands so many men high above the field (archers on a ledge); only the 3D view shows it.
+var lift: float = 0.0
+## A sudden push has moved him: the 3D view still shows him this far back and lets him slide.
+var slide: Vector2 = Vector2.ZERO
+
+
+## Fresh for the next fight: no shield down, no weak place, nobody guarding him.
+func arm(what: StringName, who: StringName) -> void:
+	kind = what
+	look = who
+	open_left = 0.0
+	parry = 0.0
+	guarded = false
+	glow = false
+	rang = 0.0
+	timer = 0.0
+	lane_px = 0.0
+	lunge = false
+	rooted = false
+	lift = 0.0
+	slide = Vector2.ZERO
+	ring_px = STRIKE_REACH
+
+
 func run_away(from: Vector2) -> void:
 	var d: Vector2 = position - from
 	away = d.normalized() if d.length_squared() > 1.0 else Vector2.RIGHT
@@ -94,10 +148,61 @@ func run_away(from: Vector2) -> void:
 	thrust = 0.0
 
 
+## A blow from `from` does nothing now: his shield is in the way, or his men are.
+func blocks(from: Vector2) -> bool:
+	if guarded or parry > 0.0:
+		return true
+	return kind == &"shield" and open_left <= 0.0 and heading.dot(position.direction_to(from)) > 0.15
+
+
+## One frame of an archer. He keeps between `near` and `far` px from the target, stands still while his red lane shows
+## (`aim_sec`), and rests `rest_sec` after each arrow. Returns &"aim" when the lane appears, &"shoot" when the arrow flies.
+func archery(delta: float, target: Vector2, may_shoot: bool, near: float, far: float, aim_sec: float, rest_sec: float, field: Rect2) -> StringName:
+	if state == State.FLEE or state == State.DOWN or state == State.GONE:
+		hunt(delta, target, false, 1.0, field)
+		return &""
+	rang = maxf(0.0, rang - delta * 4.0)
+	var out: StringName = &""
+	var d: float = position.distance_to(target)
+	timer -= delta
+	match state:
+		State.WINDUP:
+			if timer <= 0.0:
+				state = State.REST
+				timer = rest_sec
+				thrust = 1.0
+				out = &"shoot"
+		State.REST:
+			heading = position.direction_to(target)
+			if timer <= 0.0:
+				state = State.PATROL
+		_:
+			if route.size() > 0 and position.distance_to(route[0]) > 8.0:
+				_go(route[0], speed * 1.5 * delta)
+			else:
+				route = PackedVector2Array()
+				heading = position.direction_to(target)
+				if d < near and near > 0.0:
+					position = (position - heading * speed * delta).clamp(field.position + Vector2(20, 40), field.end - Vector2(20, 40))
+				elif d > far and far > 0.0:
+					position += heading * speed * delta
+				if may_shoot and timer <= 0.0:
+					state = State.WINDUP
+					timer = aim_sec
+					aim_dir = heading
+					out = &"aim"
+	alert = false
+	queue_redraw()
+	return out
+
+
 ## One frame. `sees`: he can see David now. Returns &"alarm" when the chase starts, &"strike" when his
 ## spear comes down (the stage checks `STRIKE_REACH`), &"lost" when he gives up, else &"".
 func hunt(delta: float, target: Vector2, sees: bool, notice_sec: float, field: Rect2) -> StringName:
 	thrust = maxf(0.0, thrust - delta * 4.0)
+	rang = maxf(0.0, rang - delta * 4.0)
+	open_left = maxf(0.0, open_left - delta)
+	parry = maxf(0.0, parry - delta)
 	var out: StringName = &""
 	match state:
 		State.PATROL, State.BACK:
@@ -118,19 +223,20 @@ func hunt(delta: float, target: Vector2, sees: bool, notice_sec: float, field: R
 				out = &"lost"
 			elif position.distance_to(target) <= STOP_AT and sees:
 				state = State.WINDUP
-				timer = WINDUP_SEC
+				timer = windup_sec
 			elif sees:
 				_go(target, chase_speed * delta)
 		State.WINDUP:
 			# He keeps coming while he lifts the spear, so only a quick David outruns the strike.
-			heading = position.direction_to(target)
-			if position.distance_to(target) > CLOSE_PX:
+			heading = position.direction_to(target) if not rooted else heading
+			if position.distance_to(target) > CLOSE_PX and not rooted:
 				position += heading * chase_speed * WINDUP_PACE * delta
 			timer -= delta
 			if timer <= 0.0:
 				thrust = 1.0
 				state = State.REST
 				timer = REST_SEC
+				open_left = REST_SEC if kind == &"shield" else 0.0
 				out = &"strike"
 		State.REST:
 			timer -= delta
@@ -190,15 +296,38 @@ func _draw() -> void:
 	if sight_px > 0.0 and not is_hunting():
 		draw_circle(Vector2.ZERO, sight_px, Color(light.r, light.g, light.b, 0.13 + 0.14 * notice))
 		draw_arc(Vector2.ZERO, sight_px, 0.0, TAU, 48, Color(light.r, light.g, light.b, 0.35), 3.0)
-	if state == State.WINDUP:
+	if kind == &"archer":
+		if state == State.WINDUP:
+			_draw_lane()
+		if not View3D.active:
+			draw_circle(Vector2.ZERO, radius, BODY)
+		return
+	if glow:
+		draw_arc(Vector2(-18, -50), 56.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.25, 0.95), 8.0)
+		draw_circle(Vector2(-18, -50), 56.0, Color(1.0, 0.85, 0.25, 0.3 if open_left <= 0.0 else 0.55))
+	elif open_left > 0.0 and lane_px >= 0.0:
+		# Now he can be hit. (The men of the shield wall have lane_px -1: only the glowing one gives way.)
+		draw_arc(Vector2(0, 6), 44.0, 0.0, TAU, 32, Color(0.5, 1.0, 0.5, 0.9), 6.0)
+	if lunge and state == State.WINDUP:
+		_draw_lane()
+	elif state == State.WINDUP and lane_px >= 0.0:
 		# The strike is coming: a red ring shows how far his spear reaches.
-		var k: float = clampf(1.0 - timer / WINDUP_SEC, 0.0, 1.0)
-		draw_circle(Vector2.ZERO, STRIKE_REACH * k, Color(1.0, 0.2, 0.1, 0.3))
-		draw_arc(Vector2.ZERO, STRIKE_REACH, 0.0, TAU, 40, Color(1.0, 0.3, 0.15, 0.9), 5.0)
+		var k: float = clampf(1.0 - timer / windup_sec, 0.0, 1.0)
+		draw_circle(Vector2.ZERO, ring_px * k, Color(1.0, 0.2, 0.1, 0.3))
+		draw_arc(Vector2.ZERO, ring_px, 0.0, TAU, 40, Color(1.0, 0.3, 0.15, 0.9), 5.0)
 	if not View3D.active:
 		draw_rect(Rect2(-radius * 0.7, -radius * 0.2, radius * 1.4, radius * 1.3), BODY)
 		draw_circle(Vector2(0, -radius * 0.55), radius * 0.45, Color(0.87, 0.68, 0.5))
 	_draw_mark()
+
+
+## The way the arrow will fly: a red lane with bright edges that fills while he draws the bow.
+func _draw_lane() -> void:
+	var side: Vector2 = aim_dir.orthogonal() * LANE_HALF
+	var end: Vector2 = aim_dir * lane_px
+	draw_colored_polygon(PackedVector2Array([side, side + end, end - side, -side]), Color(1.0, 0.15, 0.1, 0.38))
+	for k in [-1.0, 1.0]:
+		draw_line(side * k, side * k + end, Color(1.0, 0.8, 0.2, 0.9), 4.0)
 
 
 ## Over his head: a filling "!" while he is getting suspicious, bright red while he attacks.

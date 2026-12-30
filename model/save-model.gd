@@ -4,7 +4,10 @@ extends RefCounted
 ## `run` is the checkpoint of the chapter in progress (RunState.snapshot), empty between chapters.
 
 const VERSION: int = 1
-const CHAPTER_COUNT: int = 4
+const CHAPTER_COUNT: int = 5
+## Older saves: the story had four chapters, and Mephibosheth and the ending were in the last one.
+const CHAPTERS_BEFORE_BATTLES: int = 4
+const MOVED_TO_BATTLES: Array[String] = ["4-7-lo-debar", "4-8-ending"]
 const MODES: Array[String] = ["normal", "shepherd", "lamb", "hard"]
 const SUBTITLE_SCALE_MAX: float = 3.0
 const NAME_MAX: int = 10
@@ -41,7 +44,7 @@ func start_over() -> void:
 	finished = false
 
 
-## Chapter n+1 unlocks when chapter n completes (never lowers, capped at 4).
+## Chapter n+1 unlocks when chapter n completes (never lowers, capped at CHAPTER_COUNT).
 ## Lamb completions unlock only if lamb_unlocks is true. Returns true if something unlocked.
 func unlock_after(completed: int, mode_key: String = "normal", lamb_unlocks: bool = true) -> bool:
 	if mode_key == "lamb" and not lamb_unlocks:
@@ -108,9 +111,16 @@ static func from_dict(d: Dictionary) -> SaveModel:
 	m.settings["subtitle_scale"] = clampf(float(s.get("subtitle_scale", 1.0)), 1.0, SUBTITLE_SCALE_MAX)
 	m.player_name = str(d.get("name", "")).left(NAME_MAX)
 	m.sword_unlocked = bool(d.get("sword_unlocked", false))
-	m.finished = bool(d.get("finished", false)) and m.chapters_unlocked == CHAPTER_COUNT
+	# Who had finished when the story had four chapters stays finished.
+	m.finished = bool(d.get("finished", false)) and m.chapters_unlocked >= CHAPTERS_BEFORE_BATTLES
+	if m.finished:
+		m.chapters_unlocked = CHAPTER_COUNT
 	# A checkpoint only counts for the chapter the player is in.
 	var r: Dictionary = BalanceData.as_dict(d.get("run", {}))
+	if int(r.get("chapter", 0)) == CHAPTERS_BEFORE_BATTLES and MOVED_TO_BATTLES.has(str(r.get("stage_id", ""))):
+		# He was past God's promise, which now ends Chapter 4: the King's Battles come next.
+		m.chapters_unlocked = CHAPTER_COUNT
+		r = {}
 	if not m.finished and int(r.get("chapter", 0)) == m.chapters_unlocked:
 		m.run = r.duplicate(true)
 	return m

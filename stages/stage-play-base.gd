@@ -256,7 +256,7 @@ func _spear_frame(delta: float) -> void:
 ## A soldier's spear came down: it costs a heart if David is still within its reach, and pushes him back.
 func _soldier_strikes(s: ActorSoldier) -> bool:
 	request_sfx(&"bounce")
-	if s.position.distance_to(david.position) > ActorSoldier.STRIKE_REACH or not _contact_hit(1):
+	if s.position.distance_to(david.position) > s.ring_px or not _contact_hit(1):
 		return false
 	var push: Vector2 = _knock_direction(s) * BalanceData.feel("bumpKnockbackPx")
 	david.position = (david.position + push).clamp(FIELD.position, FIELD.end)

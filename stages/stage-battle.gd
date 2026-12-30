@@ -15,8 +15,18 @@ extends StageFight
 ##
 ## Hearts at zero start the stage again (data). Lamb has no soldiers and no rocks: the walk is the stage.
 
+signal line_skipped
+
 enum Phase { FIELD, SHAFT, CLIMB, LAST, ENTER, OUT, HOME }
 
+## Until the opening lines have ended the hero stays near his place; OK goes on to the next line.
+const OPENING_MAX_SEC: float = 60.0
+const OPENING_PX: float = 170.0
+## Seconds of peace after starting again at a banner.
+const GRACE_SEC: float = 2.5
+const ARCHER_SIGHT: float = 850.0
+## With a full jug he walks a little slower.
+const CARRY_PACE: float = 0.85
 const WALL_Y: float = 430.0
 const GATE: Vector2 = Vector2(960, 385)
 ## Where David stands once he has opened the gate from inside: outside it, so he still walks in.
@@ -32,6 +42,8 @@ const CAVE_RECT: Rect2 = Rect2(96, 400, 200, 280)
 const HOME: Vector2 = Vector2(330, 590)
 const REACH_PX: float = 95.0
 const WELL_GUARD_PX: float = 230.0
+## Two archers beside the well (4.4): they shoot at whoever comes for the water.
+const ARCHER_POSTS: Array[Vector2] = [Vector2(1735, 350), Vector2(1400, 235)]
 const POSTS: Array[Vector2] = [Vector2(1420, 520), Vector2(1700, 560), Vector2(1100, 380), Vector2(1000, 700), Vector2(1330, 760), Vector2(1640, 260)]
 
 var place: StringName = &"city"
@@ -58,6 +70,13 @@ var _awake: bool = true
 var _marker: ActorGoalMarker = null
 var _jug: ActorCampLoad = null
 var _ring: ActorReachRing = null
+var _archer_told: bool = false
+var _flag: ActorBanner = null
+var _opening: bool = false
+var _opening_sec: float = 0.0
+var _from: Vector2 = Vector2.ZERO
+var _grace: float = 0.0
+var _archers: Array[ActorSoldier] = []
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -77,6 +96,9 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	city = null
 	_jug = null
 	_ring = null
+	_flag = null
+	_archer_told = false
+	_archers.clear()
 	_marker = ActorGoalMarker.new()
 	if place == &"well":
 		_setup_well()
@@ -85,23 +107,78 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	world.add_child(_marker)
 	_build_allies(def.param_int("allies", 0))
 	world.move_child(david, -1)
+	_start_at(run.stage_part if run != null else 0)
 	_update_marker()
 
 
+## Starts again at the last banner.
+func _start_at(part: int) -> void:
+	if part <= 0:
+		return
+	_raise_banner(part)
+	if place == &"well":
+		has_water = true
+		phase = Phase.HOME
+		_ring.visible = false
+		_reserve = def.param_int("pursuers", 0) if enemies_enabled() else 0
+		david.position = WELL + Vector2(-60, 130)
+	else:
+		wave = _waves.size()
+		if part == 1:
+			phase = Phase.SHAFT
+			city.open = 0.0
+			david.position = Vector2(960, 800)
+		else:
+			phase = Phase.LAST
+			city.open = 1.0
+			david.position = OPENED_AT
+			david.facing = Vector2.DOWN
+	for i in allies.size():
+		allies[i].position = _keep_in(david.position + _ally_slot(i))
+
+
 func _on_begin() -> void:
-	_awake = not wait_for_lines
+	var again: bool = run != null and run.stage_part > 0
+	_opening = wait_for_lines and not again
+	_opening_sec = 0.0
+	_from = david.position
+	_grace = GRACE_SEC if again else 0.0
+	_awake = not _opening and not again
 	_eat_food()
 	spawn_companion_if_blessed()
-	_apply_visuals(play_event(&"enter"))
-	show_prompt("goalLine")
+	if not again:
+		_apply_visuals(play_event(&"enter"))
+	show_prompt(_goal_prompt())
 
 
 func on_lines_drained() -> void:
-	_awake = true
+	if _opening:
+		_opening = false
+		_awake = true
 	restore_prompt()
 
 
+func on_action_tap() -> void:
+	if _opening and not _finished:
+		line_skipped.emit()
+		return
+	super()
+
+
+func walk_speed() -> float:
+	return super() * (CARRY_PACE if has_water else 1.0)
+
+
 func _step(delta: float) -> void:
+	_opening_sec += delta
+	if _opening and _opening_sec > OPENING_MAX_SEC:
+		_opening = false
+		_awake = true
+	if _grace > 0.0:
+		_grace -= delta
+		_awake = _grace <= 0.0
+	if _flag != null:
+		_flag.raise(delta)
 	if place == &"well":
 		_well_step(delta)
 	else:
@@ -131,7 +208,18 @@ func _keep_in(p: Vector2) -> Vector2:
 	if place == &"city":
 		var inside_gate: bool = city.open >= 1.0 and absf(q.x - GATE.x) <= GATE_HALF
 		q.y = maxf(q.y, GATE.y - 10.0 if inside_gate else WALL_Y)
+	else:
+		q = _round_things(q)
 	return q
+
+
+## Nobody walks through the well or up the hill over the cave.
+func _round_things(p: Vector2) -> Vector2:
+	for c in [[WELL - Vector2(0, 45), Vector2(74, 62)], [Vector2(225, 335), Vector2(290, 205)]]:
+		var d: Vector2 = (p - (c[0] as Vector2)) / (c[1] as Vector2)
+		if d.length_squared() < 1.0:
+			p = (c[0] as Vector2) + (d.normalized() if d.length_squared() > 0.001 else Vector2.DOWN) * (c[1] as Vector2)
+	return p
 
 
 func _move_david(delta: float) -> void:
@@ -139,6 +227,8 @@ func _move_david(delta: float) -> void:
 		return
 	super(delta)
 	david.position = _keep_in(david.position)
+	if _opening:
+		david.position = _from + (david.position - _from).limit_length(OPENING_PX)
 
 
 ## A Jebusite comes out of the gate and into the open before he turns on anyone.
@@ -155,6 +245,22 @@ func _spear_enemies() -> Array[Node2D]:
 func _on_driven_off(s: ActorSoldier) -> void:
 	if place == &"city":
 		s.away = Vector2(-1.0 if s.position.x < GATE.x else 1.0, 0.25).normalized()
+
+
+func _stands(_s: ActorSoldier) -> bool:
+	return true
+
+
+## They only shoot at a man they can see well.
+func _may_shoot(s: ActorSoldier) -> bool:
+	return super(s) and _awake and s.position.distance_to(david.position) < ARCHER_SIGHT
+
+
+func _on_aim(_s: ActorSoldier) -> void:
+	if not _archer_told:
+		_archer_told = true
+		show_prompt("archerLine")
+		_alarm_left = ALARM_LINE_SEC
 
 
 func _goal_prompt() -> String:
@@ -192,7 +298,6 @@ func _setup_city() -> void:
 
 
 func _city_step(delta: float) -> void:
-	_awake = _awake or david.position.y < 640.0
 	if phase == Phase.CLIMB:
 		_climb_step(delta)
 		return
@@ -206,6 +311,8 @@ func _city_step(delta: float) -> void:
 				phase = Phase.CLIMB
 				_climb = CLIMB_SEC
 				david.visible = false
+				for a in allies:
+					a.visible = false
 				request_sfx(&"splash")
 		Phase.ENTER:
 			if david.position.distance_to(GATE) <= 60.0:
@@ -250,7 +357,26 @@ func _come_out() -> void:
 			return
 
 
+## A banner: from here David starts again when he falls.
+func _reach(part: int) -> void:
+	if run != null and run.stage_part >= part:
+		return
+	_raise_banner(part)
+	part_reached.emit(part)
+	if run == null or run.mode != RunModel.Mode.HARD:
+		report_heal(1)
+
+
+func _raise_banner(_part: int) -> void:
+	if _flag == null:
+		_flag = ActorBanner.new()
+		world.add_child(_flag)
+	_flag.up = 0.0
+	_flag.position = WELL + Vector2(-310, 210) if place == &"well" else Vector2(300, 830)
+
+
 func _shut_gate() -> void:
+	_reach(1)
 	phase = Phase.SHAFT
 	city.open = 0.0
 	if enemies_enabled():
@@ -261,10 +387,6 @@ func _shut_gate() -> void:
 
 func _climb_step(delta: float) -> void:
 	_climb -= delta
-	for a in allies:
-		var to: Vector2 = Vector2(GATE.x - 180.0 + 180.0 * float(allies.find(a)), 720.0)
-		a.heading = a.position.direction_to(GATE)
-		a.position = a.position.move_toward(to, ALLY_SPEED * delta)
 	for k in rocks:
 		k.left = -10.0
 		k.visible = false
@@ -275,7 +397,12 @@ func _climb_step(delta: float) -> void:
 	david.visible = true
 	david.position = OPENED_AT
 	david.set_facing(Vector2.DOWN)
+	for i in allies.size():
+		allies[i].visible = true
+		allies[i].position = _keep_in(OPENED_AT + Vector2(-110.0 + 110.0 * float(i), 40.0))
+		allies[i].heading = Vector2.DOWN
 	_hit_cd = _invuln_sec
+	_reach(2)
 	phase = Phase.LAST
 	request_sfx(&"thud")
 	_apply_visuals(play_event(&"gate-open"))
@@ -353,6 +480,12 @@ func _setup_well() -> void:
 	for i in _at_once:
 		var s: ActorSoldier = _new_soldier(&"philistine")
 		_send(s, _round_of(i), 0.4)
+	for i in mini(int(def.param_dict("archers").get("count", 0)), ARCHER_POSTS.size()):
+		var a: ActorSoldier = _new_soldier(&"philistine")
+		a.arm(&"archer", &"philistine")
+		_send(a, PackedVector2Array([ARCHER_POSTS[i]]))
+		a.timer = 1.5 + 1.7 * float(i)
+		_archers.append(a)
 
 
 func _round_of(i: int) -> PackedVector2Array:
@@ -361,7 +494,6 @@ func _round_of(i: int) -> PackedVector2Array:
 
 
 func _well_step(delta: float) -> void:
-	_awake = _awake or david.position.distance_to(HOME) > 320.0
 	if _awake:
 		_reinforce(delta)
 		_fight(delta)
@@ -371,12 +503,16 @@ func _well_step(delta: float) -> void:
 	_jug.position = david.position + Vector2(0, -128.0)
 	if phase == Phase.OUT:
 		var by_well: bool = david.position.distance_to(WELL) <= REACH_PX
-		if by_well and not _well_guarded():
+		var guarded: bool = _well_guarded()
+		if by_well and not guarded:
 			drawing = minf(1.0, drawing + delta / _draw_sec)
 		else:
 			drawing = maxf(0.0, drawing - delta)
 		_ring.radius = REACH_PX * (1.0 - 0.75 * drawing)
+		_ring.color = Color(1.0, 0.35, 0.25) if guarded else Color(1.0, 0.92, 0.6)
 		_ring.queue_redraw()
+		if by_well and guarded:
+			show_tip("guardLine")
 		if drawing >= 1.0:
 			_draw_water()
 	elif david.position.distance_to(HOME) <= REACH_PX:
@@ -388,12 +524,13 @@ func _well_step(delta: float) -> void:
 ## A Philistine on his feet close to the well: no water until he is driven off.
 func _well_guarded() -> bool:
 	for s in soldiers:
-		if s.can_be_hit() and s.position.distance_to(WELL) <= WELL_GUARD_PX:
+		if s.can_be_hit() and not _archers.has(s) and s.position.distance_to(WELL) <= WELL_GUARD_PX:
 			return true
 	return false
 
 
 func _draw_water() -> void:
+	_reach(1)
 	has_water = true
 	phase = Phase.HOME
 	_ring.visible = false
@@ -402,8 +539,14 @@ func _draw_water() -> void:
 		_reserve = def.param_int("pursuers", 0)
 	_apply_visuals(play_event(&"pickups-complete"))
 	show_prompt("homeLine")
+	# Three of them cut off the way at once.
+	for i in 3:
+		_spawn_left = 0.0
+		_reinforce(0.0)
 	# Everyone who is left comes after the water.
 	for s in soldiers:
+		if _archers.has(s):
+			continue
 		if s.state == ActorSoldier.State.PATROL or s.state == ActorSoldier.State.BACK:
 			s.retarget(PackedVector2Array([HOME + Vector2(300, 0)]))
 
@@ -414,7 +557,7 @@ func _reinforce(delta: float) -> void:
 	if _reserve <= 0 or _spawn_left > 0.0:
 		return
 	for i in soldiers.size():
-		if soldiers[i].state != ActorSoldier.State.GONE:
+		if soldiers[i].state != ActorSoldier.State.GONE or _archers.has(soldiers[i]):
 			continue
 		_reserve -= 1
 		_spawn_left = 2.2

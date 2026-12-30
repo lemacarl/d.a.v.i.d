@@ -8,7 +8,7 @@ const MODES: Array = [RunModel.Mode.NORMAL, RunModel.Mode.SHEPHERD, RunModel.Mod
 
 
 static func stage_def(stage_id: String, mode: RunModel.Mode) -> StageDef:
-	for d in StageDef.load_chapter(4, mode):
+	for d in StageDef.load_chapter(int(stage_id.left(1)), mode):
 		if d.id == StringName(stage_id):
 			return d
 	return null

@@ -121,7 +121,7 @@ func _players(t: TestRunner) -> void:
 
 ## Quit at the start of every stage of every chapter, reload the file, resume: same stage, same state.
 func _resume_every_stage(t: TestRunner) -> void:
-	for n in range(1, 5):
+	for n in range(1, 6):
 		_fresh(["Ann"])
 		SaveData.select_player(0)
 		SaveData.model.chapters_unlocked = n
@@ -153,7 +153,7 @@ func _resume_every_stage(t: TestRunner) -> void:
 		t.eq(RunState.model.cleared_stages.size(), RunState.stage_defs.size(), "chapter %d played through every stage" % n)
 		t.eq(SaveData.model.run, {}, "chapter %d complete: no checkpoint left" % n)
 		t.eq(SaveData.model.sword_unlocked, n >= 3, "the Sword is saved after chapter %d only from Nob on" % n)
-	t.truthy(SaveData.model.finished, "finishing chapter 4 finishes the story")
+	t.truthy(SaveData.model.finished, "finishing chapter 5 finishes the story")
 	t.falsy(RunState.resume_run({"chapter": 2, "stage_id": "gone"}, RunModel.Mode.NORMAL), "an unknown stage cannot be resumed")
 
 

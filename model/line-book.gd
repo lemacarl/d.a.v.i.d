@@ -23,17 +23,16 @@ static func line(id: StringName) -> Dictionary:
 	_load_recurring()
 	if _lines.has(id):
 		return _lines[id] as Dictionary
-	var ch: int = _chapter_of_line(String(id))
-	if ch > 0 and not _loaded_dialogue.has(ch):
-		_loaded_dialogue[ch] = true
-		var arr: Variant = BalanceData.read_json(DIALOGUE_PATH % ch).get("lines", [])
-		if arr is Array:
-			for l in (arr as Array):
-				if l is Dictionary:
-					_lines[StringName(str((l as Dictionary).get("id", "")))] = l
-	if _lines.has(id):
-		return _lines[id] as Dictionary
-	return {}
+	# An id keeps its number when its scene moves to another chapter (c4-7 and c4-8 are in Chapter 5 now), so the
+	# chapter in the id is only the first place to look.
+	var first: int = _chapter_of_line(String(id))
+	if first > 0:
+		_load_dialogue(first)
+		for ch in range(1, SaveModel.CHAPTER_COUNT + 1):
+			if _lines.has(id):
+				break
+			_load_dialogue(ch)
+	return _lines.get(id, {}) as Dictionary
 
 
 ## Beat list of a cutscene id such as "1-1-opening", or [].
@@ -83,6 +82,17 @@ static func resolve(message: String, rng: RandomNumberGenerator) -> Dictionary:
 	if message.begins_with("line:"):
 		return line(StringName(message.substr(5)))
 	return {}
+
+
+static func _load_dialogue(ch: int) -> void:
+	if _loaded_dialogue.has(ch):
+		return
+	_loaded_dialogue[ch] = true
+	var arr: Variant = BalanceData.read_json(DIALOGUE_PATH % ch).get("lines", [])
+	if arr is Array:
+		for l in (arr as Array):
+			if l is Dictionary:
+				_lines[StringName(str((l as Dictionary).get("id", "")))] = l
 
 
 static func _load_recurring() -> void:

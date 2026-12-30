@@ -10,6 +10,8 @@ signal blessing_added(id: StringName)
 signal run_failed(message: String)
 signal chapter_completed(chapter: int)
 signal stage_changed(def: StageDef)
+## A banner inside a long battle was reached (worth a checkpoint).
+signal part_changed(part: int)
 ## Between stages: options is an Array of Blessing card dictionaries. Answer with add_blessing or skip_blessing.
 signal blessing_offered(options: Array)
 ## Shepherd only: David is tired and must rest this many seconds, then the host calls end_rest().
@@ -206,6 +208,7 @@ func fail_stage(reason: StringName) -> StringName:
 	var carried: int = _entry_stones
 	var entry_followers: int = _entry_followers
 	var entry_food: int = _entry_food
+	var part: int = model.stage_part
 	var result: StringName = &"restart-stage"
 	if target == "chapter-start":
 		idx = _restart_index
@@ -222,7 +225,8 @@ func fail_stage(reason: StringName) -> StringName:
 		set_followers(entry_followers)
 		model.next_stage_food = entry_food
 	run_failed.emit(message)
-	_enter_stage(idx)
+	# David starts again at the last banner.
+	_enter_stage(idx, part if result == &"restart-stage" else 0)
 	return result
 
 
@@ -235,10 +239,12 @@ func restart_chapter() -> void:
 	_enter_stage(_restart_index)
 
 
-## Pause-menu restart: same stage again, Blessings kept, no run_failed.
-func restart_stage() -> void:
+## Pause-menu restart: same stage again, Blessings kept, no run_failed. `keep_part`: from the last banner of a
+## long battle (a change of mode), not from its beginning.
+func restart_stage(keep_part: bool = false) -> void:
 	if current_stage == null:
 		return
+	var part: int = model.stage_part if keep_part else 0
 	var carried: int = _entry_stones
 	var entry_followers: int = _entry_followers
 	var entry_food: int = _entry_food
@@ -247,7 +253,15 @@ func restart_stage() -> void:
 	set_stones(carried)
 	set_followers(entry_followers)
 	model.next_stage_food = entry_food
-	_enter_stage(model.stage_index)
+	_enter_stage(model.stage_index, part)
+
+
+## Part `index` of the current stage has begun: from now on David starts again there.
+func reach_part(index: int) -> void:
+	if current_stage == null or index == model.stage_part:
+		return
+	model.stage_part = index
+	part_changed.emit(index)
 
 
 ## Changes mode mid-chapter (pause menu). Re-merges the stage data; call restart_stage() afterwards.
@@ -402,8 +416,9 @@ func _carries_stones(def: StageDef) -> bool:
 	return carry is Array and (carry as Array).has("stones")
 
 
-func _enter_stage(idx: int) -> void:
+func _enter_stage(idx: int, part: int = 0) -> void:
 	model.stage_index = idx
+	model.stage_part = part
 	_entry_stones = model.stones
 	_entry_followers = model.followers
 	_entry_food = model.next_stage_food
@@ -425,7 +440,7 @@ func _reset_attempt(idx: int, keep_blessings: bool, whole_chapter: bool) -> void
 		model.followers = 0
 		model.stats["sheep_saved"] = 0
 		model.stats["stones_thrown"] = 0
-		if model.chapter != RunModel.SWORD_CARRIES_INTO_CHAPTER:
+		if model.chapter < RunModel.SWORD_CARRIES_INTO_CHAPTER:
 			model.sword_unlocked = false
 	_reseed()
 	var kept: Array[StringName] = []

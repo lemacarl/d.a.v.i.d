@@ -10,6 +10,10 @@ extends StagePlayBase
 ## with an ally beside him stands and trades blows.
 ## Watchful Eyes lengthens the time a soldier needs to turn on David (the "!" over his head fills slowly).
 
+##
+## The King's battles add three kinds of enemy (ActorSoldier `kind`): shield men, archers and captains. Archers shoot
+## along red lanes; `covers` (rocks) stop arrows, and nobody walks through them.
+
 const FIGHTER_MAX: int = 8
 const ALLY_MAX: int = 4
 const ALLY_REACH: float = 105.0
@@ -28,6 +32,19 @@ var _ally_hit_sec: float = 2.4
 var _telegraph_sec: float = 0.0
 var _alarm_left: float = 0.0
 var _courage: int = 1
+## Rocks: centre and radius (x, y, r) on the play plane.
+var covers: Array[Vector3] = []
+var arrows: Array[ActorArrow] = []
+var arrow_hits: int = 0
+## Blows that rang off a shield.
+var blocked: int = 0
+## Id of a passing tip on the screen: the goal comes back after it.
+var _tip_id: String = "-"
+var _archer_near: float = 330.0
+var _archer_far: float = 760.0
+var _aim_sec: float = 1.1
+var _archer_rest: float = 2.4
+var _arrow_speed: float = 950.0
 
 
 func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
@@ -37,6 +54,16 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	driven_off = 0
 	alarms = 0
 	_alarm_left = 0.0
+	covers.clear()
+	arrows.clear()
+	arrow_hits = 0
+	blocked = 0
+	var bow: Dictionary = def.param_dict("archers")
+	_archer_near = float(bow.get("near", 330.0))
+	_archer_far = float(bow.get("far", 760.0))
+	_aim_sec = float(bow.get("aimSec", 1.1)) + maxf(float(get_feature(&"enemyTelegraphSec", 0.0)), 0.0) * 0.5
+	_archer_rest = float(bow.get("restSec", 2.4))
+	_arrow_speed = get_modifier(&"enemy-speed", float(bow.get("arrowSpeed", 950.0)))
 	_attackers_max = maxi(1, def.param_int("attackersMax", 2))
 	_turn_px = def.param_float("turnOnDavidPx", 320.0)
 	_ally_hit_sec = maxf(0.4, def.param_float("allyHitSec", 2.4))
@@ -85,14 +112,17 @@ static func _ally_slot(i: int) -> Vector2:
 func _fight(delta: float) -> void:
 	var busy: int = 0
 	for s in soldiers:
-		busy += 1 if s.is_hunting() or s.notice > 0.0 else 0
+		busy += 1 if s.kind != &"archer" and (s.is_hunting() or s.notice > 0.0) else 0
 	for s in soldiers:
 		if s.state == ActorSoldier.State.GONE:
+			continue
+		if s.kind == &"archer":
+			_archer_step(s, delta)
 			continue
 		var walking: bool = s.state == ActorSoldier.State.PATROL or s.state == ActorSoldier.State.BACK
 		var near: bool = s.position.distance_to(david.position) <= _turn_px * (1.6 if s.is_hunting() else 1.0)
 		var engaged: bool = s.is_hunting() or s.notice > 0.0
-		var sees: bool = near and (engaged or (busy < _attackers_max and _can_engage(s)))
+		var sees: bool = near and (s.is_hunting() or _can_engage(s) and (engaged or busy < _attackers_max))
 		if sees and not engaged:
 			busy += 1
 		if walking and not sees and _can_engage(s):
@@ -109,10 +139,100 @@ func _fight(delta: float) -> void:
 					_alarm_left = ALARM_LINE_SEC
 			&"strike":
 				_soldier_strikes(s)
+		if not covers.is_empty() and s.state != ActorSoldier.State.FLEE:
+			s.position = _round_rocks(s.position)
 		if s.state == ActorSoldier.State.GONE:
 			_on_gone(s)
+	_arrows_step(delta)
 	_alarm_line_step(delta)
 	_allies_step(delta)
+
+
+# --- Archers, arrows and rocks ---
+
+func _archer_step(s: ActorSoldier, delta: float) -> void:
+	var stands: bool = _stands(s)
+	match s.archery(delta, david.position, _may_shoot(s), 0.0 if stands else _archer_near, 0.0 if stands else _archer_far, _aim_sec, _archer_rest, FIELD):
+		&"aim":
+			_on_aim(s)
+		&"shoot":
+			_shoot(s)
+	if s.state == ActorSoldier.State.WINDUP:
+		s.lane_px = _lane_length(s.position, s.aim_dir)
+	elif s.state == ActorSoldier.State.PATROL and not covers.is_empty() and not stands:
+		s.position = _round_rocks(s.position)
+	if s.state == ActorSoldier.State.GONE:
+		_on_gone(s)
+
+
+## Override: this archer never leaves his place.
+func _stands(_s: ActorSoldier) -> bool:
+	return false
+
+
+## Override: false while this archer holds his bow down.
+func _may_shoot(s: ActorSoldier) -> bool:
+	return _can_engage(s) and FIELD.has_point(s.position)
+
+
+## Override: a red lane has just appeared.
+func _on_aim(_s: ActorSoldier) -> void:
+	pass
+
+
+## How far an arrow flies from `from` before a rock or the edge of the field stops it.
+func _lane_length(from: Vector2, dir: Vector2) -> float:
+	var best: float = 2200.0
+	for c in covers:
+		var to: Vector2 = Vector2(c.x, c.y) - from
+		var along: float = to.dot(dir)
+		var off: float = absf(to.cross(dir))
+		if along > 0.0 and off < c.z:
+			best = minf(best, maxf(0.0, along - sqrt(c.z * c.z - off * off)))
+	return best
+
+
+func _shoot(s: ActorSoldier) -> void:
+	request_sfx(&"stone-throw")
+	var a: ActorArrow = null
+	for q in arrows:
+		if not q.visible:
+			a = q
+			break
+	if a == null:
+		a = ActorArrow.new()
+		world.add_child(a)
+		arrows.append(a)
+	a.fly(s.position, s.aim_dir, _lane_length(s.position, s.aim_dir), _arrow_speed)
+
+
+func _arrows_step(delta: float) -> void:
+	for a in arrows:
+		if not a.visible:
+			continue
+		var from: Vector2 = a.position
+		a.advance(delta)
+		var near: Vector2 = Geometry2D.get_closest_point_to_segment(david.position, from, a.position)
+		if near.distance_to(david.position) <= ActorSoldier.LANE_HALF and david.visible and _contact_hit(1):
+			a.visible = false
+			arrow_hits += 1
+
+
+## The nearest place outside every rock. The small turn lets a man who walks straight at one slide round it.
+func _round_rocks(p: Vector2) -> Vector2:
+	for c in covers:
+		var mid: Vector2 = Vector2(c.x, c.y)
+		var gap: float = c.z + 24.0
+		if p.distance_squared_to(mid) < gap * gap:
+			var out: Vector2 = mid.direction_to(p) if p.distance_squared_to(mid) > 1.0 else Vector2.DOWN
+			p = mid + out.rotated(0.05) * gap
+	return p
+
+
+## A rock at `at`, `r` px round: it stops arrows and chariots.
+func add_rock(at: Vector2, r: float, parent: Node = null) -> ColorRect:
+	covers.append(Vector3(at.x, at.y, r))
+	return StageUtil.make_rect(parent if parent != null else world, Rect2(at - Vector2(r, r * 0.8), Vector2(r * 2.0, r * 1.6)), Color(0.56, 0.52, 0.47), &"rock")
 
 
 ## After a while the goal takes the place of the fighting instruction, unless another prompt already has.
@@ -120,8 +240,17 @@ func _alarm_line_step(delta: float) -> void:
 	if _alarm_left <= 0.0:
 		return
 	_alarm_left -= delta
-	if _alarm_left <= 0.0 and str(_prompt_line.get("id", "")) == def.param_string("alarmLine", "-"):
+	if _alarm_left <= 0.0 and [def.param_string("alarmLine", "-"), def.param_string("archerLine", "-"), _tip_id].has(str(_prompt_line.get("id", ""))):
 		show_prompt(_goal_prompt())
+
+
+## Shows a tip for a while (`key`: param key of a ui line). Nothing where the stage has no such line.
+func show_tip(key: String) -> void:
+	if def.param_string(key).is_empty() or _alarm_left > 0.0 and _tip_id == def.param_string(key):
+		return
+	_tip_id = def.param_string(key)
+	_alarm_left = ALARM_LINE_SEC
+	show_prompt(key)
 
 
 ## Override: the param key of the prompt that names what to do now.
@@ -165,9 +294,10 @@ func _allies_step(delta: float) -> void:
 		a.thrust = maxf(0.0, a.thrust - delta * 4.0)
 		a.timer = maxf(0.0, a.timer - delta)
 		var foe: ActorSoldier = _foe_for(a, i)
-		var to: Vector2 = david.position + _ally_slot(i)
+		var to: Vector2 = _ally_post(i)
 		if foe != null:
-			to = foe.position + foe.position.direction_to(a.position) * (ALLY_REACH - 20.0)
+			# Each has his own side, so two who share a man do not stand inside each other.
+			to = foe.position + foe.position.direction_to(a.position if a.position.distance_to(foe.position) > 160.0 else david.position.lerp(a.position, 0.5)).rotated(0.45 * (float(i) - 1.5)) * (ALLY_REACH - 20.0)
 			if a.timer <= 0.0 and a.position.distance_to(foe.position) <= ALLY_REACH:
 				a.timer = _ally_hit_sec
 				a.thrust = 1.0
@@ -180,6 +310,11 @@ func _allies_step(delta: float) -> void:
 		elif foe != null:
 			a.heading = a.position.direction_to(foe.position)
 		a.queue_redraw()
+
+
+## Override: where an ally stands while he has nobody to fight.
+func _ally_post(i: int) -> Vector2:
+	return david.position + _ally_slot(i)
 
 
 ## The nearest soldier within the ally's call of David. Two allies share one only when there are too few.
@@ -222,6 +357,13 @@ func _on_stone_hit(target: Node2D) -> void:
 
 
 func _strike_soldier(s: ActorSoldier, from: Vector2) -> void:
+	if s.blocks(from):
+		s.rang = 1.0
+		blocked += 1
+		request_sfx(&"bounce")
+		_on_blocked(s, from)
+		return
+	s.open_left = 0.0
 	s.courage -= 1
 	if s.courage <= 0:
 		s.run_away(from)
@@ -233,6 +375,11 @@ func _strike_soldier(s: ActorSoldier, from: Vector2) -> void:
 	s.state = ActorSoldier.State.REST
 	s.notice = 1.0
 	s.timer = ActorSoldier.REST_SEC + float(get_feature(&"soldierRestSec", 0.0))
+
+
+## Override: a blow from `from` rang off his shield.
+func _on_blocked(_s: ActorSoldier, _from: Vector2) -> void:
+	pass
 
 
 ## Override: a soldier has lost his courage and runs.

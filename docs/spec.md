@@ -12,15 +12,16 @@ Source: "Shepherd King: Game Script" (Claude Doc, rev 10, 2026-10-23). Values ma
 ## Stage-type catalogue
 | Type | Used by |
 |---|---|
-| cutscene | 1.1, 1.5, 2.1, 2.3, 2.4, 3.1, 3.3, 3.4, 3.7, 4.1, 4.2, 4.6, 4.8 |
+| cutscene | 1.1, 1.5, 2.1, 2.3, 2.4, 3.1, 3.3, 3.4, 3.7, 4.1, 4.2, 4.8, 5.6, 5.7 |
 | protect-flock | 1.2 (Nights 1–3) |
 | boss | 1.3 Lion, 1.4 Bear, 2.6 Goliath, 3.9 Ziklag (rescue variant) |
-| rhythm | 1.6, 3.2 (with spear dodge), 4.5 (arrow prompts) |
+| rhythm | 1.6, 3.2 (with spear dodge), 4.7 (arrow prompts) |
 | stealth | 2.5 brook, 3.6 En-gedi, 3.8 Saul's camp |
 | survival-camp | 3.5 (3 days) |
-| battle | 4.3, 4.4b |
-| patience | 4.4 |
-| search | 4.7 |
+| battle | 4.3, 4.4 |
+| war (long battles in parts) | 4.3b Zion, 4.5, 4.6, 5.1, 5.2, 5.4, 5.5, 5.6 |
+| patience | 4.6 |
+| search | 5.3 |
 | **delivery** (new, **[Q2]**) | 2.2 road to camp (fits no listed type) |
 
 ## Chapter 1 — The Shepherd (1 Sam 16; 17:34–37)
@@ -63,21 +64,38 @@ Modes: Lamb — **[Q1]**. Shepherd — spear slower, stones never run out **[A]*
 Blessings, three for each pick: after `3-2-spear`: Michal's Warning, The Bed Trick, Slip Away; after `3-5-day-1`: Captain of the Cave, Holy Bread, Goliath's Sword; after `3-5-day-2`: Mighty Man, Shelter in the Cave, Watchmen; after `3-5-day-3`: Quiet Steps, Deep in the Cave, Quick Feet; after `3-6-en-gedi`: Deep Sleep, Abishai Goes Too, Goliath's Sword; after `3-8-camp`: Gift of Abigail, The Egyptian Guide, Goliath's Sword.
 Modes: Lamb — no patrols/raiders, families follow David. Shepherd — patrols slow, sight time doubled.
 
-## Chapter 4 — The King (2 Sam 2; 5–7; 9)
+## Chapter 4 — The King (2 Sam 2; 5–7)
 | Stage | Type | Win | Lose |
 |---|---|---|---|
 | 4.1 | cutscene | 12 s quiet harp moment, OK goes on | — |
 | 4.2 | cutscene | lines shown | — |
 | 4.3 Jerusalem | battle | drive the Jebusites off, climb the water shaft, open the gate and walk in | spear strike or falling rock = 1 heart; out of hearts → restart stage |
-| 4.4 Rephaim | patience | OK while all the treetops march, three times (windows 1.2 to 0.75 s); false signs light only some trees | three false starts or three missed signs in a row restart it; never in Shepherd or Lamb |
-| 4.4b Well | battle | fight through to the well, draw water, bring it to David | out of hearts → restart stage |
-| 4.5 Ark | rhythm | arrow prompts for fixed duration **[A: 60 s]**; each hit adds a dancer | never fails |
-| 4.6 | cutscene | lines + caption 2 Sam 7:16 | — |
-| 4.7 Lo-debar | search | talk to villagers **[A: 4]**, reach Mephibosheth's house | never fails |
-| 4.8 | cutscene | ending lines, Luke 1:32–33 caption, "The End…" | — |
+| 4.3 The fortress of Zion | war | fight up to the tower, break the captain’s guard | out of hearts → last banner |
+| 4.4 Well | battle | fight through to the well, draw water, bring it to David | out of hearts → restart stage |
+| 4.5 Baal-perazim | war | break the shield wall and burn the idols | out of hearts → last banner |
+| 4.6 Behind the camp | war | lead the men round behind the camp unseen | out of hearts → last banner |
+| 4.6 Rephaim | patience | OK while all the treetops march, three times (windows 1.2 to 0.75 s); false signs light only some trees | three false starts or three missed signs in a row restart it; never in Shepherd or Lamb |
+| 4.6 The chase to Gezer | war | three fields, to the gate of Gezer | out of hearts, 45 s over → last banner |
+| 4.7 Ark | rhythm | arrow prompts for fixed duration **[A: 60 s]**; each hit adds a dancer | never fails |
+| 4.8 | cutscene | lines + caption 2 Sam 7:16 | — |
 
-Blessings, three for each pick: after `4-3-jerusalem`: Ask the LORD, Listening Ears, Behind the Trees; after `4-4-rephaim`: The Three Mighty Men, Break Through, Like Rushing Water; after `4-4-well`: Harps and Cymbals, Linen Ephod, Shouts and Trumpets; after `4-5-ark`: Ziba's Help, For Jonathan's Sake, The King's Messenger.
-Modes: Lamb — Jerusalem guards drop no rocks; otherwise identical. Shepherd — rocks slower.
+Blessings, three for each pick: after `4-3-zion`: The Three Mighty Men, Break Through, Like Rushing Water; after `4-4-well`: The LORD Is My Shield, The King's Guard, Run Through a Troop; after `4-5-perazim`: Circle Round, Thick Leaves, Swift and Silent; after `4-6-behind`: Ask the LORD, Listening Ears, Behind the Trees; after `4-4-rephaim`: He Goes Before You, Side by Side, All the Way to Gezer; after `4-6-chase`: Harps and Cymbals, Linen Ephod, Shouts and Trumpets.
+Modes: Lamb — no enemies. Shepherd — about half the enemies, one hit each, and David cannot fall.
+
+## Chapter 5 — The King's Battles (2 Sam 8–10; 21–22)
+| Stage | Type | Win | Lose |
+|---|---|---|---|
+| 5.1 The chariots of Zobah | war | make chariots crash into rocks, take the golden shields | out of hearts → last banner |
+| 5.2 The Valley of Salt | war | reach the banner under arrows, hold it 90 s, blow the horn | out of hearts, the banner pulled down → last banner |
+| 5.3 Lo-debar | search | talk to villagers **[A: 4]**, reach Mephibosheth's house | never fails |
+| 5.4 Two armies at once | war | as Joab: save two lines, drive both armies off | out of hearts, a line broken → last banner |
+| 5.5 The Jordan and Helam | war | cross the Jordan, beat Shobach’s chariot, then Shobach | out of hearts → last banner |
+| 5.6 The last giant | war | tired David, then Abishai saves him from Ishbi-benob | out of hearts, 45 s over → last banner |
+| 5.6 | cutscene | David's men kneel, the lamp is lit, caption 2 Sam 22:2 | — |
+| 5.7 | cutscene | ending lines, Luke 1:32–33 caption, "The End…" | — |
+
+Blessings, three for each pick: after `5-1-zobah`: A Banner for God's People, Abishai's Men, Over the Hot Sand; after `5-2-salt`: Ziba's Help, For Jonathan's Sake, The King's Messenger; after `5-3-lo-debar`: Be of Good Courage, Help One Another, Run to the Horn; after `5-4-two-armies`: He Trains My Hands, All Israel Together, Feet Over the Jordan; after `5-5-helam`: The Lamp of Israel, Abishai Is Near, Strength for the Weary.
+Modes: as in Chapter 4. The 45-second clock of 5.6 also runs in Shepherd (decided by the owner); there the part only begins again.
 
 ## Acceptance criteria (testable, examples; full IDs in test plan at milestone start)
 - AC-1.2a: Night 1–3 each end at 90 s ±1 s.

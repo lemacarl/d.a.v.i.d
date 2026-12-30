@@ -50,7 +50,7 @@ func _save_model(t: TestRunner) -> void:
 	t.falsy(SaveModel.validate({"version": 99}), "future version is invalid")
 	t.falsy(SaveModel.validate({"chapters_unlocked": "two"}), "wrong type is invalid")
 	var clamped: SaveModel = SaveModel.from_dict({"chapters_unlocked": 99, "settings": {"subtitle_scale": 0.2, "music_volume": 7}})
-	t.eq(clamped.chapters_unlocked, 4, "chapters_unlocked capped at 4")
+	t.eq(clamped.chapters_unlocked, 5, "chapters_unlocked capped at 5")
 	t.near(float(clamped.settings["subtitle_scale"]), 1.0, "subtitle_scale floor 1.0")
 	t.near(float(clamped.settings["music_volume"]), 1.0, "volume capped at 1")
 
@@ -65,7 +65,8 @@ func _unlock(t: TestRunner) -> void:
 	s.unlock_after(2)
 	s.unlock_after(3)
 	s.unlock_after(4)
-	t.eq(s.chapters_unlocked, 4, "unlock capped at chapter 4")
+	s.unlock_after(5)
+	t.eq(s.chapters_unlocked, 5, "unlock capped at chapter 5")
 	var l: SaveModel = SaveModel.new()
 	t.truthy(l.unlock_after(1, "lamb", true), "Lamb completion unlocks when flag true")
 	var l2: SaveModel = SaveModel.new()

@@ -66,7 +66,7 @@ func _stage(id: String, mode: RunModel.Mode, card: String = "", ms: ModifierStac
 func _offers(t: TestRunner) -> void:
 	var picks: int = 0
 	for mode in MODES:
-		for ch in range(1, 5):
+		for ch in range(1, 6):
 			var seen: Dictionary = {}
 			for d in _defs(ch, mode):
 				var tag: String = "%s %s" % [d.id, RunModel.mode_key(mode)]
@@ -80,13 +80,13 @@ func _offers(t: TestRunner) -> void:
 					t.falsy(mode == RunModel.Mode.NORMAL and seen.has(id), "%s: %s is new in this chapter" % [tag, id])
 					seen[id] = true
 				t.truthy(names.size() == 3 or not d.blessing_after, "%s: three different names" % tag)
-	t.eq(picks, 17 * 4, "17 picks in every mode")
+	t.eq(picks, 24 * 4, "24 picks in every mode")
 
 
 ## Whatever is picked before, every pick still has three cards.
 func _no_dead_ends(t: TestRunner) -> void:
 	for mode in MODES:
-		for ch in range(1, 5):
+		for ch in range(1, 6):
 			var paths: Array = [[]]
 			for d in _defs(ch, mode):
 				if not d.blessing_after:
@@ -110,7 +110,7 @@ func _no_dead_ends(t: TestRunner) -> void:
 
 ## The same when the mode changes along the way: picks made in any mode still leave three cards in every mode.
 func _mode_changes_keep_three(t: TestRunner) -> void:
-	for ch in range(1, 5):
+	for ch in range(1, 6):
 		var by_mode: Array = []
 		for mode in MODES:
 			by_mode.append(_defs(ch, mode).filter(func(d: StageDef) -> bool: return d.blessing_after))
@@ -174,7 +174,7 @@ func _merging(t: TestRunner) -> void:
 ## Every card on offer changes something the next played stage really asks for.
 func _relevant(t: TestRunner) -> void:
 	for mode in MODES:
-		for ch in range(1, 5):
+		for ch in range(1, 6):
 			var defs: Array[StageDef] = _defs(ch, mode)
 			for i in defs.size():
 				if not defs[i].blessing_after:
@@ -335,17 +335,17 @@ func _chapter4(t: TestRunner) -> void:
 	t.truthy(music.musicians > ark.musicians, "Shouts and Trumpets: more musicians")
 	for r in [dance, music]:
 		t.truthy(r.dancers <= ActorParade.FIGURE_HARD_CAP and r.musicians <= ActorParade.FIGURE_HARD_CAP, "the parade stays within its limit")
-	var q: StageSearch = _stage("4-7-lo-debar", n, "zibas-help") as StageSearch
+	var q: StageSearch = _stage("5-3-lo-debar", n, "zibas-help") as StageSearch
 	var first: int = q.person_to_guide()
 	t.truthy(first >= 0, "Ziba's Help points to someone")
 	q.villagers[first].talked = true
 	t.truthy(q.person_to_guide() != first, "...and then to the next person")
-	var doors: StageSearch = _stage("4-7-lo-debar", n, "for-jonathans-sake") as StageSearch
+	var doors: StageSearch = _stage("5-3-lo-debar", n, "for-jonathans-sake") as StageSearch
 	doors.begin()
 	doors._talk(0)
 	for h in doors.houses.size():
 		t.eq(doors.houses[h].knocked, h != doors.target_house, "door %d is marked only if it is wrong" % h)
-	var plain: StageSearch = _stage("4-7-lo-debar", n) as StageSearch
+	var plain: StageSearch = _stage("5-3-lo-debar", n) as StageSearch
 	plain.begin()
 	plain._talk(0)
 	t.falsy(plain.houses.any(func(x: Variant) -> bool: return x.knocked), "no door is marked without the card")
@@ -375,7 +375,7 @@ func _stealth_hint(t: TestRunner) -> void:
 ## Cards about fighting are offered only where the next stage, with that mode's own numbers, makes them true.
 func _fight_cards_by_mode(t: TestRunner) -> void:
 	for mode in MODES:
-		for ch in range(1, 5):
+		for ch in range(1, 6):
 			var defs: Array[StageDef] = _defs(ch, mode)
 			for i in defs.size():
 				for id in defs[i].blessing_cards:

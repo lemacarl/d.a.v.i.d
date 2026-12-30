@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 1,
+  "chapter": 5,
+  "lines": [
+    {
+      "id": "c5-1-narr",
+      "speaker": "narrator",
+      "text": "King Hadadezer of Zobah had a thousand chariots.",
+      "reference": "2 Sam 8:4"
+    },
+    {
+      "id": "c5-1-david-trust",
+      "speaker": "david",
+      "text": "Some trust in chariots. We trust the name of the LORD!",
+      "reference": "Ps 20:7"
+    },
+    {
+      "id": "c5-1-tut",
+      "speaker": "ui",
+      "text": "Step out of red lanes. Press OK to use your spear."
+    },
+    {
+      "id": "c5-1-abishai",
+      "speaker": "abishai",
+      "text": "Here they come! Get out of the lane!"
+    },
+    {
+      "id": "c5-1-tut-rocks",
+      "speaker": "ui",
+      "text": "Stand before the rocks. Step aside when the red lane appears!"
+    },
+    {
+      "id": "c5-1-tut-stuck",
+      "speaker": "ui",
+      "text": "The chariot is stuck! Press OK to drive them off!"
+    },
+    {
+      "id": "c5-1-narr-syrians",
+      "speaker": "narrator",
+      "text": "Syrians came from Damascus to help the king of Zobah.",
+      "reference": "2 Sam 8:5"
+    },
+    {
+      "id": "c5-1-tut-behind",
+      "speaker": "ui",
+      "text": "They are behind you! Turn around and press OK!"
+    },
+    {
+      "id": "c5-1-david-firm",
+      "speaker": "david",
+      "text": "Stand firm! The LORD is with us!"
+    },
+    {
+      "id": "c5-1-tut-guard",
+      "speaker": "ui",
+      "text": "Their shields stop your spear! Strike right after they do!"
+    },
+    {
+      "id": "c5-1-tut-take",
+      "speaker": "ui",
+      "text": "Walk to the golden shields. Press OK to take them."
+    },
+    {
+      "id": "c5-1-narr-safe",
+      "speaker": "narrator",
+      "text": "The LORD kept David safe wherever he went.",
+      "reference": "2 Sam 8:6"
+    },
+    {
+      "id": "c5-1-narr-shields",
+      "speaker": "narrator",
+      "text": "David took the golden shields and brought them to Jerusalem.",
+      "reference": "2 Sam 8:7"
+    },
+    {
+      "id": "c5-2-narr",
+      "speaker": "narrator",
+      "text": "In the Valley of Salt, the men of Edom waited."
+    },
+    {
+      "id": "c5-2-soldier",
+      "speaker": "soldier",
+      "text": "There are too many! We are scattered!",
+      "reference": "Ps 60:1"
+    },
+    {
+      "id": "c5-2-tut-run",
+      "speaker": "ui",
+      "text": "Run to the banner. Hide behind rocks when arrows fly!"
+    },
+    {
+      "id": "c5-2-david-banner",
+      "speaker": "david",
+      "text": "God has given us a banner. Stand by it!",
+      "reference": "Ps 60:4"
+    },
+    {
+      "id": "c5-2-tut-block",
+      "speaker": "ui",
+      "text": "Men of Edom are in your way! Press OK to drive them off."
+    },
+    {
+      "id": "c5-2-tut-hold",
+      "speaker": "ui",
+      "text": "Keep them from the banner! Press OK to use your spear."
+    },
+    {
+      "id": "c5-2-abishai",
+      "speaker": "abishai",
+      "text": "Hold on, my king! My men are nearly there!"
+    },
+    {
+      "id": "c5-2-tut-push",
+      "speaker": "ui",
+      "text": "The last push! Drive the captain and his men back!"
+    },
+    {
+      "id": "c5-2-tut-horn",
+      "speaker": "ui",
+      "text": "The horn is ready! Go to the banner and press OK."
+    },
+    {
+      "id": "c5-2-david-god",
+      "speaker": "david",
+      "text": "Through God we shall do valiantly!",
+      "reference": "Ps 60:12"
+    },
+    {
+      "id": "c5-2-narr-abishai",
+      "speaker": "narrator",
+      "text": "Abishai won the battle in the Valley of Salt.",
+      "reference": "1 Chr 18:12"
+    },
+    {
+      "id": "c5-2-narr-safe",
+      "speaker": "narrator",
+      "text": "And the LORD kept David safe wherever he went.",
+      "reference": "1 Chr 18:13"
+    },
+    {
+      "id": "c5-2-falls",
+      "speaker": "ui",
+      "text": "The banner fell. Stay close to it and try again!"
+    },
+    {
+      "id": "c5-2-tut-lamb",
+      "speaker": "ui",
+      "text": "Walk to the banner and press OK to blow the horn."
+    },
+    {
+      "id": "c5-4-narr-words",
+      "speaker": "narrator",
+      "text": "David sent kind words to Ammon. Their king shamed his messengers.",
+      "reference": "2 Sam 10:2–4"
+    },
+    {
+      "id": "c5-4-narr-armies",
+      "speaker": "narrator",
+      "text": "Then Ammon hired the Syrians, and two armies marched out.",
+      "reference": "2 Sam 10:6–8"
+    },
+    {
+      "id": "c5-4-soldier",
+      "speaker": "soldier",
+      "text": "Joab! They are in front of us and behind us!",
+      "reference": "2 Sam 10:9"
+    },
+    {
+      "id": "c5-4-joab-help",
+      "speaker": "joab",
+      "text": "If they are too strong for me, help me.",
+      "reference": "2 Sam 10:11"
+    },
+    {
+      "id": "c5-4-joab-come",
+      "speaker": "joab",
+      "text": "If they are too strong for you, I will come.",
+      "reference": "2 Sam 10:11"
+    },
+    {
+      "id": "c5-4-joab-brave",
+      "speaker": "joab",
+      "text": "Be brave! Let us fight for our people and God's cities!",
+      "reference": "2 Sam 10:12"
+    },
+    {
+      "id": "c5-4-tut",
+      "speaker": "ui",
+      "text": "You are Joab. Press OK to drive the Syrians back!"
+    },
+    {
+      "id": "c5-4-tut-right",
+      "speaker": "ui",
+      "text": "Abishai's horn! Run to him on the right and help!"
+    },
+    {
+      "id": "c5-4-abishai",
+      "speaker": "abishai",
+      "text": "You came! Together now, brother!"
+    },
+    {
+      "id": "c5-4-tut-left",
+      "speaker": "ui",
+      "text": "Your men are calling! Run back to the left!"
+    },
+    {
+      "id": "c5-4-line-breaks",
+      "speaker": "ui",
+      "text": "A line has broken. Listen, and run to the horn!"
+    },
+    {
+      "id": "c5-4-tut-captain",
+      "speaker": "ui",
+      "text": "Drive off the shield men, then their captain!"
+    },
+    {
+      "id": "c5-4-joab-gate",
+      "speaker": "joab",
+      "text": "The Syrians are running! Now the gate!"
+    },
+    {
+      "id": "c5-4-tut-gate",
+      "speaker": "ui",
+      "text": "Drive the Ammonites back through their gate!"
+    },
+    {
+      "id": "c5-4-narr-ran",
+      "speaker": "narrator",
+      "text": "The Syrians ran. Then the Ammonites ran into their city.",
+      "reference": "2 Sam 10:13–14"
+    },
+    {
+      "id": "c5-4-tut-lamb",
+      "speaker": "ui",
+      "text": "You are Joab. Walk to Abishai. Press OK to greet him."
+    },
+    {
+      "id": "c5-5-narr-shobach",
+      "speaker": "narrator",
+      "text": "The Syrians came back with a bigger army and Captain Shobach.",
+      "reference": "2 Sam 10:15–16"
+    },
+    {
+      "id": "c5-5-narr-over",
+      "speaker": "narrator",
+      "text": "So King David himself led all Israel over the Jordan.",
+      "reference": "2 Sam 10:17"
+    },
+    {
+      "id": "c5-5-david",
+      "speaker": "david",
+      "text": "The LORD is my strength. Follow me across!"
+    },
+    {
+      "id": "c5-5-tut-river",
+      "speaker": "ui",
+      "text": "Cross the river. Wait behind rocks until the arrows stop!"
+    },
+    {
+      "id": "c5-5-tut-drive",
+      "speaker": "ui",
+      "text": "Drive them off! Press OK to use your spear."
+    },
+    {
+      "id": "c5-5-tut-down",
+      "speaker": "ui",
+      "text": "He is down! The battle is won!"
+    },
+    {
+      "id": "c5-5-tut-again",
+      "speaker": "ui",
+      "text": "He crashed! Make him do it once more!"
+    },
+    {
+      "id": "c5-5-shobach",
+      "speaker": "shobach",
+      "text": "The king himself? Bring him to me!"
+    },
+    {
+      "id": "c5-5-tut-lure",
+      "speaker": "ui",
+      "text": "Let the chariot chase you into their shields!"
+    },
+    {
+      "id": "c5-5-tut-chariot",
+      "speaker": "ui",
+      "text": "Make his chariot hit the rocks. Step out of its lane!"
+    },
+    {
+      "id": "c5-5-shobach-stand",
+      "speaker": "shobach",
+      "text": "Syrians, to me! Stand and fight!"
+    },
+    {
+      "id": "c5-5-tut-shobach",
+      "speaker": "ui",
+      "text": "First drive his men off. Then press OK to strike Shobach!"
+    },
+    {
+      "id": "c5-5-narr-fell",
+      "speaker": "narrator",
+      "text": "Shobach fell, and the whole Syrian army ran.",
+      "reference": "2 Sam 10:18"
+    },
+    {
+      "id": "c5-5-narr-peace",
+      "speaker": "narrator",
+      "text": "Their kings made peace with Israel.",
+      "reference": "2 Sam 10:19"
+    },
+    {
+      "id": "c5-5-tut-lamb",
+      "speaker": "ui",
+      "text": "Walk across the river to the banner on the other side."
+    },
+    {
+      "id": "c5-6-narr",
+      "speaker": "narrator",
+      "text": "Years went by. The Philistines came to fight once more.",
+      "reference": "2 Sam 21:15"
+    },
+    {
+      "id": "c5-6-david",
+      "speaker": "david",
+      "text": "My arms are heavy, but the LORD is strong."
+    },
+    {
+      "id": "c5-6-tut-breath",
+      "speaker": "ui",
+      "text": "David gets tired. Stand still to catch your breath!"
+    },
+    {
+      "id": "c5-6-giant",
+      "speaker": "ishbi-benob",
+      "text": "You beat Goliath. You will not beat me!"
+    },
+    {
+      "id": "c5-6-tut-giant",
+      "speaker": "ui",
+      "text": "Step out of the red circle! Strike when his spear sticks."
+    },
+    {
+      "id": "c5-6-tut-stuck",
+      "speaker": "ui",
+      "text": "His spear is stuck! Press OK now!"
+    },
+    {
+      "id": "c5-6-narr-tired",
+      "speaker": "narrator",
+      "text": "David grew tired, and the giant came to strike him.",
+      "reference": "2 Sam 21:15–16"
+    },
+    {
+      "id": "c5-6-tut-run",
+      "speaker": "ui",
+      "text": "You are Abishai. Run to David and save him!"
+    },
+    {
+      "id": "c5-6-tut-block",
+      "speaker": "ui",
+      "text": "Drive off the Philistines round the king! Press OK!"
+    },
+    {
+      "id": "c5-6-late",
+      "speaker": "ui",
+      "text": "Abishai must be faster. Run to the king!"
+    },
+    {
+      "id": "c5-6-abishai",
+      "speaker": "abishai",
+      "text": "Not my king! Get behind me, David!"
+    },
+    {
+      "id": "c5-6-tut-guard",
+      "speaker": "ui",
+      "text": "Keep the giant away from David! Strike when his spear sticks."
+    },
+    {
+      "id": "c5-6-narr-saved",
+      "speaker": "narrator",
+      "text": "Abishai saved David, and the giant fell.",
+      "reference": "2 Sam 21:17"
+    },
+    {
+      "id": "c5-6-men",
+      "speaker": "david-men",
+      "text": "No more battles, my king. You are Israel's light!",
+      "reference": "2 Sam 21:17"
+    },
+    {
+      "id": "c5-6-narr-three",
+      "speaker": "narrator",
+      "text": "David's men beat three more giants after that.",
+      "reference": "2 Sam 21:18–22"
+    },
+    {
+      "id": "c5-6-david-lamp",
+      "speaker": "david",
+      "text": "The LORD is my lamp. He lights my darkness.",
+      "reference": "2 Sam 22:29"
+    },
+    {
+      "id": "c5-6-caption",
+      "speaker": "caption",
+      "text": "The LORD is my rock, and my fortress, and my deliverer.",
+      "reference": "2 Samuel 22:2"
+    },
+    {
+      "id": "c5-6-tut-lamb",
+      "speaker": "ui",
+      "text": "You are Abishai. Walk to David. Press OK to help him."
+    },
+    {
+      "id": "c4-7-david-ask",
+      "speaker": "david",
+      "text": "Is anyone left from Saul's family? I want to be kind for Jonathan's sake.",
+      "reference": "2 Sam 9:1"
+    },
+    {
+      "id": "c4-7-meph",
+      "speaker": "mephibosheth",
+      "text": "Why would the king be kind to someone like me?"
+    },
+    {
+      "id": "c4-7-david-table",
+      "speaker": "david",
+      "text": "Don't be afraid. You will always eat at my table.",
+      "reference": "2 Sam 9:7"
+    },
+    {
+      "id": "c4-8-narr-1",
+      "speaker": "narrator",
+      "text": "The shepherd boy became the shepherd of all Israel."
+    },
+    {
+      "id": "c4-8-narr-2",
+      "speaker": "narrator",
+      "text": "And God kept His promise to David."
+    },
+    {
+      "id": "c4-8-narr-3",
+      "speaker": "narrator",
+      "text": "From David's family, God sent a King whose kingdom never ends."
+    },
+    {
+      "id": "c4-8-caption",
+      "speaker": "caption",
+      "text": "The Lord God shall give unto him the throne of his father David… and of his kingdom there shall be no end.",
+      "reference": "Luke 1:32–33"
+    },
+    {
+      "id": "c4-8-card-end",
+      "speaker": "ui",
+      "text": "The End. Thank you for playing Shepherd King."
+    },
+    {
+      "id": "c4-7-tut",
+      "speaker": "ui",
+      "text": "Walk to the people and press OK to talk. Then find the right door and press OK."
+    },
+    {
+      "id": "c4-7-clue-blue",
+      "speaker": "villager",
+      "text": "Mephibosheth? He lives behind a blue door."
+    },
+    {
+      "id": "c4-7-clue-well",
+      "speaker": "villager",
+      "text": "His house is right beside the well."
+    },
+    {
+      "id": "c4-7-clue-feet",
+      "speaker": "villager",
+      "text": "He hurt his feet when he was little. Be gentle with him.",
+      "reference": "2 Sam 4:4"
+    },
+    {
+      "id": "c4-7-clue-two",
+      "speaker": "villager",
+      "text": "Careful! There are two blue doors in our town."
+    },
+    {
+      "id": "c4-7-wrong-1",
+      "speaker": "villager",
+      "text": "No one by that name lives here."
+    },
+    {
+      "id": "c4-7-wrong-2",
+      "speaker": "villager",
+      "text": "Not here, my lord. Try another door."
+    }
+  ]
+}

@@ -6,13 +6,15 @@ extends RefCounted
 enum Mode { NORMAL, SHEPHERD, LAMB, HARD }
 
 const CHAPTER_MIN: int = 1
-const CHAPTER_MAX: int = 4
-## Goliath's Sword is the only thing that survives a chapter change, and only into this chapter.
+const CHAPTER_MAX: int = 5
+## Goliath's Sword is the only thing that survives a chapter change, and only into this chapter and later ones.
 const SWORD_CARRIES_INTO_CHAPTER: int = 4
 
 var mode: Mode = Mode.NORMAL
 var chapter: int = 1
 var stage_index: int = 0
+## The part of a long battle David has reached in this stage (0 = its beginning).
+var stage_part: int = 0
 var hearts: int = 3
 var hearts_max: int = 3
 var stones: int = 0
@@ -56,15 +58,16 @@ static func fails_like_normal(m: Mode) -> bool:
 
 
 ## Begins a fresh attempt at chapter n. Keeps mode. Clears blessings, hearts, stones,
-## followers, stats and cleared stages. The sword is kept only when entering chapter 4.
+## followers, stats and cleared stages. The sword is kept only when entering chapter 4 or 5.
 func start_chapter(n: int, max_hearts: int) -> void:
 	chapter = clampi(n, CHAPTER_MIN, CHAPTER_MAX)
 	stage_index = 0
+	stage_part = 0
 	hearts_max = max_hearts
 	reset_attempt()
 	blessings.clear()
 	blessing_stage.clear()
-	if chapter != SWORD_CARRIES_INTO_CHAPTER:
+	if chapter < SWORD_CARRIES_INTO_CHAPTER:
 		sword_unlocked = false
 
 
@@ -90,6 +93,7 @@ func to_dict() -> Dictionary:
 		"mode": mode_key(mode),
 		"chapter": chapter,
 		"stage_index": stage_index,
+		"stage_part": stage_part,
 		"hearts": hearts,
 		"hearts_max": hearts_max,
 		"stones": stones,
@@ -108,6 +112,7 @@ static func from_dict(d: Dictionary) -> RunModel:
 	m.mode = mode_from_key(str(d.get("mode", "normal")))
 	m.chapter = clampi(int(d.get("chapter", 1)), CHAPTER_MIN, CHAPTER_MAX)
 	m.stage_index = maxi(int(d.get("stage_index", 0)), 0)
+	m.stage_part = maxi(int(d.get("stage_part", 0)), 0)
 	m.hearts_max = maxi(int(d.get("hearts_max", 3)), 1)
 	m.hearts = clampi(int(d.get("hearts", m.hearts_max)), 0, m.hearts_max)
 	m.stones = maxi(int(d.get("stones", 0)), 0)

@@ -40,6 +40,8 @@ const PUSH_SEC: float = 1.6
 const PUSH_PX: float = 110.0
 ## A missed sign: the Philistines come this much closer.
 const CREEP_PX: float = 90.0
+## After the line that explains a false sign, the true one waits this long, so the two never overlap.
+const TOLD_SEC: float = 5.0
 const HOLD_MAX_SEC: float = 25.0
 const DEFAULT_COOLDOWN_SEC: float = 1.5
 ## OK this soon after the marching ends is a late press, not a false start.
@@ -402,6 +404,7 @@ func _start_gust() -> void:
 	request_sfx(_wind_cue)
 	if not _gust_told:
 		_gust_told = true
+		_wait_left = maxf(_wait_left, TOLD_SEC)
 		_apply_visuals(play_event(&"gust"))
 
 
@@ -417,6 +420,7 @@ func _start_decoy() -> void:
 		trees[(first + i * 2) % trees.size()].lit = true
 	if not _decoy_told:
 		_decoy_told = true
+		_wait_left = maxf(_wait_left, TOLD_SEC)
 		_apply_visuals(play_event(&"decoy"))
 
 

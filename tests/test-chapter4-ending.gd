@@ -1,6 +1,6 @@
 extends RefCounted
 ## Chapter 4 cutscenes (4.1 quiet moment, 4.2, 4.6 gold light, 4.8 final shot and end card) and the
-## game-complete flow: the end card, then the title; nothing unlocks after Chapter 4.
+## game-complete flow: the end card, then the title; nothing unlocks after Chapter 5. The ending itself (5.7) is here too.
 
 const H := preload("res://tests/ch4-host-util.gd")
 const U := preload("res://tests/ch3-camp-util.gd")
@@ -16,7 +16,7 @@ func run(t: TestRunner) -> void:
 	_line_gating(t)
 	_outcomes(t)
 	_game_complete(t)
-	_nothing_after_four(t)
+	_nothing_after_five(t)
 	for n in _made:
 		n.free()
 	RunState.end_run()
@@ -102,7 +102,7 @@ func _cutscene_lines(t: TestRunner) -> void:
 	var expect: Dictionary = {
 		"4-2-hebron": [&"c4-2-narr-1", &"c4-2-narr-2", &"c4-2-elders"],
 		"4-6-promise": [&"c4-6-david-1", &"c4-6-nathan", &"c4-6-david-2"],
-		"4-8-ending": [&"c4-8-narr-1", &"c4-8-narr-2", &"c4-8-narr-3", &"c4-8-caption", &"c4-8-card-end"],
+		"5-7-ending": [&"c4-8-narr-1", &"c4-8-narr-2", &"c4-8-narr-3", &"c4-8-caption", &"c4-8-card-end"],
 	}
 	for id in expect:
 		for mode in H.MODES:
@@ -137,7 +137,7 @@ func _gold_light_and_caption(t: TestRunner) -> void:
 	t.eq(gold[0][2], 4.0, "...for the data seconds")
 	t.eq(order, ["c4-6-david-1", "c4-6-nathan", "gold", "c4-6-david-2"], "the gold light sits between Nathan and David's answer")
 	# 4.8: the Luke caption rides with the third narrator line through the host queue.
-	var p8: Array = _make("4-8-ending")
+	var p8: Array = _make("5-7-ending")
 	var s8: StageCutscene = p8[0]
 	var q: LineQueue = LineQueue.new()
 	var captions: Array = []
@@ -157,7 +157,7 @@ func _gold_light_and_caption(t: TestRunner) -> void:
 
 
 func _final_shot(t: TestRunner) -> void:
-	var pair: Array = _make("4-8-ending")
+	var pair: Array = _make("5-7-ending")
 	var s: StageCutscene = pair[0]
 	var cues: Array = []
 	s.visual_requested.connect(func(c: StringName) -> void: cues.append(c))
@@ -178,7 +178,7 @@ func _final_shot(t: TestRunner) -> void:
 	t.truthy(s._scene.get_child_count() == 0, "the scene is drawn, not built from nodes")
 	t.eq(pair[1]["ids"].back(), &"c4-8-card-end", "the end card is the last line")
 	# The shot comes before the end card in the data.
-	var beats: Array = H.stage_def("4-8-ending", RunModel.Mode.NORMAL).cutscene_beats()
+	var beats: Array = H.stage_def("5-7-ending", RunModel.Mode.NORMAL).cutscene_beats()
 	var vi: int = -1
 	var ei: int = -1
 	for i in beats.size():
@@ -196,7 +196,7 @@ func _final_shot(t: TestRunner) -> void:
 
 ## Nothing advances before the lines were shown: the host queue gates the win (as in every chapter).
 func _line_gating(t: TestRunner) -> void:
-	for id in ["4-1-sad-news", "4-6-promise", "4-8-ending"]:
+	for id in ["4-1-sad-news", "4-6-promise", "5-7-ending"]:
 		var pair: Array = _make(id)
 		var s: StageCutscene = pair[0]
 		var q: LineQueue = LineQueue.new()
@@ -216,7 +216,7 @@ func _line_gating(t: TestRunner) -> void:
 			el += H.STEP
 		t.eq(advanced[0], 1, "%s: the run advances exactly once, after the queue drained" % id)
 		t.truthy(q.is_idle(), "%s: ...only when nothing was left to show" % id)
-		if id == "4-8-ending":
+		if id == "5-7-ending":
 			t.truthy(queued or shown.size() == 4, "4.8: the end card is not skipped")
 			t.eq(shown.back(), _text("c4-8-card-end"), "4.8: the last thing on screen is the end card")
 			t.eq(shown.size(), 4, "4.8: three narrator lines and the end card")
@@ -224,7 +224,7 @@ func _line_gating(t: TestRunner) -> void:
 
 func _outcomes(t: TestRunner) -> void:
 	var base: Dictionary = {}
-	for id in ["4-1-sad-news", "4-2-hebron", "4-6-promise", "4-8-ending"]:
+	for id in ["4-1-sad-news", "4-2-hebron", "4-6-promise", "5-7-ending"]:
 		var p: Array = _make(id)
 		(p[0] as StageCutscene).begin()
 		H.play_cutscene(p[0])
@@ -249,14 +249,14 @@ func _game_complete(t: TestRunner) -> void:
 	var old_model: SaveModel = SaveData.model
 	SaveData.save_path = tmp
 	SaveData.model = SaveModel.new()
-	SaveData.model.chapters_unlocked = 4
-	RunState.start_chapter(4, RunModel.Mode.NORMAL)
-	U.go_to(RunState, "4-8-ending")
-	t.eq(U.cur(RunState), "4-8-ending", "the run reaches the ending")
+	SaveData.model.chapters_unlocked = 5
+	RunState.start_chapter(5, RunModel.Mode.NORMAL)
+	U.go_to(RunState, "5-7-ending")
+	t.eq(U.cur(RunState), "5-7-ending", "the run reaches the ending")
 	var main: Node = (load("res://main.tscn") as PackedScene).instantiate()
 	t.root.add_child(main)
 	RunState.advance()
-	t.eq(main.get("_screen"), 5, "after 4.8 the summary screen is up")
+	t.eq(main.get("_screen"), 5, "after 5.7 the summary screen is up")
 	var summary: Control = main.get("_current") as Control
 	t.truthy(bool(summary.get("game_complete")), "...as the game-complete card")
 	var texts: PackedStringArray = PackedStringArray()
@@ -270,9 +270,9 @@ func _game_complete(t: TestRunner) -> void:
 	t.eq(main.get("_screen"), 1, "OK returns to the title")
 	t.eq(RunState.current_stage, null, "the run is over")
 	t.falsy(RunState.model.sword_unlocked, "...and nothing is carried out of it")
-	t.eq(SaveData.model.chapters_unlocked, 4, "finishing Chapter 4 unlocks nothing more")
+	t.eq(SaveData.model.chapters_unlocked, 5, "finishing Chapter 5 unlocks nothing more")
 	# Back on the card also leaves for the title.
-	RunState.chapter_completed.emit(4)
+	RunState.chapter_completed.emit(5)
 	t.eq(main.get("_screen"), 5, "the card again")
 	main.set("_last_back_msec", -1000)
 	main.call("_handle_back")
@@ -308,14 +308,16 @@ func _first_button(n: Node) -> Button:
 	return null
 
 
-func _nothing_after_four(t: TestRunner) -> void:
+func _nothing_after_five(t: TestRunner) -> void:
 	var m: SaveModel = SaveModel.new()
 	m.chapters_unlocked = 3
 	t.truthy(m.unlock_after(3, "normal", true), "completing Chapter 3 unlocks Chapter 4")
 	t.eq(m.chapters_unlocked, 4, "...and nothing beyond")
-	t.falsy(m.unlock_after(4, "normal", true), "completing Chapter 4 unlocks nothing")
-	t.eq(m.chapters_unlocked, 4, "all four chapters stay unlocked")
-	t.falsy(m.is_unlocked(5), "there is no Chapter 5")
+	t.truthy(m.unlock_after(4, "normal", true), "completing Chapter 4 unlocks Chapter 5")
+	t.falsy(m.unlock_after(5, "normal", true), "completing Chapter 5 unlocks nothing")
+	t.eq(m.chapters_unlocked, 5, "all five chapters stay unlocked")
+	t.falsy(m.is_unlocked(6), "there is no Chapter 6")
 	var ch: Dictionary = BalanceData.read_json("res://data/chapters/ch4.json")
 	t.eq(int((ch["unlock"] as Dictionary)["requires"]["chapterComplete"]), 3, "Chapter 4 requires Chapter 3")
-	t.eq(str(ch["completeCard"]), "c4-8-card-end", "the Chapter 4 complete card is the end card")
+	t.eq(str(ch["completeCard"]), "c4-6-card-end", "the Chapter 4 complete card names the next chapter")
+	t.eq(str(BalanceData.read_json("res://data/chapters/ch5.json")["completeCard"]), "c4-8-card-end", "the Chapter 5 complete card is the end card")

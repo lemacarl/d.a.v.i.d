@@ -56,6 +56,10 @@ CAST = {
     "mephibosheth": (["am_liam"], 0.9, 0, False),
     "mighty-man": (["am_fenrir"], 1.05, 0, False),
     "villager": (["bf_emma"], 0.95, 1, False),
+    "guard-leader": (["am_onyx"], 1.0, -1, False),
+    "joab": (["am_adam"], 0.95, -1, False),
+    "shobach": (["am_santa"], 0.98, -2, False),
+    "ishbi-benob": (["am_onyx"], 0.88, -3, True),  # A giant like Goliath, a little less deep.
 }
 # The townspeople of 4.7 are different people.
 LINE_VOICE = {
@@ -70,6 +74,14 @@ SAY = {
     "c2-6-laugh": "Ha ha ha ha! A shepherd... boy!",
     "c3-1-women": "Saul has slain his thousands, and David, his ten thousands!",
     "c3-2w-narr-window": "Mykal let David down through a window, and he escaped.",
+    "c4-5p-narr-valley": "The Philistines filled the valley of Reffa-im.",
+    "c4-5p-narr-name": "David named it Bahl Perra-zeem, the place of breaking through.",
+    "c4-6c-narr": "David chased them all the way from Ghebba to Gheezer.",
+    "c5-1-narr": "King Hadda-deezer of Zobah had a thousand chariots.",
+    "c5-4-soldier": "Jo-abb! They are in front of us, and behind us!",
+    "c5-5-narr-shobach": "The Syrians came back with a bigger army, and Captain Shobakh.",
+    "c5-5-narr-fell": "Shobakh fell, and the whole Syrian army ran.",
+    "c5-6-giant": "You beat Goliath! You will not beat me!",
     "c3-9-lord": "Purr-sue... for you will recover all.",
 }
 
@@ -127,7 +139,7 @@ def record_david(todo: list[dict], models: Path) -> None:
     from qwen_tts import Qwen3TTSModel
     torch.manual_seed(3)
     model = Qwen3TTSModel.from_pretrained(str(models / "qwen3-tts-base"), dtype=torch.float32)
-    for voice, chapters in (("david-boy", ("c1-", "c2-")), ("david-man", ("c3-", "c4-"))):
+    for voice, chapters in (("david-boy", ("c1-", "c2-")), ("david-man", ("c3-", "c4-", "c5-"))):
         part = sorted((x for x in todo if x["id"].startswith(chapters)), key=lambda x: len(x["text"]))
         if not part:
             continue
