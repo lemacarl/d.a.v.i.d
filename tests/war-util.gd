@@ -71,6 +71,9 @@ static func _toward(s: StageWar, at: Vector2) -> Vector2:
 		var to: Vector2 = Vector2(c.x, c.y) - me
 		if to.length() < c.z + 70.0 and to.dot(dir) > 0.0:
 			return to.orthogonal().normalized() * (1.0 if to.orthogonal().dot(dir) > 0.0 else -1.0)
+	if s.job is WarRun and (s.job as WarRun).current(me) > 0.0:
+		# Lean against the river.
+		return (dir + Vector2(0.0, -0.6)).normalized()
 	return dir
 
 

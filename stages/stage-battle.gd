@@ -316,7 +316,7 @@ func _raise_banner(_part: int) -> void:
 		_flag = ActorBanner.new()
 		world.add_child(_flag)
 	_flag.up = 0.0
-	_flag.position = HOME + Vector2(40, -140) if place == &"well" else Vector2(300, 830)
+	_flag.position = WELL + Vector2(-230, 200) if place == &"well" else Vector2(300, 830)
 
 
 func _shut_gate() -> void:

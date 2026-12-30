@@ -3,7 +3,7 @@ extends WarFight
 ## Through the arrows to `goalAt` (kind `run`): 5.2 the ambush, 5.5 the river. Archers stand at `perch` [[x, y], ...] and
 ## shoot together, rest, and shoot again. With `perched` nobody can reach them (they stand on a cliff) and David only has
 ## to get through; without it they must be driven off too. `groups` are men in the way.
-## `water` [left, right]: a river; it pushes David down the screen with `push` px a second, and at the
+## `water` [left, right]: a river; it pushes David down the screen with `push` px a second and slows him to `wade` of his pace, and at the
 ## lower edge it washes him back to the near bank.
 
 var archers: Array[ActorSoldier] = []
@@ -51,15 +51,23 @@ func foes() -> int:
 	return n
 
 
+## The current he has to lean against here (0 on the banks).
+func current(p: Vector2) -> float:
+	return _push if in_water(p) else 0.0
+
+
 func in_water(p: Vector2) -> bool:
 	return _water.y > _water.x and p.x > _water.x and p.x < _water.y
 
 
 func pace() -> float:
-	return (0.72 if in_water(war.david.position) else 1.0) * super()
+	return (float(cfg.get("wade", 0.72)) if in_water(war.david.position) else 1.0) * super()
 
 
 func step(delta: float) -> void:
+	if not war._quiet and _water.y > _water.x:
+		# Nobody wades in before the king has spoken.
+		war.david.position.x = minf(war.david.position.x, _water.x - 40.0)
 	if in_water(war.david.position):
 		war.david.position.y += _push * delta
 		if war.david.position.y >= war._strip.y - 4.0:

@@ -277,6 +277,13 @@
       "bus": "Sfx",
       "loop": false
     },
+    "horn": {
+      "paths": [
+        "res://audio/effects/horn.ogg"
+      ],
+      "bus": "Sfx",
+      "loop": false
+    },
     "harp": {
       "paths": [
         "res://audio/effects/impactBell-heavy-000.ogg",

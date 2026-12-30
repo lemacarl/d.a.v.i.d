@@ -286,7 +286,7 @@
         "soldierSpeed": 150,
         "chaseSpeed": 215,
         "courage": 3,
-        "attackersMax": 3,
+        "attackersMax": 2,
         "windupSec": 0.7,
         "jabSec": 0.55,
         "turnOnDavidPx": 330,
@@ -323,8 +323,8 @@
             "calls": [
               { "side": "right", "men": 5, "look": "ammonite", "prompt": "rightLine", "after": 0 },
               { "side": "left", "men": 5, "look": "syrian", "prompt": "leftLine", "event": "together", "after": 20 },
-              { "side": "right", "men": 5, "look": "ammonite", "prompt": "rightLine", "after": 15 },
-              { "side": "left", "men": 5, "look": "syrian", "prompt": "leftLine", "after": 11 }
+              { "side": "right", "men": 4, "look": "ammonite", "prompt": "rightLine", "after": 16 },
+              { "side": "left", "men": 4, "look": "syrian", "prompt": "leftLine", "after": 13 }
             ],
             "story": ["together"]
           },
@@ -441,7 +441,10 @@
             "banner": [180, 440],
             "lamb": [1560, 540],
             "water": [520, 1330],
-            "push": 95,
+            "push": 85,
+            "wade": 0.62,
+            "nextAt": 2,
+            "groups": [{"men": {"spear": 2}}, {"men": {"spear": 3}}],
             "rocks": [[640, 560, 56], [850, 370, 56], [1060, 610, 58], [1240, 400, 54]],
             "perch": [[1560, 300], [1610, 450], [1610, 620], [1560, 770]],
             "goalAt": [1560, 540],

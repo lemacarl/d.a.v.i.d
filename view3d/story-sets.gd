@@ -43,6 +43,8 @@ const CUES: Dictionary = {
 	"night-palace-nathan": [&"palace", 0],
 	"david-kneels-before-the-lord": [&"palace", 1],
 	"long-table-palace": [&"table", 0],
+	"abishai-saved-the-king": [&"lamp", 0],
+	"old-david-lamp-harp": [&"lamp", 1],
 	"king-david-over-israel": [&"zion", 0],
 	"david-with-young-solomon": [&"zion", 1],
 }
@@ -53,6 +55,8 @@ const WARRIOR: Dictionary = {"robe": Color(0.2, 0.34, 0.62), "armor": Color(0.42
 ## David in Chapter 4, before the crown: the same man, grown (he is thirty, 2 Sam 5:4).
 const GROWN: Dictionary = {"robe": Color(0.2, 0.34, 0.62), "armor": Color(0.42, 0.3, 0.2), "hair": Color(0.45, 0.22, 0.1), "beard": Color(0.45, 0.22, 0.1), "sash": Color(0.75, 0.6, 0.3)}
 const KING: Dictionary = {"robe": Color(0.22, 0.36, 0.72), "trim": Color(0.88, 0.72, 0.3), "sash": Color(0.88, 0.72, 0.3), "hair": Color(0.45, 0.22, 0.1), "beard": Color(0.45, 0.22, 0.1), "hat": &"crown"}
+## The same king after many battles, his hair and beard gone grey (5.6).
+const OLD_KING: Dictionary = {"robe": Color(0.22, 0.36, 0.72), "trim": Color(0.88, 0.72, 0.3), "sash": Color(0.88, 0.72, 0.3), "hair": Color(0.66, 0.62, 0.58), "beard": Color(0.7, 0.67, 0.63), "hat": &"crown"}
 const SAUL: Dictionary = {"robe": Color(0.45, 0.2, 0.55), "trim": Color(0.85, 0.7, 0.3), "sash": Color(0.9, 0.78, 0.25), "beard": Color(0.35, 0.25, 0.18), "hair": Color(0.3, 0.2, 0.12), "hat": &"crown"}
 const JONATHAN: Dictionary = {"robe": Color(0.5, 0.2, 0.3), "trim": Color(0.85, 0.7, 0.35), "hair": Color(0.32, 0.18, 0.1), "sash": Color(0.85, 0.7, 0.35), "short": true}
 const PRIEST: Dictionary = {"robe": Color(0.95, 0.94, 0.9), "trim": Color(0.35, 0.4, 0.75), "sash": Color(0.35, 0.4, 0.75), "hat": &"cap", "beard": Color(0.82, 0.8, 0.76)}
@@ -135,6 +139,8 @@ static func build(view: View3D, kind: StringName, step: int) -> Story:
 			_palace(s)
 		&"table":
 			_table(s)
+		&"lamp":
+			_lamp(s)
 		&"zion":
 			_zion(s)
 	tick(s, 0.0)
@@ -166,6 +172,8 @@ static func tick(s: Story, delta: float) -> void:
 			_tick_palace(s)
 		&"table":
 			_tick_table(s)
+		&"lamp":
+			_tick_lamp(s)
 		&"zion":
 			_tick_zion(s)
 
@@ -824,7 +832,7 @@ static func _tick_palace(s: Story) -> void:
 	Props3D.arms(s.who("nathan"), Vector2(0.0, 0.12), Vector2(1.2 * _k(s, 4.0, 5.0), 0.3))
 
 
-# ---------------------------------------------------------------- 4.7 Mephibosheth at the king's table
+# ---------------------------------------------------------------- 5.3 Mephibosheth at the king's table
 
 ## Everyone sits behind the long table and faces the screen: the king in the middle, Mephibosheth at his
 ## right hand with his crutch beside him, David's men on both sides.
@@ -885,7 +893,88 @@ static func _tick_table(s: Story) -> void:
 		Props3D.arms(men[i], Vector2(0.95 + 0.9 * up, -0.2), Vector2(0.9, -0.1))
 
 
-# ---------------------------------------------------------------- 4.8 the ending
+# ---------------------------------------------------------------- 5.6 the lamp of Israel
+
+## Step 0: evening on the field at Gob. The old king is down on one knee, Abishai gives him his hand, and the
+## men kneel round them. Step 1: at home that night, David on his seat with his harp and a lamp beside him.
+static func _lamp(s: Story) -> void:
+	if s.step == 1:
+		_hall(s)
+		s.put("", Props3D.throne(1.0), Vector2(960, 800), 0.1, 0.0)
+		var old: Node3D = s.person("david", OLD_KING, MAN, Vector2(960, 838), 0.25)
+		Props3D.sit(old, 0.4, MAN)
+		var harp: Node3D = Kit3D.harp_model(0.56)
+		harp.name = "Harp"
+		harp.position = Vector3(0.17, 0.27, 0.27) * MAN
+		harp.rotation = Vector3(-0.1, 0.45, 0.0)
+		(old.get_node("Body") as Node3D).add_child(harp)
+		var stand: Node3D = s.put("", Props3D.table(0.5, 0.42, 0.4, Color(0.42, 0.27, 0.16)), Vector2(1165, 850), 0.0, 0.0)
+		var clay: Node3D = Kit3D.model("clay-lamp", func(p: Ink3D.Pen) -> void:
+			p.loft(Color(0.72, 0.44, 0.28), [[Vector3(0, 0, 0), 0.06, 0.06], [Vector3(0, 0.05, 0), 0.11, 0.09], [Vector3(0, 0.08, 0), 0.05, 0.05]], 12)
+			p.ball(Color(0.72, 0.44, 0.28), Vector3(-0.11, 0.05, 0), Vector3(0.1, 0.05, 0.07), 7))
+		clay.position.y = 0.44
+		stand.add_child(clay)
+		var flame: MeshInstance3D = Kit3D.orb(0.045, Color(1.0, 0.86, 0.45))
+		flame.name = "Flame"
+		flame.position = Vector3(-0.15, 0.55, 0)
+		stand.add_child(flame)
+		var light: OmniLight3D = Sets3D.lamp()
+		light.name = "Light"
+		light.light_color = Color(1.0, 0.75, 0.42)
+		light.omni_range = 5.0
+		light.position = Vector3(-0.15, 0.8, 0.5)
+		stand.add_child(light)
+		s.cast["lampstand"] = stand
+		return
+	Sets3D.look(s.view, &"dawn")
+	Sets3D.sky(s.view, s, Color(0.4, 0.36, 0.55), Color(1.0, 0.66, 0.4))
+	Sets3D.far_hills(s.view, s, Color(0.5, 0.42, 0.42), Color(0.5, 0.42, 0.3))
+	s.person("david", OLD_KING, MAN, Vector2(910, 860), 1.0)
+	s.person("abishai", MirrorWar.LOOKS[&"abishai"].merged({"hat": &"helmet", "short": true}), MAN, Vector2(1040, 860), -1.0)
+	for i in 8:
+		var left: bool = i % 2 == 0
+		var col: int = i / 2
+		var p: Vector2 = Vector2(690 - 150 * col if left else 1240 + 150 * col, 850 - 50 * (col % 2))
+		s.person("man%d" % i, _soldier(ISRAEL, i, false), MAN, p, 0.9 if left else -0.9)
+
+
+static func _tick_lamp(s: Story) -> void:
+	var d: Node3D = s.who("david")
+	if s.step == 1:
+		(d.get_node("Body/Head") as Node3D).rotation = Vector3(0.22, -0.1, 0.05 * sin(s.t * 0.9))
+		Props3D.arms(d, Vector2(1.05 + 0.14 * sin(s.t * 2.6), -0.35 + 0.12 * sin(s.t * 1.7)), Vector2(1.0, 0.1))
+		# The lamp is lit as the scene opens, and never goes out.
+		var lit: float = _k(s, 0.4, 1.4)
+		var stand: Node3D = s.who("lampstand")
+		(stand.get_node("Flame") as Node3D).scale = Vector3(0.063, 0.135 + 0.011 * sin(s.t * 9.0), 0.063) * maxf(0.01, lit)
+		(stand.get_node("Light") as OmniLight3D).light_energy = lit * (1.7 + 0.08 * sin(s.t * 11.0))
+		return
+	# Abishai pulls the king to his feet; one after another the men go down on their knees.
+	var up: float = _k(s, 1.2, 2.6)
+	if up < 1.0:
+		Props3D.kneel(d, MAN, 0.3 * (1.0 - up))
+		(d.get_node("Body") as Node3D).position.y = -0.22 * MAN * (1.0 - up)
+	for leg in ["LegL", "LegR"]:
+		var l: Node3D = d.get_node_or_null("Body/" + leg) as Node3D
+		if l != null:
+			l.rotation.x = 1.4 * (1.0 - up)
+			l.scale.y = lerpf(0.6, 1.0, up)
+	Props3D.arms(d, Vector2(1.1, -0.1), Vector2(0.0, 0.15))
+	Props3D.arms(s.who("abishai"), Vector2(1.0, 0.1), Vector2(1.1, -0.1))
+	var men: Array[Node3D] = s.all("man")
+	for i in men.size():
+		var k: float = _k(s, 2.6 + 0.2 * float(i), 3.2 + 0.2 * float(i))
+		if k > 0.0:
+			Props3D.kneel(men[i], MAN, 0.3 * k)
+			(men[i].get_node("Body") as Node3D).position.y = -0.22 * MAN * k
+			for leg in ["LegL", "LegR"]:
+				var l: Node3D = men[i].get_node_or_null("Body/" + leg) as Node3D
+				if l != null:
+					l.rotation.x = 1.35 * k
+					l.scale.y = lerpf(1.0, 0.6, k)
+
+
+# ---------------------------------------------------------------- 5.7 the ending
 
 static func _zion(s: Story) -> void:
 	Sets3D.look(s.view, &"dawn")
