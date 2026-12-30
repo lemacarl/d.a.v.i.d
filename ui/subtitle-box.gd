@@ -1,6 +1,6 @@
 class_name SubtitleBox
 extends PanelContainer
-## Subtitle panel: 70% black, 44 px body (times Settings.subtitle_scale), 36 px reference.
+## Subtitle panel: night-blue plaque (theme style WordsPanel), 44 px body (times Settings.subtitle_scale), 36 px reference.
 
 const BODY_SIZE: int = 44
 const REFERENCE_SIZE: int = 36
@@ -16,11 +16,7 @@ var _timer: Timer
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0.7)
-	style.set_corner_radius_all(12)
-	style.set_content_margin_all(24)
-	add_theme_stylebox_override("panel", style)
+	theme_type_variation = &"WordsPanel"
 	var box: VBoxContainer = VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)

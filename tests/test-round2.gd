@@ -460,7 +460,10 @@ func _chapter_focus(t: TestRunner) -> void:
 	var modes: Array = cs.get("_mode_buttons")
 	t.eq((modes[0] as Button).get_node((modes[0] as Button).focus_neighbor_left), modes[0], "LEFT on the first mode stays on it")
 	t.eq((modes[0] as Button).get_node((modes[0] as Button).focus_neighbor_top), card, "UP from the mode row returns to the last card")
-	t.truthy(card.focus_neighbor_bottom.is_empty(), "DOWN from the card keeps the default route to the mode row")
+	(modes[2] as Button).button_pressed = true
+	t.eq(card.find_valid_focus_neighbor(SIDE_BOTTOM), modes[2], "DOWN from the card goes to the mode in use")
+	(modes[3] as Button).button_pressed = true
+	t.eq(card.find_valid_focus_neighbor(SIDE_BOTTOM), modes[3], "...also after changing it")
 	cs.free()
 	SaveData.model.chapters_unlocked = before
 

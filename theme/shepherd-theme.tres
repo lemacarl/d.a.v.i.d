@@ -11,7 +11,7 @@
 [sub_resource type="FontVariation" id="text"]
 base_font = ExtResource("alegreya")
 variation_opentype = {
-2003265652: 560
+2003265652: 600
 }
 opentype_features = {
 1819178349: 1
@@ -58,14 +58,14 @@ texture_margin_bottom = 32.0
 
 [sub_resource type="StyleBoxTexture" id="focus"]
 texture = ExtResource("box_focus")
-texture_margin_left = 48.0
-texture_margin_top = 48.0
-texture_margin_right = 48.0
-texture_margin_bottom = 48.0
-expand_margin_left = 16.0
-expand_margin_top = 16.0
-expand_margin_right = 16.0
-expand_margin_bottom = 16.0
+texture_margin_left = 56.0
+texture_margin_top = 56.0
+texture_margin_right = 56.0
+texture_margin_bottom = 56.0
+expand_margin_left = 24.0
+expand_margin_top = 24.0
+expand_margin_right = 24.0
+expand_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxTexture" id="panel"]
 content_margin_left = 48.0
@@ -78,15 +78,28 @@ texture_margin_top = 32.0
 texture_margin_right = 32.0
 texture_margin_bottom = 32.0
 
+[sub_resource type="StyleBoxTexture" id="words"]
+content_margin_left = 32.0
+content_margin_top = 22.0
+content_margin_right = 32.0
+content_margin_bottom = 22.0
+texture = ExtResource("box_panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+
 [resource]
 default_font = SubResource("text")
 default_font_size = 44
-Button/colors/font_color = Color(0.2, 0.11, 0.07, 1)
-Button/colors/font_disabled_color = Color(0.3, 0.22, 0.17, 1)
+Button/colors/font_color = Color(1, 0.94, 0.8, 1)
+Button/colors/font_disabled_color = Color(0.7, 0.66, 0.62, 1)
 Button/colors/font_focus_color = Color(0.2, 0.11, 0.07, 1)
-Button/colors/font_hover_color = Color(0.2, 0.11, 0.07, 1)
+Button/colors/font_hover_color = Color(1, 0.94, 0.8, 1)
 Button/colors/font_hover_pressed_color = Color(1, 0.88, 0.6, 1)
 Button/colors/font_pressed_color = Color(1, 0.88, 0.6, 1)
+Button/font_sizes/font_size = 36
+Button/fonts/font = SubResource("carved")
 Button/styles/disabled = SubResource("off")
 Button/styles/focus = SubResource("focus")
 Button/styles/hover = SubResource("normal")
@@ -100,13 +113,15 @@ Heading/constants/outline_size = 12
 Heading/font_sizes/font_size = 64
 Heading/fonts/font = SubResource("carved")
 CardTitle/base_type = &"Label"
-CardTitle/colors/font_color = Color(0.42, 0.11, 0.12, 1)
+CardTitle/colors/font_color = Color(1, 0.94, 0.8, 1)
 CardTitle/constants/line_spacing = -4
 CardTitle/font_sizes/font_size = 36
 CardTitle/fonts/font = SubResource("carved")
 CardText/base_type = &"Label"
-CardText/colors/font_color = Color(0.2, 0.11, 0.07, 1)
+CardText/colors/font_color = Color(0.93, 0.88, 0.8, 1)
 CardText/constants/line_spacing = -4
 CardText/font_sizes/font_size = 40
 PanelContainer/styles/panel = SubResource("panel")
 Label/colors/font_color = Color(1, 1, 1, 1)
+WordsPanel/base_type = &"PanelContainer"
+WordsPanel/styles/panel = SubResource("words")

@@ -5,6 +5,7 @@ extends RefCounted
 
 ## Height kept free for David and his flock, above the safe margin.
 const SCENE_HEIGHT: float = 270.0
+const GILDED: Shader = preload("res://ui/gilded.gdshader")
 const FADE_SEC: float = 0.35
 const CHAPTER_PICTURES: Array[Texture2D] = [
 	preload("res://ui/chapter-1.webp"), preload("res://ui/chapter-2.webp"), preload("res://ui/chapter-3.webp"),
@@ -46,6 +47,10 @@ static func heading(parent: Control, text: String, font_size: int = 64) -> Label
 	parent.add_child(box)
 	var l: Label = label(box, text, &"Heading")
 	l.add_theme_font_size_override("font_size", font_size)
+	var gold: ShaderMaterial = ShaderMaterial.new()
+	gold.shader = GILDED
+	l.material = gold
+	l.resized.connect(func() -> void: gold.set_shader_parameter(&"box", l.size))
 	box.add_child(Flourish.new(font_size * 11.0))
 	return l
 
@@ -83,6 +88,13 @@ static func fill_card(card: Button, content: Control, margin: int) -> void:
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(content)
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, margin)
+
+
+## A small crown on the picked one of a row of toggle buttons, also visible while that button has focus.
+static func mark_chosen(b: Button) -> void:
+	b.draw.connect(func() -> void:
+		if b.button_pressed:
+			Flourish.draw_crown(b, Vector2(44, b.size.y * 0.5)))
 
 
 ## The portrait of David in chapter `n`, `width` px wide.

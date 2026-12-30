@@ -20,9 +20,13 @@ func _draw() -> void:
 		draw_polyline_colors([near, far], [INK, Color(INK, 0.0)], 7.0)
 		draw_polyline_colors([near, far], [GOLD, Color(GOLD, 0.0)], 3.0)
 		draw_circle(near, 5.0, GOLD)
+	draw_crown(self, c)
+
+
+static func draw_crown(on: CanvasItem, at: Vector2) -> void:
 	var crown: PackedVector2Array = PackedVector2Array()
 	for p in [Vector2(-20, 13), Vector2(-25, -9), Vector2(-11, 1), Vector2(0, -14), Vector2(11, 1), Vector2(25, -9), Vector2(20, 13)]:
-		crown.append(c + p)
-	draw_colored_polygon(crown, GOLD)
+		crown.append(at + p)
+	on.draw_colored_polygon(crown, GOLD)
 	crown.append(crown[0])
-	draw_polyline(crown, INK, 3.0)
+	on.draw_polyline(crown, INK, 3.0)

@@ -17,6 +17,8 @@ const LOCKED_SHADE: Color = Color(0.45, 0.42, 0.5)
 
 var _cards: Array[Button] = []
 var _mode_buttons: Array[Button] = []
+## The buttons above the mode row. DOWN from them goes to the mode in use.
+var _above: Array[Button] = []
 
 
 func _ready() -> void:
@@ -43,17 +45,29 @@ func _ready() -> void:
 		m.toggle_mode = true
 		m.button_group = group
 		m.button_pressed = (key == SaveData.model.mode)
+		MenuScreen.mark_chosen(m)
 		m.pressed.connect(SaveData.set_mode.bind(key))
 		_mode_buttons.append(m)
+		m.toggled.connect(_route_down.unbind(1))
 	UiFocus.stop_at_ends(_mode_buttons)
 	# LEFT/RIGHT stay on the one open button; DOWN reaches the mode row and UP comes back.
 	if first != null:
 		UiFocus.stop_at_ends([first])
+		if _above.is_empty():
+			_above.append(first)
+		_route_down()
 		for m in _mode_buttons:
 			m.focus_neighbor_top = m.get_path_to(first)
 		first.grab_focus()
 	elif not _mode_buttons.is_empty():
 		_mode_buttons[0].grab_focus()
+
+
+func _route_down() -> void:
+	for m in _mode_buttons:
+		if m.button_pressed:
+			for b in _above:
+				b.focus_neighbor_bottom = b.get_path_to(m)
 
 
 ## "Start again" asks once more: the first press swaps in Not now (focused) and the real button.
@@ -64,6 +78,7 @@ func _add_start_over(box: VBoxContainer) -> Button:
 		var b: Button = MenuScreen.button(row, UiText.text("journey", key), Vector2(480, 96))
 		b.visible = key == "startOver"
 		buttons.append(b)
+	_above = buttons
 	buttons[0].pressed.connect(_ask_start_over.bind(buttons, true))
 	buttons[1].pressed.connect(_ask_start_over.bind(buttons, false))
 	buttons[2].pressed.connect(start_over_requested.emit)

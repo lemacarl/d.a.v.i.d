@@ -34,11 +34,13 @@ func _chapter() -> int:
 func _draw_scene() -> void:
 	_view.set_camera_horizon(45.0, 735.0, 1.6)
 	_sets.look(_view, &"dusk")
-	_view.env.ambient_light_energy = 1.1
+	_view.env.ambient_light_energy = 0.95
+	_view.env.ambient_light_color = Color(0.55, 0.52, 0.78)
 	_view.sun.light_energy = 1.4
 	_view.sun.rotation = Vector3(deg_to_rad(-28.0), deg_to_rad(50.0), 0)
 	var s: Node3D = _view.scenery
-	_sets.sky(_view, s, Color(0.13, 0.14, 0.33), Color(1.0, 0.62, 0.4))
+	_sets.sky(_view, s, Color(0.03, 0.04, 0.14), Color(0.62, 0.34, 0.4))
+	_sets.stars(_view, s, 90)
 	_sets.far_hills(_view, s, Color(0.52, 0.42, 0.52), Color(0.4, 0.38, 0.4))
 	_sets.ground_plane(s, Color(0.38, 0.42, 0.24))
 	_sets.scatter_grass(_view, s, Rect2(20, 850, 1880, 225), 46, Color(0.36, 0.42, 0.22))

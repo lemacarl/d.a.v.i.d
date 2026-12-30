@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 	_every_chapter_card(t)
 	_summary(t)
 	_blessings(t)
+	_words_on_parchment(t)
 	RunState.end_run()
 	_clean()
 	SaveData.save_path = _old_path
@@ -115,6 +116,34 @@ func _every_chapter_card(t: TestRunner) -> void:
 	t.root.add_child(s)
 	t.eq((s.get("_cards") as Array).size(), MenuScreen.CHAPTER_PICTURES.size(), "every chapter card has its own picture")
 	s.free()
+
+
+## The box in focus is pale: its words turn dark, and back again when it loses focus.
+func _words_on_parchment(t: TestRunner) -> void:
+	var s: Control = _open("player-select")
+	t.root.add_child(s)
+	var cards: Array = s.find_children("*", "Button", true, false).slice(0, 2)
+	for i in 2:
+		(cards[i] as Control).grab_focus()
+		for k in 2:
+			for l in (cards[k] as Node).find_children("*", "Label", true, false):
+				var dark: bool = (l as Label).get_theme_color(&"font_color").get_luminance() < 0.3
+				t.eq(dark, k == i, "card %d in focus: words of card %d" % [i, k])
+	s.free()
+	var holder: Control = Control.new()
+	holder.theme = load(SafeArea.THEME_PATH) as Theme
+	t.root.add_child(holder)
+	var b: Button = MenuScreen.button(holder, "OK", Vector2.ZERO)
+	b.grab_focus()
+	for key in [&"font_focus_color", &"font_pressed_color", &"font_hover_color", &"font_hover_pressed_color"]:
+		t.truthy(b.get_theme_color(key).get_luminance() < 0.3, "%s is dark on the parchment" % key)
+	b.release_focus()
+	t.truthy(b.get_theme_color(&"font_hover_color").get_luminance() > 0.5, "...and light again without focus")
+	b.pressed.emit()
+	for cue in [&"menu-move", &"menu-ok"]:
+		t.truthy(ResourceLoader.exists(Audio.cue_paths(cue)[0]), "%s has its file" % cue)
+	t.eq((Audio.get("_menu_player") as AudioStreamPlayer).stream, load(Audio.cue_paths(&"menu-ok")[0]), "OK plays its sound")
+	holder.free()
 
 
 ## With a chapter full of Blessings, and as the end card. Blessings are left out when there are none.

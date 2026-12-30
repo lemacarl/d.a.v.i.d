@@ -244,11 +244,11 @@ Rules enforced in `ModifierStack`:
 - `display/window/size`: 1920 x 1080, stretch mode `canvas_items`, aspect `keep`, landscape (already set).
 - **Safe area**: a `SafeArea` MarginContainer (theme-independent script) sets margins to 5% of viewport: 96 px left/right, 54 px top/bottom. All interactive and text content lives inside it. Full-bleed art may extend beyond.
 - **Text sizes** (readable at 3 m on a 1080p TV): body, subtitles and buttons 44 px, card text 40 px, headings 64 px, the title 150 px, reference lines and small card text 32 px minimum (never smaller). `subtitle_scale` setting multiplies, floor at 1.0.
-- **Contrast**: light text on dark scrim at least 7:1; subtitle box has a 70% black panel.
-- **Visible focus**: one shared focus StyleBox in `theme/` (an inked gold frame with a glow, plus 1.05 scale tween). Every focusable control uses it. No control relies on hover. Focus must be set explicitly on every screen's first control in `_ready`.
+- **Contrast**: light text on dark scrim at least 7:1; the subtitle box is a night-blue plaque, about 88% opaque.
+- **Visible focus**: one shared focus StyleBox in `theme/` (the plaque turns to glowing parchment with dark words, plus 1.05 scale tween, a soft tick on moving and a pluck on OK; `UiFocus.bind`). Every focusable control uses it. No control relies on hover. Focus must be set explicitly on every screen's first control in `_ready`.
 - **Targets**: focusable items at least 96 px tall with 24 px spacing (16 px on the name keys, 14 px between rows after the end). `UiFocus.stop_at_ends` links each row, so left and right never jump to another row.
 - Fonts: bundled in `theme/fonts/`: Cinzel for titles and headings (label styles `Heading` and `CardTitle`), Alegreya for everything else; no system font dependence.
-- Menu layout: every menu but the pause panel is laid out by `MenuScreen` (`ui/menu-screen.gd`), which keeps it in the sky above David and his flock; `tests/test-menus.gd` checks that it fits. The look (parchment boxes from `tools/make-menu-textures.py`, colours, sizes) is in `theme/shepherd-theme.tres`.
+- Menu layout: every menu but the pause panel is laid out by `MenuScreen` (`ui/menu-screen.gd`), which keeps it in the sky above David and his flock; `tests/test-menus.gd` checks that it fits. The look follows the Messiah game: the plaques (`tools/make-menu-textures.py`), colours and sizes are in `theme/shepherd-theme.tres`, the gleam on headings in `ui/gilded.gdshader`, and the dark words and sounds in `ui/ui-focus.gd`.
 
 ## 12. Input mapping
 
