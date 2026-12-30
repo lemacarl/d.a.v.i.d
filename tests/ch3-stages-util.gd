@@ -27,9 +27,10 @@ static func robe_dict() -> Dictionary:
 	return {
 		"id": "3-6-en-gedi", "scriptRef": "3.6", "chapter": 3, "type": "stealth", "title": "En-gedi",
 		"params": {"walkSpeed": 200, "actions": {"ok": "cut-corner-of-robe"}, "onSeen": "reset-position",
-			"sightEnabled": true, "noticeSec": 2.5, "saulSightRangePx": 320, "hidingSpots": {"count": 4}},
-		"events": {"enter": [{"type": "dialogue", "line": "c3-6-men"}], "in-reach": [{"type": "dialogue", "line": "c3-6-prompt-cut"}], "win": [{"type": "dialogue", "line": "c3-6-david"}, {"type": "dialogue", "line": "c3-6-saul"}], "spare": []},
-		"win": {"kind": "interact-once", "target": "saul-robe"}, "lose": [],
+			"sightEnabled": true, "noticeSec": 2.5, "saulSightRangePx": 320, "hidingSpots": {"count": 4},
+			"choice": {"hint": "c3-choice-tut", "right": "c3-6-prompt-cut", "strike": "c3-choice-strike"}},
+		"events": {"enter": [{"type": "dialogue", "line": "c3-6-men"}], "struck": [{"type": "dialogue", "line": "c3-choice-struck"}], "win": [{"type": "dialogue", "line": "c3-6-david"}, {"type": "dialogue", "line": "c3-6-saul"}], "spare": []},
+		"win": {"kind": "interact-once", "target": "saul-robe"}, "lose": [{"cond": "struck-saul"}],
 		"modes": {"shepherd": {"params": {"noticeSec": 5.0}}, "lamb": {"params": {"sightEnabled": false}}},
 	}
 
@@ -40,9 +41,10 @@ static func camp_dict(thorns: int = 2) -> Dictionary:
 		"id": "3-8-camp", "scriptRef": "3.8", "chapter": 3, "type": "stealth", "title": "Camp",
 		"params": {"walkSpeed": 280, "onSeen": "return-to-path-start", "noticeSec": 2,
 			"pickups": {"items": ["spear", "water-jug"]}, "darkPath": {"widthPx": 140},
-			"sleepers": {"count": 8, "wakes": true}, "obstacles": [{"kind": "thorns", "count": thorns}]},
-		"events": {"reach-saul": [{"type": "dialogue", "line": "c3-8-abishai"}, {"type": "dialogue", "line": "c3-8-david-no"}], "spare": [], "win": [{"type": "dialogue", "line": "c3-8-david-hill"}]},
-		"win": {"kind": "reach-goal", "goal": "far-hill", "requireItems": ["spear", "water-jug"]}, "lose": [],
+			"sleepers": {"count": 8, "wakes": true}, "obstacles": [{"kind": "thorns", "count": thorns}],
+			"choice": {"hint": "c3-choice-tut", "right": "c3-8-prompt-take", "strike": "c3-choice-strike"}},
+		"events": {"reach-saul": [{"type": "dialogue", "line": "c3-8-abishai"}], "take-spear": [{"type": "dialogue", "line": "c3-8-david-no"}], "struck": [{"type": "dialogue", "line": "c3-choice-struck"}], "spare": [], "win": [{"type": "dialogue", "line": "c3-8-david-hill"}]},
+		"win": {"kind": "reach-goal", "goal": "far-hill", "requireItems": ["spear", "water-jug"]}, "lose": [{"cond": "struck-saul"}],
 		"modes": {"shepherd": {"params": {"noticeSec": 4}}, "lamb": {"params": {"sleepers": {"wakes": false}}}},
 	}
 
@@ -97,5 +99,19 @@ static func walk_to(s: StagePlayBase, target: Vector2, max_secs: float = 30.0) -
 		var reach: float = s.walk_speed() * STEP
 		s.input_dir = ((target - s.david.position) / reach).limit_length(1.0)
 		s.tick(STEP)
+		answer(s)
 		t += STEP
 	s.input_dir = Vector2.ZERO
+
+
+## Answers David's question beside Saul when it is open: 0 the right thing, 1 strike Saul.
+static func answer(s: StagePlayBase, pick: int = 0) -> void:
+	var st: StageStealth = s as StageStealth
+	if st == null or st.choice == null or not st.choice.is_open:
+		return
+	s.input_dir = Vector2.ZERO
+	s.tick(STEP)
+	s.input_dir = Vector2.LEFT if pick == 0 else Vector2.RIGHT
+	s.tick(STEP)
+	s.input_dir = Vector2.ZERO
+	s.on_action_tap()

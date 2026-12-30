@@ -289,35 +289,55 @@ func _raiders_are_gentler(t: TestRunner) -> void:
 # --- En-gedi and the 3.3 arrow (D-1) ---
 
 func _en_gedi_prompt(t: TestRunner) -> void:
-	var line: Dictionary = LineBook.line(&"c3-6-prompt-cut")
-	t.eq(line.get("text"), "cut a corner of his robe", "the prompt text is the script's")
-	t.eq(line.get("speaker"), "ui", "...a ui line")
+	for id in ["c3-6-prompt-cut", "c3-8-prompt-take", "c3-choice-strike", "c3-choice-tut"]:
+		t.eq(LineBook.line(StringName(id)).get("speaker"), "ui", "%s is a ui line" % id)
 	for mode in U.modes():
-		var s: StageStealth = StageStealth.new()
-		_made.append(s)
-		var rec: Dictionary = {}
-		var rm: RunModel = RunModel.new()
-		rec = U.build(s, U.stage_def("3-6-en-gedi", mode), mode, "", rm)
-		s.begin()
 		var key: String = RunModel.mode_key(mode)
-		s.tick(U.STEP)
-		t.falsy(s.prompt_visible(), "%s: no prompt far from Saul" % key)
-		s.on_action_tap()
-		t.eq(s.saul.reach_glow, 1.0, "%s: OK out of reach flashes the reach ring" % key)
-		t.falsy(s.robe_cut, "%s: ...and cuts nothing" % key)
-		t.eq(int(rec["won"]), 0, "%s: ...and does not end the stage" % key)
-		for i in 10:
+		for pick in 2:
+			var s: StageStealth = StageStealth.new()
+			_made.append(s)
+			var rm: RunModel = RunModel.new()
+			var rec: Dictionary = U.build(s, U.stage_def("3-6-en-gedi", mode), mode, "", rm)
+			s.begin()
 			s.tick(U.STEP)
-		t.truthy(s.saul.reach_glow < 1.0, "%s: the flash fades" % key)
-		# Stand behind Saul, inside the reach, out of his sight.
-		s.david.position = s.saul.position + Vector2(80.0, 0.0)
-		s.tick(U.STEP)
-		t.truthy(s.prompt_visible(), "%s: within reach the prompt shows" % key)
-		t.eq(s._prompt.text, "cut a corner of his robe", "%s: ...with the script's words" % key)
-		s.on_action_tap()
-		t.eq(int(rec["won"]), 1, "%s: OK in reach cuts the corner and ends the stage" % key)
-		s.tick(U.STEP)
-		t.falsy(s.prompt_visible(), "%s: the prompt goes away once the robe is cut" % key)
+			t.falsy(s.choosing(), "%s: no question far from Saul" % key)
+			s.on_action_tap()
+			t.eq(s.saul.reach_glow, 1.0, "%s: OK out of reach flashes the reach ring" % key)
+			t.eq(int(rec["won"]), 0, "%s: ...and does not end the stage" % key)
+			# Behind Saul, inside the reach, out of his sight, with the right arrow still held down.
+			var at: Vector2 = s.saul.position + Vector2(80.0, 0.0)
+			s.david.position = at
+			s.input_dir = Vector2.RIGHT
+			s.tick(U.STEP)
+			at = s.david.position
+			t.truthy(s.choosing(), "%s: within reach David is asked what he does" % key)
+			s.tick(U.STEP)
+			var lamb: bool = mode == RunModel.Mode.LAMB
+			t.eq(s.choice.selected, 0 if lamb else -1, "%s: a held arrow picks nothing" % key)
+			t.eq(s.david.position, at, "%s: David stands still meanwhile" % key)
+			if not lamb:
+				s.on_action_tap()
+				t.truthy(s.choice.is_open, "%s: OK with nothing picked does nothing" % key)
+			s.input_dir = Vector2.ZERO
+			s.tick(U.STEP)
+			s.input_dir = Vector2.LEFT if pick == 0 else Vector2.RIGHT
+			s.tick(U.STEP)
+			s.input_dir = Vector2.ZERO
+			t.eq(s.choice.selected, pick, "%s: a fresh press picks" % key)
+			s.on_action_tap()
+			if pick == 0:
+				t.eq(int(rec["won"]), 1, "%s: cutting the robe wins" % key)
+				t.truthy(s.robe_cut, "%s: the corner is gone" % key)
+				continue
+			for i in 10:
+				s.tick(U.STEP)
+			var fails: bool = mode == RunModel.Mode.NORMAL or mode == RunModel.Mode.HARD
+			t.eq(int(rec["won"]), 0, "%s: striking Saul never wins" % key)
+			t.eq(int(rec["failed"]), 1 if fails else 0, "%s: striking Saul fails where failing is allowed" % key)
+			t.eq(int(rec["spared"]) if rec.has("spared") else 0, 0, "%s: ...and does not count as sparing him" % key)
+			if not fails:
+				t.truthy(s.david.position.distance_to(s.saul.position) > 400.0, "%s: David is back at the start" % key)
+				t.truthy((rec["ids"] as Array).has(&"c3-choice-struck"), "%s: ...and hears why" % key)
 
 
 func _arrow_ok_glyph(t: TestRunner) -> void:

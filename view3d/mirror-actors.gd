@@ -507,17 +507,29 @@ class Sleeper extends Mirror3D:
 
 	func build() -> Node3D:
 		var n: Node3D = Node3D.new()
-		var p: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.3, 0.36, 0.52), "hat": &"helmet", "hat_color": Color(0.7, 0.6, 0.3)})
+		var tone: int = (src as ActorSleeper).tone
+		var robes: Array[Color] = [Color(0.36, 0.46, 0.68), Color(0.6, 0.32, 0.26), Color(0.42, 0.54, 0.34), Color(0.66, 0.54, 0.3)]
+		var mats: Array[Color] = [Color(0.62, 0.52, 0.38), Color(0.48, 0.42, 0.5), Color(0.55, 0.36, 0.28)]
+		var p: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": robes[tone % 4], "hat": &"helmet" if tone % 3 != 1 else &"wrap", "hat_color": Color(0.8, 0.68, 0.35), "beard": Color(0.2, 0.14, 0.1) if tone % 2 == 0 else Color(0.4, 0.26, 0.15)})
 		p.rotation = Vector3(0, 0, PI * 0.5)
-		p.position = Vector3(0.4 * k(), 0.13 * k(), 0)
+		p.position = Vector3(0.45 * k(), 0.15 * k(), 0)
 		n.add_child(p)
-		Kit3D.part(n, Kit3D.box_mesh(), Color(0.45, 0.38, 0.3), Vector3(0, 0.03, 0), Vector3(1.3, 0.06, 0.55) * k())
+		Kit3D.part(n, Kit3D.box_mesh(), mats[tone % 3], Vector3(0, 0.03, 0), Vector3(1.25, 0.06, 0.6) * k())
+		Kit3D.part(n, Kit3D.sphere_mesh(), mats[(tone + 1) % 3].lightened(0.15), Vector3(-0.48, 0.09, 0) * k(), Vector3(0.24, 0.16, 0.4) * k())
+		# His spear lies beside him.
+		var sp: Node3D = Kit3D.spear(1.2 * k())
+		sp.position = Vector3(-0.6 * k(), 0.05, 0.42 * k())
+		n.add_child(sp)
 		Kit3D.blob_shadow(n, 0.5 * k())
-		return n
+		# Every man lies his own way (the mirror turns the root, so turn a node inside it).
+		var root: Node3D = Node3D.new()
+		root.add_child(n)
+		n.rotation.y = [0.12, PI - 0.3, -0.38, PI + 0.22, 0.42][tone % 5]
+		return root
 
 	func update(_d: float) -> void:
 		# Breathing.
-		node.get_child(0).scale = Vector3(1.0, 1.0 + 0.03 * sin(view.clock * 1.6 + float(src.get_instance_id() % 7)), 1.0)
+		node.get_child(0).get_child(0).scale = Vector3(1.0, 1.0 + 0.03 * sin(view.clock * 1.6 + float((src as ActorSleeper).tone)), 1.0)
 
 
 class SleeperItem extends Mirror3D:

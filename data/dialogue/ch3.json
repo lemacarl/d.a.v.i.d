@@ -97,9 +97,29 @@
       "direction": "whispering"
     },
     {
+      "id": "c3-6-tut",
+      "speaker": "ui",
+      "text": "Sneak up behind Saul. Hide behind the rocks and stay out of his sight!"
+    },
+    {
+      "id": "c3-choice-tut",
+      "speaker": "ui",
+      "text": "What will David do? Press left or right, then OK."
+    },
+    {
+      "id": "c3-choice-strike",
+      "speaker": "ui",
+      "text": "Strike Saul"
+    },
+    {
+      "id": "c3-choice-struck",
+      "speaker": "ui",
+      "text": "Saul is the king the LORD chose. David must not hurt him. Try again!"
+    },
+    {
       "id": "c3-6-prompt-cut",
       "speaker": "ui",
-      "text": "cut a corner of his robe"
+      "text": "Cut a corner of his robe"
     },
     {
       "id": "c3-6-david",
@@ -113,6 +133,16 @@
       "speaker": "saul",
       "text": "You are more righteous than I.",
       "reference": "1 Sam 24:17"
+    },
+    {
+      "id": "c3-8-tut",
+      "speaker": "ui",
+      "text": "Take Saul's spear and water jug, then climb the hill. Stay on the path!"
+    },
+    {
+      "id": "c3-8-prompt-take",
+      "speaker": "ui",
+      "text": "Take his spear"
     },
     {
       "id": "c3-7-narr",

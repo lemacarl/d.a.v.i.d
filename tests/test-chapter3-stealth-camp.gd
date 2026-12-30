@@ -8,6 +8,8 @@ const U := preload("res://tests/ch3-stages-util.gd")
 func run(t: TestRunner) -> void:
 	_layout(t)
 	_needs_both_items(t)
+	_strike_saul(t)
+	_sleepers_apart(t)
 	_path_rules(t)
 	_sleepers(t)
 	_thorns(t)
@@ -81,6 +83,8 @@ func _needs_both_items(t: TestRunner) -> void:
 	t.eq(pair[1]["won"], 0, "the far hill without the items does not win")
 	s.items[0].position = s.david.position
 	s.tick(U.STEP)
+	t.truthy(s.choosing(), "at the spear David is asked what he does")
+	U.answer(s)
 	t.eq(s.items_taken, 1, "walking onto the spear takes it")
 	t.eq(pair[1]["won"], 0, "one item is not enough")
 	s.items[1].position = s.david.position
@@ -88,6 +92,39 @@ func _needs_both_items(t: TestRunner) -> void:
 	t.eq(s.items_taken, 2, "walking onto the jug takes it")
 	t.eq(pair[1]["won"], 1, "both items and the hill: won")
 	t.truthy(pair[1]["sfx"].has(&"pickup"), "taking an item plays the pickup cue")
+	s.free()
+
+
+func _strike_saul(t: TestRunner) -> void:
+	for mode in U.modes():
+		var pair: Array = _make(mode, "", 0)
+		var s: StageStealth = pair[0]
+		s.begin()
+		s.david.position = s.items[0].position
+		s.tick(U.STEP)
+		U.answer(s, 1)
+		U.run_for(s, 1.0)
+		var key: String = RunModel.mode_key(mode)
+		var fails: bool = mode == RunModel.Mode.NORMAL
+		t.eq(s.strikes, 1, "%s: David struck" % key)
+		t.eq(pair[1]["failed"], 1 if fails else 0, "%s: striking Saul fails where failing is allowed" % key)
+		t.eq(s.items_taken, 0, "%s: the spear is not taken" % key)
+		t.eq(pair[1]["spared"], 0, "%s: Saul was not spared" % key)
+		if not fails:
+			t.eq(s.david.position, s.path_points[0], "%s: back at the start of the path" % key)
+		s.free()
+
+
+## No two men lie on top of each other, and all of them can be seen.
+func _sleepers_apart(t: TestRunner) -> void:
+	var s: StageStealth = (_make(RunModel.Mode.NORMAL))[0]
+	var all: Array[Vector2] = [s.saul.position]
+	for sl in s.sleepers:
+		all.append(sl.position)
+	for i in all.size():
+		t.truthy(StagePlayBase.FIELD.grow(-80.0).has_point(all[i]), "sleeper %d lies inside the camp" % i)
+		for j in i:
+			t.truthy(((all[i] - all[j]) / StageStealth.LIE_APART).length() >= 1.0, "sleepers %d and %d lie apart" % [j, i])
 	s.free()
 
 
@@ -99,6 +136,8 @@ func _path_rules(t: TestRunner) -> void:
 	# Take the first item, then wander off the path for noticeSec (2 s).
 	s.items[0].position = s.david.position
 	s.tick(U.STEP)
+	t.truthy(s.choosing(), "at the spear David is asked what he does")
+	U.answer(s)
 	var off: Vector2 = s.path_points[0] + Vector2(0.0, -400.0)
 	t.truthy(s.path_distance(off) > s.path_half, "the test point lies off the path")
 	var secs: float = 0.0

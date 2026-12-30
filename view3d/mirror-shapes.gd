@@ -114,9 +114,15 @@ class Patch extends Mirror3D:
 			&"cave":
 				_cave(r, c)
 			&"ledge":
-				node.add_child(MirrorShapes.prisms([MirrorShapes.rect_ground(view, r)], 0.5, Color(0.42, 0.37, 0.33), Color(0.5, 0.45, 0.4)))
+				pass # the cave's hill stands here
+			&"goal-hill":
+				_goal_hill(r)
+			&"goal-road":
+				_goal_road(r, c)
+			&"goal-gate":
+				_goal_gate(r, c)
 			&"men":
-				var m: Node3D = Kit3D.person({"height": 0.85, "robe": Color(0.22, 0.22, 0.3), "hat": &"wrap", "hat_color": Color(0.3, 0.3, 0.36)})
+				var m: Node3D = Kit3D.person({"height": 0.95 * k(), "robe": Color(0.22, 0.22, 0.3), "hat": &"wrap", "hat_color": Color(0.3, 0.3, 0.36)})
 				m.position = foot
 				node.add_child(m)
 			&"water":
@@ -150,26 +156,103 @@ class Patch extends Mirror3D:
 			rk.position = view.ground(r.get_center() + Vector2(cos(a), sin(a)) * r.size * 0.5)
 			node.add_child(rk)
 
+	## The far hill (3.8): a grassy rise with rocks behind the place where David calls out, and trodden earth.
+	func _goal_hill(r: Rect2) -> void:
+		var foot: Vector3 = view.ground(r.get_center())
+		var w: float = view.ground(r.position).distance_to(view.ground(Vector2(r.end.x, r.position.y)))
+		node.add_child(Kit3D.ground_poly(_round(foot, w * 0.52, w * 0.4), Color(0.44, 0.38, 0.29), 0.018))
+		var hill: Node3D = Node3D.new()
+		var green: Color = Color(0.36, 0.45, 0.3)
+		Kit3D._limb(hill, "goal-hill", _draw_goal_hill, {"c": green, "lit": green.lightened(0.1), "stone": Color(0.55, 0.52, 0.47)}, w)
+		hill.position = foot
+		node.add_child(hill)
+
+	static func _draw_goal_hill(p: Ink3D.Pen) -> void:
+		p.loft("c", [[Vector3(0.05, -0.03, -0.85), 0.95, 0.6, 0.04], [Vector3(0.05, 0.25, -0.88), 0.82, 0.5, 0.05], [Vector3(0.03, 0.5, -0.92), 0.5, 0.32, 0.05], [Vector3(0.0, 0.62, -0.94), 0.05, 0.05]], 16, 8)
+		p.loft("lit", [[Vector3(0.6, -0.03, -0.5), 0.4, 0.3, 0.04], [Vector3(0.6, 0.16, -0.52), 0.32, 0.24, 0.05], [Vector3(0.6, 0.28, -0.54), 0.04, 0.04]], 12, 4)
+		for q in [Vector3(-0.55, 0.05, -0.36), Vector3(0.12, 0.05, -0.3), Vector3(-0.2, 0.5, -0.72)]:
+			p.loft("stone", [[q + Vector3(0, -0.08, 0), 0.12, 0.1], [q + Vector3(0, 0.02, 0), 0.13, 0.11], [q + Vector3(0.01, 0.1, 0), 0.03, 0.03]], 8, 2)
+
+	## The way out: a worn dirt road that runs off the field at the right, with stones along it.
+	func _goal_road(r: Rect2, c: Color) -> void:
+		var pts: PackedVector3Array = PackedVector3Array()
+		var y: float = r.get_center().y
+		for q in [Vector2(r.position.x - 60.0, y - 14.0), Vector2(r.position.x + 40.0, y - 58.0), Vector2(r.end.x, y - 66.0), Vector2(r.end.x + 400.0, y - 110.0), Vector2(r.end.x + 400.0, y + 50.0), Vector2(r.end.x, y + 60.0), Vector2(r.position.x + 30.0, y + 54.0), Vector2(r.position.x - 50.0, y + 18.0)]:
+			pts.append(view.ground(q))
+		node.add_child(Kit3D.ground_poly(pts, c, 0.018))
+		for i in 5:
+			var q: Vector2 = Vector2(r.position.x + 10.0 + 58.0 * float(i), y + (-82.0 if i % 2 == 0 else 78.0))
+			var rk: Node3D = Kit3D.boulder(0.35 + 0.1 * float(i * 2 % 3), Color(0.62, 0.58, 0.52))
+			rk.position = view.ground(q)
+			node.add_child(rk)
+
+	## A town gate in the wall on the right (3.2b): two towers with open doors, and the road between them.
+	func _goal_gate(r: Rect2, c: Color) -> void:
+		var road: Rect2 = Rect2(r.position.x - 40.0, r.position.y + 30.0, r.size.x + 460.0, r.size.y - 60.0)
+		node.add_child(Kit3D.ground_poly(MirrorShapes.rect_ground(view, road), c, 0.018))
+		var stone: Color = Color(0.6, 0.56, 0.52)
+		var walls: Array = []
+		var tops: Array = []
+		for y in [r.position.y - 90.0, r.end.y - 10.0]:
+			walls.append(MirrorShapes.rect_ground(view, Rect2(r.position.x + 20.0, y, 130.0, 100.0)))
+		node.add_child(MirrorShapes.prisms(walls, 2.1, stone, stone.lightened(0.12)))
+		for y in [r.position.y - 700.0, r.end.y + 90.0]:
+			tops.append(MirrorShapes.rect_ground(view, Rect2(r.position.x + 55.0, y, 60.0, 610.0)))
+		node.add_child(MirrorShapes.prisms(tops, 1.4, stone.darkened(0.12), stone))
+		for y in [r.position.y + 12.0, r.end.y - 26.0]:
+			node.add_child(MirrorShapes.prisms([MirrorShapes.rect_ground(view, Rect2(r.position.x + 90.0, y, 110.0, 14.0))], 1.5, Color(0.45, 0.3, 0.18), Color(0.5, 0.35, 0.2)))
+
+	static func _round(at: Vector3, rx: float, rz: float) -> PackedVector3Array:
+		var out: PackedVector3Array = PackedVector3Array()
+		for i in 20:
+			var a: float = TAU * float(i) / 20.0
+			out.append(at + Vector3(cos(a) * rx, 0, sin(a) * rz) * (1.0 + 0.05 * sin(a * 3.0 + 1.0)))
+		return out
+
+	## The cave of Adullam: a rocky hill with a standing arch of stones in its front, dark inside, and trodden
+	## earth before it. The rect is the ground around the mouth; the hill stands on its upper half.
 	func _cave(r: Rect2, c: Color) -> void:
-		# A rock cliff with the cave mouth (the rect) dark inside it.
-		# The mouth is an arch: straight sides under a round top, with a pen line round it.
-		for edge in [[10.0, Color(0.09, 0.07, 0.07), 0.015], [0.0, c, 0.02]]:
-			var e: Rect2 = r.grow(edge[0])
-			var top: float = minf(e.size.y * 0.5, e.size.x * 0.5)
-			var mouth: PackedVector3Array = PackedVector3Array([view.ground(e.end), view.ground(Vector2(e.position.x, e.end.y))])
-			for i in 13:
-				var a: float = PI * float(i) / 12.0
-				mouth.append(view.ground(Vector2(e.get_center().x - cos(a) * e.size.x * 0.5, e.position.y + top - sin(a) * top)))
-			node.add_child(Kit3D.ground_poly(mouth, edge[1], edge[2], &"plain"))
-		var back: Rect2 = Rect2(r.position.x - 60.0, r.position.y - 30.0, r.size.x + 120.0, 40.0)
-		node.add_child(MirrorShapes.prisms([MirrorShapes.rect_ground(view, back)], 2.2, Color(0.4, 0.34, 0.3), Color(0.5, 0.43, 0.36)))
-		var arch: Node3D = Kit3D.boulder(1.0, Color(0.42, 0.36, 0.32))
-		arch.scale = Vector3(view.ground(r.position).distance_to(view.ground(Vector2(r.end.x, r.position.y))) * 0.45, 1.6, 1.2)
-		arch.position = view.ground(Vector2(r.position.x - 30.0, r.position.y + 10.0))
-		node.add_child(arch)
-		var arch2: Node3D = arch.duplicate()
-		arch2.position = view.ground(Vector2(r.end.x + 30.0, r.position.y + 10.0))
-		node.add_child(arch2)
+		var w: float = view.ground(Vector2(r.position.x, r.end.y)).distance_to(view.ground(r.end))
+		var mid: Vector2 = Vector2(r.get_center().x, r.position.y + r.size.y * 0.52)
+		var foot: Vector3 = view.ground(mid)
+		var floor_pts: PackedVector3Array = PackedVector3Array()
+		for i in 18:
+			var a: float = TAU * float(i) / 18.0
+			floor_pts.append(foot + Vector3(cos(a) * w * (0.62 + 0.05 * sin(a * 3.0)), 0, w * 0.2 + sin(a) * w * 0.62))
+		node.add_child(Kit3D.ground_poly(floor_pts, Color(0.36, 0.29, 0.21), 0.012))
+		var rock: Color = Color(0.5, 0.44, 0.37)
+		var hill: Node3D = Node3D.new()
+		hill.name = "CaveHill"
+		Kit3D._limb(hill, "cave-hill", _draw_cave_hill, {"c": rock, "lit": rock.lightened(0.12), "deep": rock.darkened(0.16), "in": c.darkened(0.35), "grass": Color(0.33, 0.42, 0.22)}, w)
+		hill.position = foot
+		node.add_child(hill)
+
+	## Unit size: the mouth is 0.72 wide and 0.95 high, its sill at the origin, open to +z.
+	static func _draw_cave_hill(p: Ink3D.Pen) -> void:
+		p.loft("c", [
+			[Vector3(0, -0.03, -1.05), 1.5, 0.95, 0.05], [Vector3(-0.03, 0.4, -1.04), 1.46, 0.9, 0.06], [Vector3(-0.05, 0.85, -1.0), 1.26, 0.8, 0.05],
+			[Vector3(-0.1, 1.25, -1.05), 0.92, 0.62, 0.06], [Vector3(-0.14, 1.52, -1.1), 0.5, 0.36, 0.05], [Vector3(-0.16, 1.62, -1.1), 0.05, 0.05]], 18, 9)
+		p.loft("deep", [
+			[Vector3(-1.05, -0.03, -0.35), 0.62, 0.5, 0.05], [Vector3(-1.05, 0.4, -0.36), 0.6, 0.48, 0.06], [Vector3(-1.02, 0.75, -0.4), 0.4, 0.32, 0.05], [Vector3(-1.0, 0.92, -0.42), 0.04, 0.04]], 12, 3)
+		p.loft("lit", [
+			[Vector3(1.0, -0.03, -0.38), 0.55, 0.44, 0.05], [Vector3(1.0, 0.3, -0.38), 0.55, 0.44, 0.06], [Vector3(0.96, 0.62, -0.42), 0.36, 0.3, 0.05], [Vector3(0.94, 0.78, -0.44), 0.04, 0.04]], 12, 3)
+		p.loft("grass", [[Vector3(-0.16, 1.5, -1.08), 0.42, 0.3, 0.12], [Vector3(-0.17, 1.64, -1.1), 0.36, 0.26, 0.14], [Vector3(-0.18, 1.74, -1.1), 0.05, 0.05]], 16, 4, false, true)
+		# The dark inside: an arch that stands up, set back between the stones.
+		for i in 7:
+			var y0: float = 0.95 * float(i) / 7.0
+			var half: float = 0.36 if y0 < 0.55 else 0.36 * sqrt(maxf(0.0, 1.0 - pow((y0 - 0.55) / 0.42, 2.0)))
+			p.box("in", Vector3(0, y0 + 0.07, 0.0), Vector3(half * 2.0, 0.145, 0.12), Vector3.ZERO, false)
+		# The stones of the arch.
+		for i in 9:
+			var a: float = PI * float(i) / 8.0
+			var at: Vector3 = Vector3(-cos(a) * 0.44, 0.56 + sin(a) * 0.47, 0.0)
+			var s: float = 0.15 + 0.025 * float(i * 3 % 4)
+			p.loft("lit" if i % 3 == 1 else ("deep" if i % 3 == 2 else "c"), [[at + Vector3(0, -s, 0), s * 0.5, s * 0.7], [at + Vector3(0, -s * 0.3, 0), s, s * 1.2], [at + Vector3(0, s * 0.5, 0), s * 0.85, s], [at + Vector3(0, s, 0), 0.02, 0.02]], 8)
+		for side in [-1.0, 1.0]:
+			for i in 2:
+				var at: Vector3 = Vector3(side * (0.46 + 0.02 * float(i)), 0.13 + 0.27 * float(i), 0.02)
+				var s: float = 0.19 - 0.02 * float(i)
+				p.loft("c" if (i == 0) == (side > 0.0) else "deep", [[at + Vector3(0, -s, 0), s * 0.8, s], [at + Vector3(0, 0, 0), s, s * 1.15], [at + Vector3(0, s * 0.7, 0), s * 0.8, s * 0.9], [at + Vector3(0, s, 0), 0.02, 0.02]], 8)
 
 	func update(_d: float) -> void:
 		if role == &"water":

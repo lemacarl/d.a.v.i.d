@@ -345,7 +345,12 @@ Day 3 end — Narrator: About four hundred men followed David.
 ### 3.6 Stage 5 — the cave at En-gedi
 A dark cave. David's men hide deep inside. Saul walks in alone to rest.
 David's men (whispering): This is your chance! The LORD gave him to you!
-The player sneaks up behind Saul. The only action offered is OK: "cut a corner of his robe". There is no attack button here.
+UI: Sneak up behind Saul. Hide behind the rocks and stay out of his sight!
+The player sneaks up behind Saul. Beside him David must choose, with left or right and OK:
+UI: What will David do? Press left or right, then OK.
+Choices — UI: Cut a corner of his robe / UI: Strike Saul
+Strike Saul — the stage starts again. UI: Saul is the king the LORD chose. David must not hurt him. Try again! (1 Sam 24:6. In Shepherd and Lamb mode David goes back to the mouth of the cave instead.)
+Cut the robe — the stage is won.
 David (later, calling out): My lord the king! I would not harm the LORD's anointed. (1 Sam 24:6, 8–11)
 Saul: You are more righteous than I. (1 Sam 24:17)
 
@@ -359,7 +364,9 @@ David: Blessed be the LORD who sent you today. (1 Sam 25:32)
 After this scene, the next stage starts with extra food.
 
 ### 3.8 Stage 6 — Saul's camp at night
-Stealth stage. Soldiers lie asleep around the camp; walk only on the dark path. Take the spear and the water jug from beside sleeping Saul, then climb the far hill.
+Stealth stage. Soldiers lie asleep around the camp; walk only on the path. Take the spear and the water jug from beside sleeping Saul, then climb the far hill.
+UI: Take Saul's spear and water jug, then climb the hill. Stay on the path!
+At the spear David must choose: UI: Take his spear / UI: Strike Saul. Striking Saul starts the stage again, as at En-gedi.
 Abishai: Let me strike him once with the spear! (1 Sam 26:8)
 David: No. Do not destroy him. (1 Sam 26:9)
 David (from the hill): Here is the king's spear! Send someone to get it. (1 Sam 26:22)

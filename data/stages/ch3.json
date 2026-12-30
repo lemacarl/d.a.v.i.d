@@ -601,7 +601,13 @@
           "count": 4
         },
         "saulSightRangePx": 320,
-        "costume": "fugitive"
+        "costume": "fugitive",
+        "goalLine": "c3-6-tut",
+        "choice": {
+          "hint": "c3-choice-tut",
+          "right": "c3-6-prompt-cut",
+          "strike": "c3-choice-strike"
+        }
       },
       "events": {
         "enter": [
@@ -625,19 +631,27 @@
             "line": "c3-6-saul"
           }
         ],
-        "in-reach": [
+        "spare": [],
+        "struck": [
           {
             "type": "dialogue",
-            "line": "c3-6-prompt-cut"
+            "line": "c3-choice-struck"
           }
-        ],
-        "spare": []
+        ]
       },
       "win": {
         "kind": "interact-once",
         "target": "saul-robe"
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "struck-saul",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "line:c3-choice-struck"
+          }
+        }
+      ],
       "modes": {
         "shepherd": {
           "params": {
@@ -696,17 +710,19 @@
             "count": 2
           }
         ],
-        "costume": "fugitive"
+        "costume": "fugitive",
+        "goalLine": "c3-8-tut",
+        "choice": {
+          "hint": "c3-choice-tut",
+          "right": "c3-8-prompt-take",
+          "strike": "c3-choice-strike"
+        }
       },
       "events": {
         "reach-saul": [
           {
             "type": "dialogue",
             "line": "c3-8-abishai"
-          },
-          {
-            "type": "dialogue",
-            "line": "c3-8-david-no"
           }
         ],
         "spare": [],
@@ -714,6 +730,18 @@
           {
             "type": "dialogue",
             "line": "c3-8-david-hill"
+          }
+        ],
+        "take-spear": [
+          {
+            "type": "dialogue",
+            "line": "c3-8-david-no"
+          }
+        ],
+        "struck": [
+          {
+            "type": "dialogue",
+            "line": "c3-choice-struck"
           }
         ]
       },
@@ -725,7 +753,15 @@
           "water-jug"
         ]
       },
-      "lose": [],
+      "lose": [
+        {
+          "cond": "struck-saul",
+          "onLose": {
+            "target": "restart-stage",
+            "message": "line:c3-choice-struck"
+          }
+        }
+      ],
       "modes": {
         "shepherd": {
           "params": {
