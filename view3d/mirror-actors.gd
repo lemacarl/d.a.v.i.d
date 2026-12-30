@@ -42,16 +42,18 @@ class David extends Mirror3D:
 			Kit3D.blob_shadow(fu, 0.3 * k())
 			return fu
 		if (src as ActorDavid).costume == &"king":
-			# David the king (Chapter 4): crown, long purple robe with a gold sash, a grown man's beard.
-			var o: Dictionary = {"height": 1.08 * k(), "robe": Color(0.42, 0.24, 0.62), "hat": &"crown", "hair": Color(0.45, 0.22, 0.1), "beard": Color(0.45, 0.22, 0.1), "sash": Color(0.95, 0.8, 0.35)}
+			# David the king (Chapter 4), the same as in the story scenes: crown, long blue robe with a gold sash, a grown man's beard.
+			var o: Dictionary = StorySets.KING.merged({"height": 1.08 * k() * (src as ActorDavid).tall})
 			if (src as ActorDavid).armed:
 				o.merge({"spear": true, "armor": Color(0.72, 0.58, 0.3)})
 			var ki: Node3D = Kit3D.person(o)
-			Kit3D.blob_shadow(ki, 0.3 * k())
+			Kit3D.blob_shadow(ki, 0.3 * k() * (src as ActorDavid).tall)
 			return ki
 		if (src as ActorDavid).costume == &"court":
-			var co: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.25, 0.42, 0.78), "hair": Color(0.45, 0.22, 0.1), "sash": Color(0.85, 0.7, 0.35)})
-			Kit3D.blob_shadow(co, 0.3 * k())
+			# Saul's captain (3.2): dressed as in the rest of Chapter 3, with nothing in his hands.
+			var big: float = k() * (src as ActorDavid).tall
+			var co: Node3D = Kit3D.person(StorySets.WARRIOR.merged({"height": big}))
+			Kit3D.blob_shadow(co, 0.3 * big)
 			return co
 		var n: Node3D = Kit3D.person({"height": 1.0 * k(), "robe": Color(0.25, 0.42, 0.78), "hair": Color(0.45, 0.22, 0.1), "staff": true, "sling": true, "sash": Color(0.85, 0.7, 0.35)})
 		Kit3D.blob_shadow(n, 0.3 * k())
@@ -705,6 +707,8 @@ class Figure extends Mirror3D:
 		var f: ActorFigure = src as ActorFigure
 		var h: float = f.body_height / 0.88 * view.m_per_px(feet())
 		var o: Dictionary = {"height": h, "robe": f.robe, "trim": f.trim, "hair": f.hair, "staff": f.staff, "harp": f.harp, "short": f.seated}
+		if f.crown:
+			o["hat"] = &"crown"
 		if f.beard:
 			o["beard"] = f.beard_color
 		if f.soldier:

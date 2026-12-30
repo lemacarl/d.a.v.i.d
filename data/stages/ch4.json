@@ -177,7 +177,9 @@
         "decoys": {
           "share": 0.55,
           "sec": 1.0
-        }
+        },
+        "costume": "king",
+        "spear": true
       },
       "events": {
         "enter": [

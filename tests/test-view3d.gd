@@ -64,6 +64,32 @@ func _every_stage_builds(t: TestRunner) -> void:
 			tree.root.remove_child(host)
 			host.free()
 	t.falsy(View3D.active, "View3D.active is off once no host is on screen")
+	_feast_is_in_the_palace(t)
+
+
+## 4.7: the king's table stands in his palace, not in the streets of Lo-debar.
+func _feast_is_in_the_palace(t: TestRunner) -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	RunState.start_chapter(4, RunModel.Mode.NORMAL)
+	for def in RunState.stage_defs.duplicate():
+		if def.id != &"4-7-lo-debar":
+			continue
+		var host: StageHost = StageHost.new()
+		tree.root.add_child(host)
+		host.load_stage(def)
+		var view: View3D = host.get("_view") as View3D
+		var stage: StageSearch = host.get("_stage") as StageSearch
+		view._process(0.03)
+		stage.knock(stage.target_house)
+		view._process(0.03)
+		var feast: StorySets.Story = view.scenery.get_node_or_null("Diorama") as StorySets.Story
+		t.truthy(feast != null and feast.kind == &"table", "4.7: the palace scene is shown")
+		t.eq(view.scenery.get_child_count(), 1, "4.7: nothing of the village is left around the table")
+		t.truthy(feast != null and feast.who("david") != null and feast.who("meph") != null, "4.7: David and Mephibosheth sit at it")
+		t.falsy(stage._table.visible, "4.7: the flat table is not drawn over it")
+		host.clear_stage()
+		tree.root.remove_child(host)
+		host.free()
 
 
 ## CanvasItems that no longer draw (an ancestor's layer was cleared by the view) and have no mirror.
