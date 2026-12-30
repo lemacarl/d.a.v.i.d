@@ -2,8 +2,9 @@ class_name WarWall
 extends WarPart
 ## 4.5: a wall of shields (kind `wall`). `men` stand shoulder to shoulder from cliff to cliff and march at David's banner.
 ## They stop, lift their spears together (a red band before them), strike, and for `openSec` their shields are down. Only
-## the glowing shield is weak: a blow there sends him running and the wall closes up, a little faster. After
-## `breaks` the wall bursts. At the banner it costs a heart and the wall starts again.
+## one man is weak. A pale ring shows where he stands; he glows gold only while a blow counts. A blow then sends him
+## running and the wall closes up, a little faster. After `breaks` the wall bursts. At the banner it costs a heart and
+## the wall starts again from the tents, without the men who have run.
 ## Story events: the first break tells `crack`.
 
 enum Step { MARCH, LIFT, OPEN }
@@ -21,6 +22,8 @@ var men: Array[ActorSoldier] = []
 var band: ColorRect = null
 var _burst: float = -1.0
 var _need: int = 3
+## Seconds till OK rings off a shut shield again.
+var _ring_wait: float = 0.0
 
 
 func prepare() -> void:
@@ -37,19 +40,19 @@ func leave() -> void:
 	war.allies_wait = false
 
 
-## The whole wall stands on its line again.
+## The wall stands on its line again: the men who have run stay away.
 func _form() -> void:
 	x = float(cfg.get("from", 1500.0))
-	speed = war.get_modifier(&"enemy-speed", float(cfg.get("speed", 42.0)))
-	breaks = 0
+	speed = war.get_modifier(&"enemy-speed", float(cfg.get("speed", 42.0))) * pow(float(cfg.get("faster", 1.2)), breaks)
 	phase = Step.MARCH
 	left = float(cfg.get("marchSec", 2.4))
 	men.clear()
 	for s in war.soldiers:
 		s.state = ActorSoldier.State.GONE
 		s.visible = false
-	for i in mini(int(cfg.get("men", 6)), war.soldiers.size()):
-		var s: ActorSoldier = war.send(&"shield", StringName(str(cfg.get("look", "philistine"))), Vector2(x, _row(i, int(cfg.get("men", 6)))), Vector2(x, 0))
+	var n: int = mini(int(cfg.get("men", 6)) - breaks, war.soldiers.size())
+	for i in n:
+		var s: ActorSoldier = war.send(&"shield", StringName(str(cfg.get("look", "philistine"))), Vector2(x, _row(i, n)), Vector2(x, 0))
 		s.lane_px = -1.0
 		s.heading = Vector2.LEFT
 		men.append(s)
@@ -66,8 +69,14 @@ func _pick_weak() -> void:
 	weak = war._rng.randi_range(0, men.size() - 1)
 	if weak == was:
 		weak = (weak + 2) % men.size()
+	_show_weak()
+
+
+## Gold only while a blow counts, or else David is drawn to a shut shield and into their spears.
+func _show_weak() -> void:
 	for i in men.size():
-		men[i].glow = i == weak
+		men[i].marked = i == weak
+		men[i].glow = i == weak and phase == Step.OPEN
 
 
 func step(delta: float) -> void:
@@ -78,6 +87,7 @@ func step(delta: float) -> void:
 			done = true
 		return
 	left -= delta
+	_ring_wait -= delta
 	match phase:
 		Step.MARCH:
 			x -= speed * delta
@@ -111,6 +121,7 @@ func step(delta: float) -> void:
 func _next(p: Step, sec: float) -> void:
 	phase = p
 	left = sec
+	_show_weak()
 
 
 func _strike() -> void:
@@ -136,6 +147,22 @@ func engages(_s: ActorSoldier) -> bool:
 	return false
 
 
+## The spear finds the open man, never his neighbour.
+func targets(s: ActorSoldier) -> bool:
+	return s.glow
+
+
+## OK at a shut shield rings, so David hears that it is too soon.
+func act() -> bool:
+	if _burst < 0.0 and phase != Step.OPEN and _ring_wait <= 0.0:
+		var m: ActorSoldier = men[weak]
+		if m.position.distance_to(war.david.position) <= war.spear_reach:
+			m.rang = 1.0
+			_ring_wait = 0.45
+			war.request_sfx(&"bounce")
+	return false
+
+
 func takes_hit(s: ActorSoldier, _from: Vector2) -> bool:
 	return s.glow
 
@@ -148,6 +175,7 @@ func on_hit(s: ActorSoldier) -> void:
 	if not men.has(s) or s.courage > 0 and not s.glow:
 		return
 	s.glow = false
+	s.marked = false
 	s.run_away(war.david.position)
 	men.erase(s)
 	breaks += 1
@@ -156,9 +184,10 @@ func on_hit(s: ActorSoldier) -> void:
 	if breaks >= _need:
 		_break_up()
 		return
-	_next(Step.MARCH, float(cfg.get("marchSec", 2.4)))
 	for m in men:
 		m.open_left = 0.0
+	weak = mini(weak, men.size() - 1)
+	_next(Step.MARCH, float(cfg.get("marchSec", 2.4)))
 	_pick_weak()
 
 
@@ -169,6 +198,7 @@ func _break_up() -> void:
 	war.request_sfx(&"thud")
 	war.allies_wait = false
 	for m in men:
+		m.marked = false
 		m.run_away(Vector2(m.position.x - 120.0, 540.0))
 	men.clear()
 
