@@ -1,0 +1,398 @@
+class_name StageWar
+extends StageFight
+## Stage type `war`: a long battle in parts (the King's battles). `parts` lists them in order; each is played by a
+## WarPart of its `kind` (stages/war/). A part begins with David's banner going up, a line or two and a short rest;
+## from then on a fallen David starts again there (`part_reached`). One heart comes back between parts (not in Hard).
+##
+## Keys every part may have: `kind`, `set` (the place, view3d/war-sets.gd), `start` [x, y], `banner` [x, y], `prompt`
+## (param key of the ui line), `rocks` [[x, y, r]], `strip` [top, bottom] (where people can walk), `hero` (whom the player
+## is), `allies` (how many of David's men), `story` (events told somewhere in the part) and `lamb` [x, y].
+## Events: `enter`, `part-1` ... as a part begins, `part-1-end` ... as it ends, the names in `story`, and `win`.
+##
+## Lamb has no enemies: every part is a walk to `lamb`, or its own story action (kind `act`), and all its lines are told.
+
+const REST_SEC: float = 2.2
+## The next part waits no longer than this for the lines to end.
+const REST_MAX_SEC: float = 16.0
+const KINDS: Dictionary = {
+	"fight": preload("res://stages/war/war-fight.gd"),
+	"wall": preload("res://stages/war/war-wall.gd"),
+	"act": preload("res://stages/war/war-act.gd"),
+	"walk": preload("res://stages/war/war-walk.gd"),
+}
+
+var parts: Array = []
+var part: int = 0
+var job: WarPart = null
+## Between two parts: nobody attacks, the banner goes up and someone speaks.
+var resting: bool = false
+var banner: ActorBanner = null
+var props: Array[ActorProp] = []
+## David's men stand behind him and do not strike.
+var allies_wait: bool = false
+var foe_share: float = 1.0
+var captain: ActorSoldier = null
+var parts_lost: int = 0
+var _strip: Vector2 = Vector2(FIELD.position.y + 40.0, FIELD.end.y - 20.0)
+var _marker: ActorGoalMarker = null
+var _badge: Node2D = null
+var _boss_bar: ActorMeter = null
+var _boss_max: int = 1
+var _rallies: int = 0
+var _rally_men: int = 0
+var _rest_t: float = 0.0
+var _quiet: bool = true
+var _told: Dictionary = {}
+var _rocks: Array[ColorRect] = []
+var _set: String = ""
+var _veil: ColorRect = null
+
+
+func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> void:
+	super(stage_def, run_model, stack)
+	parts = def.param_array("parts")
+	foe_share = clampf(def.param_float("foeShare", 1.0), 0.1, 1.0)
+	job = null
+	props.clear()
+	_rocks.clear()
+	_told.clear()
+	captain = null
+	parts_lost = 0
+	_set = ""
+	banner = ActorBanner.new()
+	world.add_child(banner)
+	if enemies_enabled():
+		for i in FIGHTER_MAX:
+			_new_soldier(&"philistine")
+	_marker = ActorGoalMarker.new()
+	world.add_child(_marker)
+	_badge = StageUtil.make_ok_badge(world)
+	_boss_bar = ActorMeter.new()
+	_boss_bar.color = Color(0.95, 0.55, 0.25)
+	_boss_bar.visible = false
+	world.add_child(_boss_bar)
+	_veil = StageUtil.make_rect(self, Rect2(Vector2.ZERO, StageUtil.SCREEN), Color.BLACK)
+	_veil.modulate.a = 0.0
+	_build_allies(ALLY_MAX)
+	for a in allies:
+		a.visible = false
+	var from: int = clampi(run.stage_part if run != null else 0, 0, maxi(parts.size() - 1, 0))
+	_lay_out(from)
+	world.move_child(david, -1)
+
+
+func _on_begin() -> void:
+	_eat_food()
+	spawn_companion_if_blessed()
+	if part == 0:
+		_apply_visuals(play_event(&"enter"))
+	_announce()
+
+
+## Parameters of the part that is played now.
+func cfg() -> Dictionary:
+	return BalanceData.as_dict(parts[part]) if part < parts.size() else {}
+
+
+static func spot(v: Variant, fallback: Vector2) -> Vector2:
+	if v is Array and (v as Array).size() >= 2:
+		return Vector2(float((v as Array)[0]), float((v as Array)[1]))
+	return fallback
+
+
+# --- Parts ---
+
+## Puts the field of part `i` in place: the set, rocks, the banner and David.
+func _lay_out(i: int) -> void:
+	part = i
+	var c: Dictionary = cfg()
+	_clear_field()
+	var place: String = str(c.get("set", _set if not _set.is_empty() else def.param_string("set")))
+	var moved: bool = place != _set
+	if moved:
+		if not _set.is_empty():
+			_veil.modulate.a = 1.0
+		_set = place
+		StageUtil.set_backdrop(backdrop, "war-" + place)
+	var strip: Variant = c.get("strip", def.param_array("strip"))
+	_strip = spot(strip, Vector2(FIELD.position.y + 40.0, FIELD.end.y - 20.0))
+	for r in (c.get("rocks", def.param_array("rocks")) as Array):
+		_rocks.append(add_rock(Vector2(float(r[0]), float(r[1])), float(r[2])))
+	banner.position = spot(c.get("banner"), Vector2(200, 540))
+	banner.up = 0.0
+	banner.visible = c.get("banner") != null
+	var hero: StringName = StringName(str(c.get("hero", def.param_string("costume", "king"))))
+	if david.costume != hero:
+		david.costume = hero
+		david.queue_redraw()
+	if c.has("start"):
+		david.position = spot(c["start"], david.position)
+		david.set_facing(Vector2.RIGHT if david.position.x < 960.0 else Vector2.LEFT)
+	david.visible = true
+	allies_wait = false
+	var n: int = int(c.get("allies", def.param_int("allies", 0)))
+	for k in allies.size():
+		var a: ActorSoldier = allies[k]
+		a.look = StringName(str(c.get("allyLook", def.param_string("allyLook", "israel"))))
+		var was: bool = a.visible
+		a.visible = k < n
+		if a.visible and (moved or not was or c.has("start")):
+			a.position = _keep_in(david.position + _ally_slot(k))
+	var kind: String = str(c.get("kind", "fight"))
+	if not enemies_enabled() and not ["act", "walk"].has(kind):
+		kind = "walk"
+	job = (KINDS[kind] as GDScript).new() as WarPart
+	job.war = self
+	job.cfg = c
+	job.prepare()
+	resting = true
+	_rest_t = 0.0
+	_quiet = not wait_for_lines
+	_update_marker()
+
+
+## The lines and the prompt of the part that begins.
+func _announce() -> void:
+	_quiet = not wait_for_lines
+	_apply_visuals(play_event(StringName("part-%d" % (part + 1))))
+	show_prompt(job.prompt())
+	if banner.visible:
+		request_sfx(&"harp")
+
+
+func _clear_field() -> void:
+	for s in soldiers:
+		s.state = ActorSoldier.State.GONE
+		s.visible = false
+		s.guarded = false
+	for a in arrows:
+		a.visible = false
+	for r in _rocks:
+		r.queue_free()
+	_rocks.clear()
+	covers.clear()
+	for p in props:
+		p.queue_free()
+	props.clear()
+	captain = null
+	_boss_bar.visible = false
+	_badge.visible = false
+	report_counter(&"time", -1)
+
+
+func _next_part() -> void:
+	_apply_visuals(play_event(StringName("part-%d-end" % (part + 1))))
+	job.leave()
+	if part + 1 >= parts.size():
+		_marker.visible = false
+		_badge.visible = false
+		_apply_visuals(play_event(&"win"))
+		win()
+		return
+	if run == null or run.mode != RunModel.Mode.HARD:
+		report_heal(1)
+	_lay_out(part + 1)
+	part_reached.emit(part)
+	_announce()
+
+
+## This part is lost although David stands (the banner fell, the time ran out): from the banner again. Where nothing can
+## fail (Shepherd) the part itself begins again.
+func lose_part(reason: StringName) -> void:
+	parts_lost += 1
+	if fail(reason):
+		return
+	_lay_out(part)
+	_announce()
+
+
+## Tells a story event once in this stage.
+func tell(event: StringName) -> void:
+	if _told.has(event):
+		return
+	_told[event] = true
+	_apply_visuals(play_event(event))
+
+
+func on_lines_drained() -> void:
+	_quiet = true
+	restore_prompt()
+
+
+# --- One frame ---
+
+func _step(delta: float) -> void:
+	_veil.modulate.a = maxf(0.0, _veil.modulate.a - delta * 1.6)
+	if banner.visible:
+		banner.raise(delta)
+	if resting:
+		_rest_t += delta
+		_arrows_step(delta)
+		_allies_step(delta)
+		if not enemies_enabled() or (_rest_t >= REST_SEC and _quiet) or _rest_t >= REST_MAX_SEC:
+			resting = false
+			job.enter()
+	else:
+		job.step(delta)
+		if _finished:
+			return
+		_fight(delta)
+		_captain_step()
+	if job.done and not resting:
+		_next_part()
+	if not _finished:
+		_update_marker()
+
+
+func _fight(delta: float) -> void:
+	for i in soldiers.size():
+		var s: ActorSoldier = soldiers[i]
+		if s.kind != &"archer" and (s.state == ActorSoldier.State.PATROL or s.state == ActorSoldier.State.BACK) and job.leads(s):
+			s.route = PackedVector2Array([job.post(s, i)])
+			s._leg = 0
+	super(delta)
+
+
+func _update_marker() -> void:
+	var at: Vector2 = job.goal()
+	_marker.visible = at != Vector2.INF and not _finished
+	if _marker.visible:
+		_marker.position = at + Vector2(0, -95)
+
+
+func _keep_in(p: Vector2) -> Vector2:
+	var q: Vector2 = super(p)
+	q.y = clampf(q.y, _strip.x, _strip.y)
+	return _round_rocks(q) if not covers.is_empty() else q
+
+
+func _move_david(delta: float) -> void:
+	if job.holds_david():
+		return
+	super(delta)
+	david.position = job.bound(_keep_in(david.position))
+
+
+func walk_speed() -> float:
+	return super() * job.pace()
+
+
+func on_action_tap() -> void:
+	if _finished:
+		return
+	if job.act():
+		return
+	if job.may_strike():
+		super()
+
+
+func _goal_prompt() -> String:
+	return job.prompt()
+
+
+## A story line from the part's own params: the lamb line where nobody fights.
+func prompt_of(c: Dictionary) -> String:
+	if not enemies_enabled() and not def.param_string("lambLine").is_empty():
+		return "lambLine"
+	return str(c.get("prompt", "goalLine"))
+
+
+# --- Sending men ---
+
+## How many of `n` men come in this mode.
+func share(n: int) -> int:
+	return maxi(1, ceili(float(n) * foe_share)) if n > 0 else 0
+
+
+func free_soldier() -> ActorSoldier:
+	for s in soldiers:
+		if s.state == ActorSoldier.State.GONE:
+			return s
+	return null
+
+
+## A man of `kind` comes in at `from` and goes to `to`. Null when eight are on the field already.
+func send(kind: StringName, look: StringName, from: Vector2, to: Vector2, courage: int = 0) -> ActorSoldier:
+	var s: ActorSoldier = free_soldier()
+	if s == null:
+		return null
+	s.arm(kind, look)
+	_send(s, PackedVector2Array([from]))
+	s.route = PackedVector2Array([to])
+	s._leg = 0
+	s.heading = from.direction_to(to)
+	s.courage = courage if courage > 0 else (1 if kind == &"archer" else _courage)
+	s.timer = _rng.randf_range(0.3, 1.2) if kind == &"archer" else 0.0
+	return s
+
+
+## A captain with his bar. He stands back while his men fight, and calls `rally` of them back `rallies` times.
+func send_captain(look: StringName, from: Vector2, to: Vector2, courage: int, rallies: int, rally: int) -> ActorSoldier:
+	captain = send(&"captain", look, from, to, courage)
+	if captain == null:
+		return null
+	captain.guarded = true
+	_boss_max = courage
+	_rallies = rallies
+	_rally_men = rally
+	return captain
+
+
+func _captain_step() -> void:
+	if captain == null:
+		return
+	if not captain.can_be_hit():
+		_boss_bar.visible = false
+		captain = null
+		return
+	var men: int = 0
+	for s in soldiers:
+		if s != captain and (s.can_be_hit() or s.state == ActorSoldier.State.DOWN):
+			men += 1
+	if men == 0 and _rallies > 0 and job.may_rally():
+		_rallies -= 1
+		request_sfx(&"thud")
+		job.rally(_rally_men)
+		men = _rally_men
+	captain.guarded = men > 0
+	_boss_bar.visible = true
+	_boss_bar.position = captain.position + Vector2(0, -215)
+	_boss_bar.value = float(captain.courage) / float(_boss_max)
+
+
+# --- Hits ---
+
+func _can_engage(s: ActorSoldier) -> bool:
+	return not resting and FIELD.grow(-10.0).has_point(s.position) and not (s == captain and s.guarded) and job.engages(s)
+
+
+func _may_shoot(s: ActorSoldier) -> bool:
+	return super(s) and job.may_shoot(s)
+
+
+func _on_aim(s: ActorSoldier) -> void:
+	job.on_aim(s)
+
+
+func _on_blocked(s: ActorSoldier, from: Vector2) -> void:
+	job.on_blocked(s, from)
+
+
+func _strike_soldier(s: ActorSoldier, from: Vector2) -> void:
+	if s.blocks(from) or not job.takes_hit(s, from):
+		super(s, from)
+		return
+	super(s, from)
+	if s.kind == &"captain" and s.courage > 0:
+		# He is no easy man: he springs back and comes again, and for a moment nothing reaches him.
+		s.parry = 0.9
+		s.position = _keep_in(s.position + from.direction_to(s.position) * 60.0)
+	job.on_hit(s)
+
+
+func _foe_for(a: ActorSoldier, index: int) -> ActorSoldier:
+	return null if allies_wait or resting else super(a, index)
+
+
+func _knock_direction(s: ActorSoldier) -> Vector2:
+	return job.knock(super(s))

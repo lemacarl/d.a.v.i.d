@@ -1,0 +1,124 @@
+class_name WarPart
+extends RefCounted
+## One part of a long battle (StageWar). The stage owns the actors and the fighting; a part decides who comes when, where
+## David has to go, and when it is over (`done`). Subclasses override what they need.
+
+var war: StageWar = null
+## The part's own entry in the stage's `parts`.
+var cfg: Dictionary = {}
+var done: bool = false
+
+
+## The field is laid out and the banner is going up: put props and waiting people in place.
+func prepare() -> void:
+	pass
+
+
+## The rest is over: it begins.
+func enter() -> void:
+	pass
+
+
+func step(_delta: float) -> void:
+	pass
+
+
+func leave() -> void:
+	pass
+
+
+## Param key of the ui line that names what to do now.
+func prompt() -> String:
+	return war.prompt_of(cfg)
+
+
+## Where the gold arrow stands, or Vector2.INF.
+func goal() -> Vector2:
+	return Vector2.INF
+
+
+## OK was pressed: true when the part used it (otherwise David strikes).
+func act() -> bool:
+	return false
+
+
+func may_strike() -> bool:
+	return true
+
+
+func holds_david() -> bool:
+	return false
+
+
+## Last word on where David may stand.
+func bound(p: Vector2) -> Vector2:
+	return p
+
+
+func pace() -> float:
+	return 1.0
+
+
+## True when the part moves the men who are not fighting (see `post`).
+func leads(_s: ActorSoldier) -> bool:
+	return true
+
+
+## Where a man waits for his turn: round David, just out of the fight.
+func post(s: ActorSoldier, index: int) -> Vector2:
+	if s == war.captain and s.guarded:
+		return s.route[0] if not s.route.is_empty() else s.position
+	var a: float = s.position.angle_to_point(war.david.position) + PI + 0.35 * sin(float(index) * 2.1)
+	return war._keep_in(war.david.position + Vector2.from_angle(a) * (250.0 + 22.0 * float(index % 4)))
+
+
+func engages(_s: ActorSoldier) -> bool:
+	return true
+
+
+func may_shoot(_s: ActorSoldier) -> bool:
+	return true
+
+
+func on_aim(_s: ActorSoldier) -> void:
+	pass
+
+
+func on_blocked(_s: ActorSoldier, _from: Vector2) -> void:
+	pass
+
+
+## False when a blow does nothing at all to him now.
+func takes_hit(_s: ActorSoldier, _from: Vector2) -> bool:
+	return true
+
+
+func on_hit(_s: ActorSoldier) -> void:
+	pass
+
+
+func may_rally() -> bool:
+	return true
+
+
+## The captain calls `n` men back.
+func rally(_n: int) -> void:
+	pass
+
+
+## Which way a strike pushes David.
+func knock(dir: Vector2) -> Vector2:
+	return dir
+
+
+func story() -> Array:
+	return cfg.get("story", []) as Array
+
+
+func tell_all() -> void:
+	for e in story():
+		war.tell(StringName(str(e)))
+
+
+func at(key: String, fallback: Vector2 = Vector2.INF) -> Vector2:
+	return StageWar.spot(cfg.get(key), fallback)

@@ -43,6 +43,18 @@ func attach() -> void:
 	sync(0.0)
 
 
+## Builds the model again: the 2D actor has changed clothes or become someone else.
+func rebuild() -> void:
+	var old: Node3D = node
+	node = build()
+	_body = node.get_node_or_null("Body") as Node3D
+	view.add_child(node)
+	if old != null:
+		node.transform = old.transform
+		old.queue_free()
+	rig()
+
+
 ## Finds the legs and arms of the model, so they swing as it walks. Call again after changing `_body`.
 func rig() -> void:
 	_limbs.clear()
