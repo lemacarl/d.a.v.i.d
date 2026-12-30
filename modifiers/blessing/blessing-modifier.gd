@@ -9,6 +9,11 @@ const REGISTRY: Array[StringName] = [
 	&"harpFrightenRadiusPx", &"harpFrightenSec", &"enemyTelegraphSec", &"heartsRestoreOnStageStart",
 	&"bossStunBonusSec", &"patrolNoticeTimeMult", &"arrowHintPerStage", &"actionClearsObstacles",
 	&"companionCount", &"companionThrowsStones", &"startFoodAdd", &"heartOnSpare",
+	&"lambDropSooner", &"hitWindowMult", &"extraStrings", &"brightenMult", &"guideToPerson",
+	&"marchersLetPass", &"throwWindowSec", &"spearReachMult", &"soldierRestSec", &"extraFalseStarts",
+	&"signWindowMult", &"extraMissedSigns", &"extraDancers", &"extraMusicians", &"markWrongDoors",
+	&"harpRings", &"gatherRadiusMult", &"lambArrow", &"starsMult", &"talkReachMult", &"signWaitMult",
+	&"drawSpeedMult",
 ]
 ## Card key -> whitelisted tunable key (multiplied).
 const MULT_MAP: Dictionary = {

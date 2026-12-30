@@ -135,3 +135,21 @@ static func make_ok_badge(parent: Node) -> Node2D:
 	badge.add_child(label)
 	parent.add_child(badge)
 	return badge
+
+
+## A flat gold guide arrow pointing right (hidden or aimed by the stage).
+static func make_arrow(parent: Node, color: Color) -> Polygon2D:
+	var a: Polygon2D = Polygon2D.new()
+	a.polygon = PackedVector2Array([Vector2(-18, -9), Vector2(2, -9), Vector2(2, -20), Vector2(24, 0), Vector2(2, 20), Vector2(2, 9), Vector2(-18, 9)])
+	a.color = color
+	a.z_index = 4
+	parent.add_child(a)
+	return a
+
+
+## Puts a guide arrow beside `from`, pointing to `to`, with a soft pulse.
+static func aim_arrow(a: Polygon2D, from: Vector2, to: Vector2, time: float) -> void:
+	var dir: Vector2 = from.direction_to(to)
+	a.position = from + dir * 110.0 + Vector2(0.0, -40.0)
+	a.rotation = dir.angle()
+	a.modulate.a = 0.55 + 0.35 * sin(time * 5.0)

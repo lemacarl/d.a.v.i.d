@@ -111,11 +111,15 @@ var _spear: ActorSpear = null
 ## Without spears (Lamb) Saul's scripted line still plays once, at the first spear time.
 var _story_sec: float = -1.0
 var _dim_amount: float = 0.0
+var _dim_step: float = 0.0
+var _stars: int = 12
 var _dim_after: int = 3
 var _approach_px: float = 1.0
 var _press_pending: bool = false
 var _arrows: bool = false
 var _gated: bool = false
+var _extra_dancers: int = 0
+var _extra_musicians: int = 0
 var _max_dancers: int = DEFAULT_MAX_DANCERS
 var _max_musicians: int = DEFAULT_MAX_MUSICIANS
 var _note_dir: PackedByteArray = PackedByteArray()
@@ -155,7 +159,7 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_spawn_gap = 60.0 / npm
 	_spawn_timer = 0.0
 	_note_speed = def.param_float("noteSpeed", 0.0)
-	_window_px = _note_speed * def.param_float("hitWindowSec", 0.0)
+	_window_px = _note_speed * def.param_float("hitWindowSec", 0.0) * float(get_feature(&"hitWindowMult", 1.0))
 	_approach_px = maxf(1.0, _note_speed * def.param_float("approachSec", 1.2))
 	var full_fraction: float = clampf(def.param_float("fullBrightHitFraction", 0.7), 0.05, 1.0)
 	# Shadow notes are not for playing: only the light ones count toward a fully bright room.
@@ -173,6 +177,10 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_step_gain = 1.0 / maxf(1.0, duration * npm / 60.0 / mean_gap * light_share * full_fraction)
 	_dim_amount = _step_gain * maxf(0.0, def.param_float("missDimFraction", 0.0))
 	_dim_after = maxi(1, def.param_int("missDimAfter", 3))
+	_dim_step = _step_gain
+	# Song of Peace: hits brighten the room more; mistakes dim it as before.
+	_step_gain *= float(get_feature(&"brightenMult", 1.0))
+	_stars = roundi(12.0 * float(get_feature(&"starsMult", 1.0)))
 	_press_pending = false
 	_pattern = []
 	for g in def.param_array("pattern"):
@@ -193,6 +201,8 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	min_brightness = clampf(def.param_float("minBrightness", 0.0), 0.0, 1.0)
 	_arrows = def.param_string("inputs", "ok") == "arrows"
 	strings_max = maxi(0, def.param_int("strings", 0))
+	if strings_max > 0:
+		strings_max += int(get_feature(&"extraStrings", 0))
 	strings = strings_max
 	_mend_streak = maxi(1, def.param_int("mendStreak", 6))
 	_mend_run = 0
@@ -216,8 +226,10 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	room = null
 	parade = null
 	if _arrows:
-		_max_dancers = clampi(def.param_int("maxDancers", DEFAULT_MAX_DANCERS), 0, ActorParade.FIGURE_HARD_CAP)
-		_max_musicians = clampi(def.param_int("maxMusicians", DEFAULT_MAX_MUSICIANS), 0, ActorParade.FIGURE_HARD_CAP)
+		_extra_dancers = int(get_feature(&"extraDancers", 0))
+		_extra_musicians = int(get_feature(&"extraMusicians", 0))
+		_max_dancers = clampi(def.param_int("maxDancers", DEFAULT_MAX_DANCERS) + 12 * _extra_dancers, 0, ActorParade.FIGURE_HARD_CAP)
+		_max_musicians = clampi(def.param_int("maxMusicians", DEFAULT_MAX_MUSICIANS) + _extra_musicians, 0, ActorParade.FIGURE_HARD_CAP)
 		parade = ActorParade.new()
 		parade.line_x = LINE_X
 		parade.line_y = PARADE_Y
@@ -379,7 +391,7 @@ func _try_hit() -> void:
 	brightness = minf(1.0, brightness + _step_gain)
 	room.flash = 1.0
 	room.pluck = 1.0
-	room.burst(Vector2(LINE_X, LINE_Y), 12)
+	room.burst(Vector2(LINE_X, LINE_Y), _stars)
 	request_sfx(&"harp")
 
 
@@ -438,10 +450,11 @@ func press_arrow(dir: StringName) -> bool:
 ## Every hit adds one figure to the parade: a musician on every third hit while there is room for one,
 ## otherwise a dancer. Both stop at their caps (the figures are only counted; one actor draws them).
 func _add_figure() -> void:
-	if musicians < _max_musicians and (hits % 3 == 0 or dancers >= _max_dancers):
+	var every: int = 2 if _extra_musicians > 0 else 3
+	if musicians < _max_musicians and (hits % every == 0 or dancers >= _max_dancers):
 		musicians += 1
 	elif dancers < _max_dancers:
-		dancers += 1
+		dancers = mini(dancers + 1 + _extra_dancers, _max_dancers)
 	parade.dancers = dancers
 	parade.musicians = musicians
 
@@ -658,7 +671,7 @@ func _sour(i: int) -> void:
 	_note_fade[i] = 1.0
 	sour_notes += 1
 	streak = 0
-	brightness = maxf(0.0, brightness - _step_gain * _shadow_dim)
+	brightness = maxf(0.0, brightness - _dim_step * _shadow_dim)
 	room.flash = 0.0
 	_snap_string()
 	if strings_max <= 0:

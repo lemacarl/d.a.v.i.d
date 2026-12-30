@@ -466,13 +466,14 @@ func _build_hint_arrow() -> void:
 	world.add_child(hint_arrow)
 
 
-## Faithful Friend: shows the arrow once per stage, after the entry lines, for `hintSec`.
+## A hint card (Deep in the Cave, Abishai Goes Too): shows the arrow once per stage, after the entry lines, for `hintSec`.
 func _hint_step(delta: float) -> void:
 	if hint_arrow == null or _hint_points.size() < 2:
 		return
 	if _hint_gate and hint_uses == 0 and hint_uses < _hint_budget:
 		hint_uses = 1
-		hint_left = _hint_sec
+		# A second card like it keeps the arrow up longer.
+		hint_left = _hint_sec * float(_hint_budget)
 		_hint_index = 1
 	if hint_left <= 0.0:
 		hint_arrow.visible = false

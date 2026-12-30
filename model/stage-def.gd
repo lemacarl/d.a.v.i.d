@@ -19,6 +19,9 @@ var on_lose: Dictionary = {}
 var events: Dictionary = {}
 var references: Array = []
 var blessing_after: bool = false
+## Blessing card ids offered after this stage in this mode, best first (`blessingCards`: normal, and lamb or
+## shepherd where the normal cards would do nothing). The first `offerCount` that are not held are shown.
+var blessing_cards: Array[StringName] = []
 ## Empty when the stage is the last of its chapter (null in data).
 var next_id: StringName = &""
 var mode: RunModel.Mode = RunModel.Mode.NORMAL
@@ -44,6 +47,9 @@ static func from_dict(d: Dictionary, active_mode: RunModel.Mode = RunModel.Mode.
 	var nx: Variant = d.get("next", null)
 	s.next_id = StringName(str(nx)) if nx != null else &""
 	var key: String = RunModel.mode_key(active_mode)
+	var offers: Dictionary = BalanceData.as_dict(d.get("blessingCards", {}))
+	for bid in (offers.get(key, offers.get("normal", [])) as Array):
+		s.blessing_cards.append(StringName(str(bid)))
 	var modes: Dictionary = BalanceData.as_dict(d.get("modes", {}))
 	if key != "normal" and modes.has(key):
 		var ov: Dictionary = BalanceData.as_dict(modes[key])

@@ -20,15 +20,6 @@
   ],
   "restartStage": "1-2-night-1",
   "resetBlessingsOnStart": true,
-  "blessingPool": [
-    "smooth-stones",
-    "shepherds-staff",
-    "quick-feet",
-    "song-of-courage",
-    "watchful-eyes",
-    "still-waters",
-    "strength-of-the-lord"
-  ],
   "unlock": {
     "default": true
   },

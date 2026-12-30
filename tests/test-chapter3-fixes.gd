@@ -175,7 +175,7 @@ func _gift_reaches_ziklag_in_the_flow(t: TestRunner) -> void:
 	rs.call("start_chapter", 3, RunModel.Mode.NORMAL)
 	U.go_to(rs, "3-8-camp")
 	var ids: Array = []
-	for c in rs.call("available_blessings"):
+	for c in rs.call("offer_blessings"):
 		ids.append(str((c as Dictionary).get("id", "")))
 	t.truthy(ids.has("gift-of-abigail"), "Gift of Abigail is offerable once 3.7 is cleared")
 	rs.call("advance")

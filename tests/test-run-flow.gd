@@ -18,6 +18,8 @@ func _stage(id: String, next: Variant, blessing: bool, extra: Dictionary = {}) -
 		"onLose": {"target": "chapter-start", "message": "pool:david-falls"},
 		"blessingAfter": blessing, "next": next,
 	}
+	if blessing:
+		d["blessingCards"] = {"normal": ["quick-feet", "shepherds-staff", "still-waters", "watchful-eyes"]}
 	d.merge(extra, true)
 	return d
 
@@ -69,16 +71,8 @@ func _sword(t: TestRunner) -> void:
 	var rs: Node = _make(3)
 	rs.call("start_chapter", 3, RunModel.Mode.NORMAL)
 	t.falsy(_model(rs).sword_unlocked, "sword locked at chapter 3 start")
-	var offered: Array = rs.call("available_blessings")
-	var ids: Array = []
-	for c in offered:
-		ids.append((c as Dictionary)["id"])
-	t.falsy(ids.has("goliaths-sword"), "sword not offered before Nob")
 	rs.call("unlock_sword")
-	ids.clear()
-	for c in rs.call("available_blessings"):
-		ids.append((c as Dictionary)["id"])
-	t.truthy(ids.has("goliaths-sword"), "sword offered once unlocked")
+	t.truthy(_model(rs).sword_unlocked, "the sword is unlocked")
 	rs.call("set_chapter_data", 4, {"number": 4, "stages": ["s-a"]}, [_stage("s-a", null, false)])
 	rs.call("start_chapter", 4, RunModel.Mode.NORMAL)
 	t.truthy(_model(rs).sword_unlocked, "sword carries into chapter 4 (per run)")

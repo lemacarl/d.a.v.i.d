@@ -331,7 +331,7 @@ func _setup_well() -> void:
 	world.add_child(king)
 	david.position = HOME + Vector2(110, 60)
 	david.facing = Vector2.RIGHT
-	_draw_sec = maxf(0.2, def.param_float("drawSec", 1.5))
+	_draw_sec = maxf(0.2, def.param_float("drawSec", 1.5) / float(get_feature(&"drawSpeedMult", 1.0)))
 	_jug = ActorCampLoad.new()
 	_jug.kind = &"water"
 	_jug.visible = false

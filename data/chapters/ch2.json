@@ -20,14 +20,6 @@
   ],
   "restartStage": "2-2-road",
   "resetBlessingsOnStart": true,
-  "blessingPool": [
-    "smooth-stones",
-    "quick-feet",
-    "song-of-courage",
-    "watchful-eyes",
-    "still-waters",
-    "strength-of-the-lord"
-  ],
   "unlock": {
     "default": false,
     "requires": {

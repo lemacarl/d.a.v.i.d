@@ -24,19 +24,6 @@
   ],
   "restartStage": "3-2-spear",
   "resetBlessingsOnStart": true,
-  "blessingPool": [
-    "shepherds-staff",
-    "quick-feet",
-    "song-of-courage",
-    "watchful-eyes",
-    "still-waters",
-    "hidden-in-the-rock",
-    "faithful-friend",
-    "goliaths-sword",
-    "mighty-men",
-    "gift-of-abigail",
-    "mercy"
-  ],
   "unlock": {
     "default": false,
     "requires": {
