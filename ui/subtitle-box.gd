@@ -1,9 +1,9 @@
 class_name SubtitleBox
 extends PanelContainer
-## Subtitle panel: 70% black, 40 px body (times Settings.subtitle_scale), 32 px reference.
+## Subtitle panel: 70% black, 44 px body (times Settings.subtitle_scale), 36 px reference.
 
-const BODY_SIZE: int = 40
-const REFERENCE_SIZE: int = 32
+const BODY_SIZE: int = 44
+const REFERENCE_SIZE: int = 36
 const MIN_SECONDS: float = 3.0
 const SECONDS_PER_CHAR: float = 0.06
 

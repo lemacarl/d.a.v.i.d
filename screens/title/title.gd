@@ -1,36 +1,17 @@
 extends Control
-## Title: heading and prompt from data, over the drawn evening scene.
+## Title: heading and prompt from data, in the sky of the drawn evening scene.
 
 signal start_requested
 
-const HEADING_SIZE: int = 96
+const HEADING_SIZE: int = 150
 
 
 func _ready() -> void:
 	Audio.play_music(Audio.MUSIC_MAIN)
-	add_child(MenuBackdrop.new(0.12))
-	var safe: SafeArea = SafeArea.new()
-	add_child(safe)
-	var center: CenterContainer = CenterContainer.new()
-	safe.add_child(center)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 64)
-	center.add_child(box)
+	var box: VBoxContainer = MenuScreen.build(self, 56)
 	var parts: PackedStringArray = UiText.title_parts()
 	if not parts[1].is_empty():
-		var heading: Label = Label.new()
-		heading.text = parts[0]
-		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		heading.add_theme_font_size_override("font_size", HEADING_SIZE)
-		box.add_child(heading)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 48)
-	box.add_child(row)
-	var ok: Button = Button.new()
-	ok.text = parts[1] if not parts[1].is_empty() else parts[0]
-	ok.custom_minimum_size = Vector2(720, 128)
-	UiFocus.bind(ok)
+		MenuScreen.heading(box, parts[0], HEADING_SIZE)
+	var ok: Button = MenuScreen.button(MenuScreen.row(box), parts[1] if not parts[1].is_empty() else parts[0], Vector2(620, 116))
 	ok.pressed.connect(start_requested.emit)
-	row.add_child(ok)
 	ok.grab_focus()

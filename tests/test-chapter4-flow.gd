@@ -164,7 +164,10 @@ func _chapter_select(t: TestRunner) -> void:
 			t.truthy(card.disabled and card.focus_mode == Control.FOCUS_NONE, "card 4 is locked while Chapter 3 is not complete")
 		else:
 			t.falsy(card.disabled, "card 4 opens once Chapter 3 is complete and its data exists")
-			t.truthy(card.text.contains("The King"), "...and it shows the chapter title from data")
+			var words: PackedStringArray = PackedStringArray()
+			for l in card.find_children("*", "Label", true, false):
+				words.append((l as Label).text)
+			t.truthy(words.has("The King"), "...and it shows the chapter title from data")
 			var chosen: Array = []
 			cs.connect("chapter_chosen", func(n: int) -> void: chosen.append(n))
 			card.pressed.emit()

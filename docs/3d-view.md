@@ -43,7 +43,8 @@ pen hatching in the shade, drawn creases, and an ink outline.
 - **Detail by camera.** Field cameras set `Ink3D.fine = false`, which leaves out eyelids, ears and similar.
 - **Walking.** `Mirror3D.rig()` finds the limbs (`LegL`, `LegR`, `LegA*`, `LegB*`, `ArmL`, `ArmR`) and swings them.
 - **Textures.** `view3d/ink-hatch.png` and `view3d/ink-ground.png` come from `tools/make-ink-textures.py`; the
-  picture behind the menus comes from `tools/draw-menu-backdrop.gd`. All are original.
+  picture behind the menus and the portraits on the chapter cards (`ui/chapter-1.webp` to `chapter-5.webp`) come
+  from `tools/draw-menu-backdrop.gd`. All are original.
 
 ## Files
 

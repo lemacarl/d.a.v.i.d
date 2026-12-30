@@ -247,7 +247,8 @@ Rules enforced in `ModifierStack`:
 - **Contrast**: light text on dark scrim at least 7:1; subtitle box has a 70% black panel.
 - **Visible focus**: one shared focus StyleBox in `theme/` (4 px gold outline plus 1.05 scale tween). Every focusable control uses it. No control relies on hover. Focus must be set explicitly on every screen's first control in `_ready`.
 - **Targets**: focusable items at least 96 px tall with 24 px spacing, since D-pad focus jumps are deliberate.
-- Fonts: bundled, one family; no system font dependence.
+- Fonts: bundled in `theme/fonts/`: Cinzel for titles and headings (label styles `Heading` and `CardTitle`), Alegreya for everything else; no system font dependence.
+- Menu layout: every menu is built with `MenuScreen` (`ui/menu-screen.gd`), which keeps it in the sky above David and his flock; `tests/test-menus.gd` checks that it fits. The look (parchment boxes from `tools/make-menu-textures.py`, colours, sizes) is in `theme/shepherd-theme.tres`.
 
 ## 12. Input mapping
 

@@ -1,49 +1,52 @@
 extends Control
-## Chapter-complete card: stats from the data template, the completion line, Continue.
+## Chapter-complete card: the completion line, stats from the data template, Continue.
 
 signal continue_pressed
 
 ## True after the last chapter: only the end card is shown (the stats belong to a single chapter).
 var game_complete: bool = false
 
-const SUMMARY_SIZE: int = 44
-const END_CARD_SIZE: int = 64
+const HEADING_SIZE: int = 60
+const END_CARD_SIZE: int = 120
+const ICON_SIZE: float = 64.0
+## Between the parts of the summary template.
+const PART_SEPARATOR: String = " · "
 
 
 func _ready() -> void:
-	add_child(MenuBackdrop.new(0.55))
-	var safe: SafeArea = SafeArea.new()
-	add_child(safe)
-	var center: CenterContainer = CenterContainer.new()
-	safe.add_child(center)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.custom_minimum_size.x = 1400
-	box.add_theme_constant_override("separation", 48)
-	center.add_child(box)
+	var box: VBoxContainer = MenuScreen.build(self, 40)
+	# "Chapter 1 complete — The Shepherd. Next: The Hero.": the first sentence is the heading.
+	var closing: PackedStringArray = _closing_text().split(". ", true, 1)
+	MenuScreen.heading(box, closing[0].trim_suffix("."), END_CARD_SIZE if game_complete else HEADING_SIZE)
 	if not game_complete:
-		var summary: Label = _label(_summary_text())
-		summary.add_theme_font_size_override("font_size", SUMMARY_SIZE)
-		box.add_child(summary)
-	var closing: Label = _label(_closing_text())
-	if game_complete:
-		closing.add_theme_font_size_override("font_size", END_CARD_SIZE)
-	box.add_child(closing)
-	var b: Button = Button.new()
-	b.text = UiText.continue_label()
-	b.custom_minimum_size = Vector2(480, 112)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	UiFocus.bind(b)
+		_add_stats(box)
+	if closing.size() > 1:
+		MenuScreen.label(box, closing[1]).add_theme_constant_override("outline_size", 10)
+	var b: Button = MenuScreen.button(MenuScreen.row(box), UiText.continue_label(), Vector2(480, 108))
 	b.pressed.connect(continue_pressed.emit)
-	box.add_child(b)
 	b.grab_focus()
 
 
-func _label(text: String) -> Label:
-	var l: Label = Label.new()
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return l
+## One part of the template per line, the first two with their icon. A part with nothing to say is left out.
+func _add_stats(box: VBoxContainer) -> void:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(panel)
+	var lines: VBoxContainer = VBoxContainer.new()
+	panel.add_child(lines)
+	var counts: HBoxContainer = MenuScreen.row(lines, 24)
+	var icons: Array = [IconShape.Kind.SHEEP, IconShape.Kind.STONE]
+	var parts: PackedStringArray = _summary_text().split(PART_SEPARATOR)
+	for i in parts.size():
+		if parts[i].strip_edges().ends_with(":"):
+			continue
+		if i < icons.size():
+			counts.add_child(IconShape.new(icons[i], ICON_SIZE))
+			MenuScreen.label(counts, parts[i])
+		else:
+			var l: Label = MenuScreen.label(lines, parts[i])
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size.x = 1100
 
 
 func _summary_text() -> String:

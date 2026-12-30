@@ -1,38 +1,41 @@
 extends Control
-## Pause overlay: Resume, Restart stage, Change mode (cycles), Quit to title. Texts from data.
+## Pause overlay on the left, with the stage in view beside it: Resume, Restart stage, Change mode (cycles), Quit to title. Texts from data.
 
 signal resumed
 signal restart_requested
 signal mode_changed(mode: RunModel.Mode)
 signal quit_requested
 
+const BUTTON_SIZE: Vector2 = Vector2(700, 108)
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.7)
+	dim.color = Color(0, 0, 0, 0.45)
 	add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var safe: SafeArea = SafeArea.new()
 	add_child(safe)
-	var center: CenterContainer = CenterContainer.new()
-	safe.add_child(center)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	safe.add_child(panel)
+	MenuScreen.fade_in(panel)
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 24)
-	center.add_child(box)
+	panel.add_child(box)
+	box.add_child(Flourish.new(560.0))
 	var items: PackedStringArray = UiText.pause_items()
 	var actions: Array[Callable] = [resumed.emit, restart_requested.emit, _cycle_mode, quit_requested.emit]
 	var first: Button = null
 	for i in mini(items.size(), actions.size()):
-		var b: Button = Button.new()
-		b.text = items[i]
+		var b: Button = MenuScreen.button(box, items[i], BUTTON_SIZE)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if i == 2:
 			b.text += "\n" + _mode_name(RunState.model.mode)
-		b.custom_minimum_size = Vector2(1000, 112)
-		UiFocus.bind(b)
 		b.pressed.connect(actions[i])
-		box.add_child(b)
 		if first == null:
 			first = b
 	if first != null:
