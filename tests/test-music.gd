@@ -8,6 +8,7 @@ func run(t: TestRunner) -> void:
 	_every_stage(t)
 	_host(t)
 	_crossfade(t)
+	_voice_stops_with_the_stage(t)
 	RunState.end_run()
 
 
@@ -81,3 +82,21 @@ func _crossfade(t: TestRunner) -> void:
 	t.near(Audio._music_player.volume_linear, 1.0, "the new track is at full volume")
 	Audio.stop_music()
 	t.falsy(Audio._music_player.playing, "stop_music is silence")
+
+
+## Quitting to the title in the middle of a line silences it and brings the music back up; with
+## narration off nothing is spoken and the music keeps its level.
+func _voice_stops_with_the_stage(t: TestRunner) -> void:
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	var host: StageHost = StageHost.new()
+	root.add_child(host)
+	Audio.narrate(&"c1-1-narr-long-ago")
+	t.truthy(Audio._voice_player.playing and Audio._ducked, "a line is spoken over quieter music")
+	root.remove_child(host)
+	host.free()
+	t.falsy(Audio._voice_player.playing or Audio._ducked, "leaving the stage stops the voice")
+	var volume: float = Settings.narration_volume
+	Settings.narration_volume = 0.0
+	Audio.narrate(&"c1-1-narr-long-ago")
+	t.falsy(Audio._voice_player.playing or Audio._ducked, "narration off: no voice and no quieter music")
+	Settings.narration_volume = volume

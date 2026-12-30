@@ -65,6 +65,7 @@ func _ready() -> void:
 	_rest_timer.one_shot = true
 	_rest_timer.timeout.connect(_on_rest_over)
 	add_child(_rest_timer)
+	_lines.voice_seconds = Audio.narration_seconds
 	_lines.line_started.connect(_on_line_started)
 	_lines.caption_started.connect(_on_caption_started)
 	_lines.narration_started.connect(Audio.narrate)
@@ -124,6 +125,7 @@ func load_stage(def: StageDef) -> void:
 	add_child(_view)
 	_view.attach(s)
 	s.wait_for_lines = true
+	s.voice_seconds = Audio.narration_seconds
 	s.begin()
 	if _stage == s and _lines.is_idle():
 		s.on_lines_drained()
@@ -205,6 +207,8 @@ func _input(event: InputEvent) -> void:
 
 func _exit_tree() -> void:
 	View3D.active = false
+	# Leaving for the title in the middle of a line: the voice does not follow.
+	Audio.stop_narration()
 
 
 func _on_lines_drained() -> void:
@@ -253,12 +257,15 @@ func _on_story_moment(id: StringName) -> void:
 func _on_prompt_done(line_id: StringName) -> void:
 	if _lines.drop(line_id):
 		_subtitle.clear()
+		Audio.stop_narration()
 
 
 ## OK in a story scene: the line on screen goes, with its caption or gold light, and the next one follows.
 func _on_line_skipped() -> void:
 	_subtitle.clear()
+	_caption.clear()
 	_gold.dismiss()
+	Audio.stop_narration()
 	_lines.skip()
 
 

@@ -32,7 +32,7 @@ func _build(stage: StageBase, def: StageDef, mode: RunModel.Mode) -> Dictionary:
 		rec["reason"] = r)
 	stage.hit_taken.connect(func(_n: int) -> void: rec["hits"] = int(rec["hits"]) + 1)
 	stage.line_requested.connect(func(_s: StringName, _tx: String, _r: String, _id: StringName) -> void: rec["lines"] = int(rec["lines"]) + 1)
-	stage.gold_light_requested.connect(func(_tx: String, _r: String, _sec: float) -> void: rec["gold"] = int(rec["gold"]) + 1)
+	stage.gold_light_requested.connect(func(_tx: String, _r: String, _sec: float, _id: StringName) -> void: rec["gold"] = int(rec["gold"]) + 1)
 	stage.stone_thrown.connect(func() -> void: rec["thrown"] = int(rec["thrown"]) + 1)
 	stage.sheep_saved.connect(func() -> void: rec["saved"] = int(rec["saved"]) + 1)
 	var rm: RunModel = RunModel.new()
