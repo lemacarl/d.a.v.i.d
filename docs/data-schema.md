@@ -19,7 +19,7 @@ File `data/dialogue/chN.json`: `{ "schemaVersion": 1, "lines": [ ...line ] }`.
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `id` | string | yes | unique, hyphenated |
-| `speaker` | enum | yes | `narrator`, `david`, `jesse`, `samuel`, `eliab`, `saul`, `goliath`, `jonathan`, `ahimelech`, `abishai`, `abigail`, `nathan`, `mephibosheth`, `servant`, `women`, `soldiers`, `elders`, `guards`, `david-men`, `new-follower`, `villager`, `soldier`, `abinadab`, `shammah`, `michal`, `mighty-man`, `lord` (reserved, not used in Chapter 1), `caption` (a verse caption: on a dialogue line's `caption` field it is shown with that line's turn; as a speaker it marks verse text such as the gold-light line `c1-5-lord-heart`, no voice), `ui` (on-screen text) |
+| `speaker` | enum | yes | `narrator`, `david`, `jesse`, `samuel`, `eliab`, `saul`, `goliath`, `jonathan`, `ahimelech`, `abishai`, `abigail`, `nathan`, `mephibosheth`, `servant`, `women`, `soldiers`, `elders`, `guards`, `david-men`, `new-follower`, `villager`, `soldier`, `abinadab`, `shammah`, `michal`, `mighty-man`, `guard-leader`, `joab`, `shobach`, `ishbi-benob`, `lord` (reserved, not used in Chapter 1), `caption` (a verse caption: on a dialogue line's `caption` field it is shown with that line's turn; as a speaker it marks verse text such as the gold-light line `c1-5-lord-heart`, no voice), `ui` (on-screen text) |
 | `text` | string | yes | verbatim script text |
 | `caption` | string | no | verse quote shown with a spoken line (script "Caption: ..." that directly follows a line) |
 | `reference` | string | no | scripture reference shown beside the line, as written in the script |
@@ -77,7 +77,7 @@ File `data/stages/chN.json`: `{ "schemaVersion": 1, "stages": [ ...stage ] }`.
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `scriptRef`, `chapter`, `title` | | `scriptRef` = script heading number ("1.2") |
-| `type` | enum | `cutscene`, `protect-flock`, `boss`, `rhythm`, `stealth`, `survival-camp`, `battle`, `patience`, `search`, `delivery` (new) |
+| `type` | enum | `cutscene`, `protect-flock`, `boss`, `rhythm`, `stealth`, `survival-camp`, `battle`, `war`, `patience`, `search`, `delivery` (new) |
 | `params` | object | Normal values; keys per type (section 3.2) |
 | `modes` | object | optional `shepherd` / `lamb` / `hard` (Hard falls back to the Normal values when absent), each `{ params?, win?, lose?, onLose?, events? }`. Deep-merge `params` over `params`; `win`, `lose`, `onLose` replace; `events` replace per trigger. Applied after the global mode defaults in `balance.json` |
 | `events` | object | trigger name to beat list (lines for Normal; same in all modes unless `modes.*.events` replaces) |
@@ -126,6 +126,7 @@ File `data/stages/chN.json`: `{ "schemaVersion": 1, "stages": [ ...stage ] }`.
 | `stealth` | `actors`, `hidingSpots{kind,count}`, `sightSec`, `onSeen` (`pushback`/`reset-position`/`return-to-path-start`), `actions` (3.6 `ok: cut-corner-of-robe`; beside Saul the player chooses between it and striking him, which fails), `pickups{kind}` (2.5) or `pickups{items}` (3.8), `darkPath{widthPx}`, `sleepers`, `obstacles`; 3.6 events: `enter`, `spare`, `struck`, `win`; `choice{hint,right,strike}` (3.6, 3.8: line ids of the question and the two answers beside Saul; striking plays `struck` and loses with `struck-saul`, or sends David back where nothing can fail; 3.8 also `take-spear`); collect variant (2.5): `walkSpeed`, `stoneSpots.count` (the one source of the number of stones to collect; `pickups` only names the kind), `scouts{count,speed,sightRangePx}` (a mode block writes the mode speed, the stage does not apply `enemy-speed` again) |
 | `survival-camp` | `day`, `task` (`gather`/`welcome`/`guard`), `goal`, `minMenAtDayStart`, `menAtDayEnd`, `goalLine`, `alarmLine`, `hidingSpots{count}`, `soldiers[{route,speed,sightPx,from}]`, `noticeSec` (days with `soldiers`), `chaseSpeed`, `spear`, `costume`; gather: `carryMax`, `foodSpots`, `waterSpots`, `spotSec`; guard: `waves`, `wavePauseSec`, `courage`, `soldierSpeed`, `turnOnDavidPx`, `attackersMax`, `scatterFraction` |
 | `battle` | `place` (`city`, `well`), `courage`, `attackersMax`, `turnOnDavidPx`, `soldierSpeed`, `chaseSpeed`, `allies`, `allyHitSec`, `costume`, `spear`, `goalLine`, `alarmLine`; city: `waves`, `lastWave`, `rocks{everySec,warnSec}`, `shaftLine`, `lastLine`, `enterLine`, events `rock-warning`, `gate-shut`, `gate-open`; well: `garrison`, `atOnce`, `pursuers`, `drawSec`, `homeLine`, event `pickups-complete` |
+| `war` | the long battles of the King (4.3 to 5.6): `parts` (see 3.2b), `set`, `look`, `strip` [top, bottom], `right`, `rocks`, `props`, `courage`, `attackersMax`, `wardSec`, `jabSec`, `windupSec`, `foeShare`, `allies`, `allyLooks`, `allyHitSec`, `archers{near,far,aimSec,restSec,arrowSpeed}`, `gateY`, `fleeTo`, `breathCost`, `bossSlow`, and the prompt lines `...Line` (`goalLine`, `lambLine`, `walkLine`, `guardedLine`, `lostLine`, `blockLine`, `downLine` and those named by a part's `prompt`) |
 | `patience` | `rustleDelaySecRange`, `rustleWindowSec`, `earlyLine`; event `missed` (the window passed without OK) |
 | `search` | `villagers`, `hints`, `goal` |
 | `delivery` | `timeLimitSec` (Normal only), `loavesStart`, `loavesFloor`, `lossPerDrop`, `halfwayAt`, `walkSpeed`, `hazards[{kind,speed,count}]` (kinds `cart`, `goat`, `rolling-rock`); `win.minLoaves` |
@@ -144,6 +145,24 @@ Added in the scene polish pass (Dec 2026):
 | `patience` | `gusts{everySecRange,sec}` (wind that looks like the rustle), `falseStartLimit` (lose `too-early`), `marches`, `windowsSec` (one per march), `missLimit` (lose `too-late`), `badgeMarches`, `decoys{share,sec}` (false signs), `costume`, `spear`; events `pushed`, `decoy`, `gust`, `missed` |
 
 New speakers: `villager`, `soldier`, `abinadab`, `shammah`, `michal`, `mighty-man`.
+
+### 3.2b The parts of a `war` stage
+A war stage is played part by part. Each part begins at David's banner; `RunModel.stage_part` keeps the last one, and a fall or a resumed game starts there. One heart comes back between two parts (not in Hard). Every part has a `kind` and may have `set`, `banner`, `start`, `strip`, `right`, `rocks`, `hero` (`old-king`, `joab`, `abishai`), `allies`, `look`, `courage`, `prompt` (key of a line), `story` (events told at its end at the latest), `scene` [{kind, at, face}] (people and things that only stand there), `lamb` [x, y] (Lamb walks there instead) and `lambScene`.
+
+| Kind | What it is | Own keys |
+|---|---|---|
+| `fight` | groups of enemies one after another | `groups` [{men {spear, shield, archer, captain}, from, look, prompt, event}], `nextAt`, `captainAt`, `captainHits`, `rallies`, `rally`, `goalAt`, `clockSec`, `clockAlways`, `chariots`, `breath`, `spentSec`, `looms`, `runners` |
+| `wall` | a shield wall that opens where one man glows | see `war-wall.gd` |
+| `sneak` | past lookouts from bush to bush | see `war-sneak.gd` |
+| `run` | through arrows or a river to `goalAt` | `perch`, `perched`, `water`, `push`, `wade`, and the keys of `fight` |
+| `hold` | keep them from the banner for `sec` | `total`, `atOnce`, `everySec`, `pull`, `jar` |
+| `lines` | two lines to save by running between them | `calls` [{side, after, men, look, prompt}], `drain`, `meetSide`, `meetEvent` |
+| `duel` | Captain Shobach on foot | `hits`, `rally`, `army`, `bossLook` |
+| `giant` | Ishbi-benob | `hits`, `stick`, `stuckSec`, `aimSec`, `adds`, `guard`, `pace`, `falls` |
+| `act` | OK at a place, nobody left to fight | `prop`, `points`, `sfx`, `crowd` |
+| `walk` | Lamb: a walk | — |
+
+A part can also be lost while David stands: `banner-falls`, `line-breaks`, `too-late` (in `lose`). In Shepherd the part then begins again and `lostLine` says why. The 45-second clock of 5.6 (`clockAlways`) runs in Shepherd too, on the owner's word.
 
 ### 3.3 Global defaults and modes (`data/balance.json`)
 
@@ -405,7 +424,7 @@ Remaining Chapter 1 stages (same shape; full values in section 7):
 | `1-5-samuel` | cutscene | `1-6-harp` | section 6.3 |
 | `1-6-harp` | rhythm | null | `durationSec` 60, `inputs` ok, `missEndsStage` false; enter `c1-6-narr-troubled`, `c1-6-servant-harp`; win `c1-6-saul-better`, `c1-6-narr-refreshed`, end-card `c1-6-card-complete`; `lose` []; `blessingAfter` false |
 
-## 7. Stage-id and script mapping (all 34 stage entries, 1.1 to 4.8)
+## 7. Stage-id and script mapping (all 47 stage entries, 1.1 to 5.7)
 
 Notation: `p.` = `params`, `w` = `win`, `l` = `lose`, `onLose` default is `chapter-start` + `pool:david-falls` unless noted. "S" = Shepherd, "L" = Lamb overrides on top of the global mode defaults. Blessing (B) = `blessingAfter`. Cutscene stages: type `cutscene`, `params.cutsceneId` = stage id, `lose` [], B false.
 
@@ -453,11 +472,27 @@ Notation: `p.` = `params`, `w` = `win`, `l` = `lose`, `onLose` default is `chapt
 | 4.1 | `4-1-sad-news` | cutscene | beats include `quiet-moment` seconds 12, okAfterSec 1.5, line `c4-1-quiet`, music `slow-harp-song` | same | same |
 | 4.2 | `4-2-hebron` | cutscene | `c4-2-*` | same | same |
 | 4.3 | `4-3-jerusalem` | battle | p.place city, waves [4,5], lastWave 5, courage 2, allies 3, rocks every 3 s [A]; references [2 Sam 5:8]; events enter `c4-3-guards`, rock-warning `c4-3-rock`, gate-shut `c4-3-shut`, gate-open `c4-3-open`, win `c4-3-narr`; w reach-goal `city-gate`; l hearts-zero, `onLose` `restart-stage`; B true | waves [2,3], lastWave 3, courage 1, slower, rocks every 4.5 s | no soldiers, no rocks |
-| 4.4 | `4-4-rephaim` | patience | p.rustleDelaySecRange [4,9] [A], marches 3, windowsSec [1.2, 0.95, 0.75], decoys, missLimit 3, falseStartLimit 3, earlyLine `c4-4-not-yet`; events enter `c4-4-david`, `c4-4-lord`, `c4-4-tut`, gust `c4-4-gust`, missed `c4-4-missed`, decoy `c4-4-decoy`, pushed `c4-4-pushed`; w timing-hit `rustle` / rustleWindowSec; l too-early, too-late; B true | 2 marches, windows [2.5, 2.0], no fail | 1 march, window 3.0, no false signs |
-| 4.5 | `4-5-ark` | rhythm | p.durationSec 60, inputs arrows, hitAddsDancers true, missEndsStage false; event enter `c4-5-narr`, `c4-5-how`; w duration-elapsed 60; l []; B true | same | same |
-| 4.6 | `4-6-promise` | cutscene | `c4-6-*`; gold-light `c4-6-lord` | same | same |
-| 4.7 | `4-7-lo-debar` | search | p.villagers 4 [A], hints chain, goal `mephibosheth-house`; events enter `c4-7-david-ask`, win `c4-7-meph`, `c4-7-david-table`, visual `long-table-palace`; w reach-goal; l []; B false | same | same |
-| 4.8 | `4-8-ending` | cutscene | `c4-8-*`; final visual cue `bethlehem-night-star`; end-card `c4-8-card-end`; next null | same | same |
+| 4.3 | `4-3-zion` | war | The fortress of Zion: parts fight, fight | about half the men, one hit each | walks, no enemies |
+| 4.4 | `4-4-well` | battle | p.place well, garrison, pursuers, drawSec; w the water brought home; l hearts-zero; B true | fewer, slower | no soldiers |
+| 4.5 | `4-5-perazim` | war | Baal-perazim: parts fight, wall, fight, act | about half the men, one hit each | walks, no enemies |
+| 4.6 | `4-6-behind` | war | Behind the camp: parts sneak | about half the men, one hit each | walks, no enemies |
+| 4.6 | `4-4-rephaim` | patience | p.rustleDelaySecRange [4,9] [A], marches 3, windowsSec [1.2, 0.95, 0.75], decoys, missLimit 3, falseStartLimit 3, earlyLine `c4-4-not-yet`; events enter `c4-4-david`, `c4-4-lord`, `c4-4-tut`, gust `c4-4-gust`, missed `c4-4-missed`, decoy `c4-4-decoy`, pushed `c4-4-pushed`; w timing-hit `rustle` / rustleWindowSec; l too-early, too-late; B true | 2 marches, windows [2.5, 2.0], no fail | 1 march, window 3.0, no false signs |
+| 4.6 | `4-6-chase` | war | The chase to Gezer: parts fight, fight, fight; also lost by `too-late` | about half the men, one hit each | walks, no enemies |
+| 4.7 | `4-5-ark` | rhythm | p.durationSec 60, inputs arrows, hitAddsDancers true, missEndsStage false; event enter `c4-5-narr`, `c4-5-how`; w duration-elapsed 60; l []; B true | same | same |
+| 4.8 | `4-6-promise` | cutscene | `c4-6-*`; gold-light `c4-6-lord` | same | same |
+
+### Chapter 5 (restartStage `5-1-zobah`)
+Mephibosheth (5.3) and the ending (5.7) were 4.7 and 4.8 before; their line ids still begin with `c4-7` and `c4-8` and live in `data/dialogue/ch5.json` (`LineBook` looks in every chapter).
+| Script | Stage id | Type | Normal | S | L |
+|---|---|---|---|---|---|
+| 5.1 | `5-1-zobah` | war | The chariots of Zobah: parts fight, fight, fight, fight, act | about half the men, one hit each | walks, no enemies |
+| 5.2 | `5-2-salt` | war | The Valley of Salt: parts run, hold, fight, act; also lost by `banner-falls` | about half the men, one hit each | walks, no enemies |
+| 5.3 | `5-3-lo-debar` | search | p.villagers 4 [A], hints chain, goal `mephibosheth-house`; events enter `c4-7-david-ask`, win `c4-7-meph`, `c4-7-david-table`, visual `long-table-palace`; w reach-goal; l []; B true | same | same |
+| 5.4 | `5-4-two-armies` | war | Two armies at once: parts fight, lines, fight, fight; also lost by `line-breaks` | about half the men, one hit each | walks, no enemies |
+| 5.5 | `5-5-helam` | war | The Jordan and Helam: parts run, fight, fight, duel | about half the men, one hit each | walks, no enemies |
+| 5.6 | `5-6-giant` | war | The last giant: parts fight, giant, fight, giant; also lost by `too-late` | about half the men, one hit each | walks, no enemies |
+| 5.6 | `5-6-lamp` | cutscene | `c5-6-narr-saved` to `c5-6-caption` | same | same |
+| 5.7 | `5-7-ending` | cutscene | `c4-8-*`; final visual cue `bethlehem-night-star`; end-card `c4-8-card-end`; next null | same | same |
 
 ### Dialogue inventory, chapters 2 to 4 (verbatim; speaker | text | reference)
 
@@ -565,10 +600,17 @@ Every pick has its own cards, chosen for the next played scene (`blessingCards` 
 | `3-5-day-3` | Quiet Steps, Deep in the Cave, Quick Feet (reserve: Softly, Softly) | the same | Deep in the Cave, Softly, Softly, David's Men |
 | `3-6-en-gedi` | Deep Sleep, Abishai Goes Too, Goliath's Sword | the same | Abishai Goes Too, Goliath's Sword, Through the Camp |
 | `3-8-camp` | Gift of Abigail, The Egyptian Guide, Goliath's Sword | the same | Goliath's Sword, Come Home Together, Hurry to the Families |
-| `4-3-jerusalem` | Ask the LORD, Listening Ears, Behind the Trees | Listening Ears, Hear Us, LORD, The King's Men | Listening Ears, Hear Us, LORD, The King's Men |
-| `4-4-rephaim` | The Three Mighty Men, Break Through, Like Rushing Water | The Three Mighty Men, Break Through, Deep Bucket | A Friend Comes Along, Break Through, Deep Bucket |
-| `4-4-well` | Harps and Cymbals, Linen Ephod, Shouts and Trumpets | the same | the same |
-| `4-5-ark` | Ziba's Help, For Jonathan's Sake, The King's Messenger | the same | For Jonathan's Sake, The King's Messenger, Kind Words |
+| `4-3-zion` | The Three Mighty Men, Break Through, Like Rushing Water | The Three Mighty Men, Break Through, Deep Bucket | A Friend Comes Along, Break Through, Deep Bucket |
+| `4-4-well` | The LORD Is My Shield, The King's Guard, Run Through a Troop | The King's Guard, Run Through a Troop, Harp of Victory | Two Are Better, Run Through a Troop, Harp of Victory |
+| `4-5-perazim` | Circle Round, Thick Leaves, Swift and Silent | the same | Swift and Silent, A Friend in the Valley, Song of the Valley |
+| `4-6-behind` | Ask the LORD, Listening Ears, Behind the Trees | Listening Ears, Hear Us, LORD, The King's Men | Listening Ears, Hear Us, LORD, The King's Men |
+| `4-4-rephaim` | He Goes Before You, Side by Side, All the Way to Gezer | the same | Walking Together, All the Way to Gezer, Harp on the Road |
+| `4-6-chase` | Harps and Cymbals, Linen Ephod, Shouts and Trumpets | the same | the same |
+| `5-1-zobah` | A Banner for God's People, Abishai's Men, Over the Hot Sand | the same | How Good Together, Over the Hot Sand, Song of the Lilies |
+| `5-2-salt` | Ziba's Help, For Jonathan's Sake, The King's Messenger | the same | For Jonathan's Sake, The King's Messenger, Kind Words |
+| `5-3-lo-debar` | Be of Good Courage, Help One Another, Run to the Horn | Help One Another, Run to the Horn, Trumpet and Harp | A True Brother, Run to the Horn, Trumpet and Harp |
+| `5-4-two-armies` | He Trains My Hands, All Israel Together, Feet Over the Jordan | the same | Through the Waters, Feet Over the Jordan, Harp by the River |
+| `5-5-helam` | The Lamp of Israel, Abishai Is Near, Strength for the Weary | the same | One Lifts the Other, Strength for the Weary, Harp in the Evening |
 
 Picks add up over the chapter (`ModifierStack.feature`): numbers are summed, `...Mult` keys multiplied, `...Px` keys take the largest, lists are joined and flags are on when any pick sets them. Limits: `enemyTelegraphSec` 2 s in all, `gatherRadiusMult` 2.5x, walking 1.73x, follow distance 0.49x, notice time 2.25x. A card may help only in its own scene; most also help later in the chapter. Blessings never alter `events`, `win` of cutscenes, or any scripted outcome. `tests/test-blessings.gd` checks that every pick has three cards whatever was picked before, and compares the next played stage with and without the effects.
 
@@ -585,6 +627,7 @@ Picks add up over the chapter (`ModifierStack.feature`): numbers are summed, `..
 | stealth | `onSeen` per stage | longer `sightSec`, slower scouts/patrols | no sight |
 | survival-camp | soldiers attack; out of hearts replays the day | soldiers slower to notice, one jab drives them off | no soldiers, day 3 is `welcome` |
 | battle | hearts lose, stage restarts | fewer and slower soldiers, one jab each | no soldiers, no rocks |
+| war | hearts lose, back to the last banner | about half the men, one hit each, David cannot fall | no enemies: a walk and the last action |
 | patience | 3 marches, windows 1.2 to 0.75, false signs, can fail | 2 marches, 2.5 and 2.0, no fail | 1 march, 3.0, no false signs |
 | search | no enemies | same | same |
 | delivery | `timeLimitSec` 120, `loavesFloor` 1, loaves-zero lose | limit ignored, loaves never below floor | same as S |

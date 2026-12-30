@@ -49,9 +49,10 @@ res://
     stage-rhythm.gd
     stage-stealth.gd
     stage-survival-camp.gd
-    stage-fight.gd          base of ziklag and battle
+    stage-fight.gd          base of ziklag, battle and war
     stage-ziklag.gd
     stage-battle.gd
+    stage-war.gd            the long battles; one script per kind of part in war/
     stage-patience.gd
     stage-search.gd
     stage-delivery.gd
@@ -190,6 +191,7 @@ Stage types and the data parameters each reads (names are keys inside `params`; 
 | stealth | `StageStealth` | patrol_paths, sight_time, hide_spots, goal, action (`collect`, `cut-robe`, `take-items`), reset_on_noticed, stones_to_collect |
 | survival-camp | `StageSurvivalCamp` | task (`gather`, `welcome`, `guard`), goal, soldiers, waves, men at day start and end |
 | battle | `StageBattle` | place, waves, last_wave, rocks, garrison, pursuers, allies |
+| war | `StageWar` | parts (data-schema 3.2b) |
 | patience | `StagePatience` | rustle_delay_range, rustle_window, early_press_line |
 | search | `StageSearch` | villagers, hints, target_house |
 | delivery | `StageDelivery` | route, time_limit, loaves_start, obstacle_types, halfway_line |
@@ -290,7 +292,8 @@ Prefer a built-in headless runner over adding GUT. GUT is a new third-party addo
 | rhythm | `stages/stage-rhythm.gd` | 1.6, 3.2 (with spear dodge), 4.5 (arrow prompts) |
 | stealth | `stages/stage-stealth.gd` | 2.5 brook, 3.6 En-gedi, 3.8 Saul's camp |
 | survival-camp | `stages/stage-survival-camp.gd` | 3.5 (three days) |
-| battle | `stages/stage-battle.gd` | 4.3, 4.4b |
+| battle | `stages/stage-battle.gd` | 4.3, 4.4 |
+| war | `stages/stage-war.gd` | 4.3 Zion, 4.5, 4.6, 5.1, 5.2, 5.4, 5.5, 5.6 |
 | patience | `stages/stage-patience.gd` | 4.4 |
 | search | `stages/stage-search.gd` | 4.7 |
 | delivery | `stages/stage-delivery.gd` | 2.2 |
