@@ -17,7 +17,7 @@ extends StagePlayBase
 ## starts end the stage with `too-early` where the mode allows failing (Normal, Hard); Shepherd and Lamb
 ## only hear "Not yet!". Event `gust` plays at the first gust; event `missed` each time the marching ends
 ## without OK, so the player learns that was the moment. While the treetops march an OK badge shows over
-## David's men (not in Hard).
+## David (not in Hard).
 ##
 ## Several marches (`marches`, default 1): the first signs only push the Philistines back (`pushed` event) and
 ## David's men follow; the last one wins. `windowsSec` gives each march its own window (the last value
@@ -169,11 +169,14 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	_foe_home.clear()
 	for f in foes:
 		_foe_home.append(f.position)
-	david.position = Vector2(300.0, 880.0)
+	# The king stands in front of his men, a little taller than they are.
+	david.position = Vector2(470.0, 880.0)
+	david.tall = 1.2
+	david.facing = Vector2.RIGHT
 	world.move_child(david, -1)
 	_badge_on = run == null or run.mode != RunModel.Mode.HARD
 	_ok_badge = StageUtil.make_ok_badge(world)
-	_ok_badge.position = Vector2(480.0, 680.0)
+	_ok_badge.position = Vector2(470.0, 530.0)
 
 
 func _on_begin() -> void:
@@ -293,7 +296,16 @@ func _start_charge() -> void:
 
 # ---- Time ----------------------------------------------------------------------------------------------
 
+## David leads every advance: he goes as far as his men do (not in the lurch of a false start).
 func _step(delta: float) -> void:
+	var line_x: float = men[0].position.x
+	_time_step(delta)
+	if phase != Phase.PUSH and phase != Phase.CHARGE:
+		return
+	david.position.x = clampf(david.position.x + men[0].position.x - line_x, FIELD.position.x, FIELD.end.x)
+
+
+func _time_step(delta: float) -> void:
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
 	var amount: float = 0.05
 	var speed: float = 1.6
@@ -372,6 +384,7 @@ func _tick_wait(delta: float) -> void:
 		_window_left = window_sec
 		rustles += 1
 		_ok_badge.visible = _badge_on and march < _badge_marches
+		_ok_badge.position.x = david.position.x
 		request_sfx(MARCH_CUE)
 		for t in trees:
 			t.lit = true

@@ -24,6 +24,8 @@ var approach: float = 0.0
 var progress: float = 0.0
 var pluck: float = 0.0
 var clock: float = 0.0
+## 3.2: David is a grown man, one of Saul's captains; in 1.6 he is the boy. Set before the 3D view attaches.
+var grown: bool = false
 ## 3.2: the song is over, David has left the harp and Saul is throwing. The highway is gone.
 var dodging: bool = false
 ## 0..1: Saul raises his spear.

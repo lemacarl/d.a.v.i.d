@@ -22,6 +22,8 @@ var bow: bool = false
 var soldier: bool = false
 ## How far a figure with a bow has drawn it: 0 at rest, 1 fully bent with an arrow on the string.
 var bow_pull: float = 0.0
+## A king: a gold crown.
+var crown: bool = false
 var seated: bool = false
 ## Horn angle in radians (0 = held upright at the side, positive tips it toward +x).
 var horn_tilt: float = 0.0:
@@ -76,6 +78,8 @@ func _draw() -> void:
 	if beard:
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(-0.085 * h, -0.69 * h), Vector2(0.085 * h, -0.69 * h), Vector2(0.0, -0.5 * h)]), beard_color)
+	if crown:
+		draw_rect(Rect2(-0.1 * h, -0.9 * h, 0.2 * h, 0.06 * h), Color(0.95, 0.8, 0.25))
 	if staff:
 		draw_line(Vector2(0.27 * h, 0.0), Vector2(0.27 * h, -0.95 * h), STAFF_BROWN, 6.0)
 		draw_circle(Vector2(0.27 * h, -0.95 * h), 0.03 * h, STAFF_BROWN)
