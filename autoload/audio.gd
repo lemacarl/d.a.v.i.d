@@ -29,6 +29,7 @@ var _music_tween: Tween = null
 var _voice_player: AudioStreamPlayer = null
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _next_sfx: int = 0
+var _menu_player: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -38,6 +39,8 @@ func _ready() -> void:
 	_music_player = _make_player(BUS_MUSIC)
 	_music_fading = _make_player(BUS_MUSIC)
 	_voice_player = _make_player(BUS_NARRATION)
+	_menu_player = _make_player(BUS_SFX)
+	_menu_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	_voice_player.finished.connect(_on_voice_finished)
 	for i in SFX_VOICES:
 		_sfx_players.append(_make_player(BUS_SFX))
@@ -129,6 +132,14 @@ func stop_music() -> void:
 	for p in [_music_player, _music_fading]:
 		if p != null:
 			p.stop()
+
+
+## A menu sound. It has its own player, which also plays while the pause menu stops the game.
+func play_menu(cue: StringName) -> void:
+	if _menu_player == null:
+		return
+	_menu_player.stream = _cue_stream(cue)
+	_menu_player.play()
 
 
 func play_sfx(cue: StringName) -> void:

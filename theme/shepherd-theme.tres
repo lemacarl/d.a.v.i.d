@@ -1,77 +1,127 @@
 [gd_resource type="Theme" format=3]
 
-[sub_resource type="StyleBoxFlat" id="normal"]
-bg_color = Color(0.13, 0.16, 0.26, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.4, 0.45, 0.6, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 24.0
-content_margin_top = 16.0
-content_margin_right = 24.0
-content_margin_bottom = 16.0
+[ext_resource type="FontFile" path="res://theme/fonts/alegreya.ttf" id="alegreya"]
+[ext_resource type="FontFile" path="res://theme/fonts/cinzel.ttf" id="cinzel"]
+[ext_resource type="Texture2D" path="res://theme/box-normal.png" id="box_normal"]
+[ext_resource type="Texture2D" path="res://theme/box-chosen.png" id="box_chosen"]
+[ext_resource type="Texture2D" path="res://theme/box-off.png" id="box_off"]
+[ext_resource type="Texture2D" path="res://theme/box-panel.png" id="box_panel"]
+[ext_resource type="Texture2D" path="res://theme/box-focus.png" id="box_focus"]
 
-[sub_resource type="StyleBoxFlat" id="pressed"]
-bg_color = Color(0.36, 0.28, 0.08, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.84, 0.2, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 24.0
-content_margin_top = 16.0
-content_margin_right = 24.0
-content_margin_bottom = 16.0
+[sub_resource type="FontVariation" id="text"]
+base_font = ExtResource("alegreya")
+variation_opentype = {
+2003265652: 600
+}
+opentype_features = {
+1819178349: 1
+}
 
-[sub_resource type="StyleBoxFlat" id="disabled"]
-bg_color = Color(0.08, 0.09, 0.13, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.2, 0.22, 0.3, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 24.0
-content_margin_top = 16.0
-content_margin_right = 24.0
-content_margin_bottom = 16.0
+[sub_resource type="FontVariation" id="carved"]
+base_font = ExtResource("cinzel")
+variation_opentype = {
+2003265652: 700
+}
 
-[sub_resource type="StyleBoxFlat" id="focus"]
-draw_center = false
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(1, 0.84, 0.2, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+[sub_resource type="StyleBoxTexture" id="normal"]
+content_margin_left = 28.0
+content_margin_top = 14.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+texture = ExtResource("box_normal")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="chosen"]
+content_margin_left = 28.0
+content_margin_top = 14.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+texture = ExtResource("box_chosen")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="off"]
+content_margin_left = 28.0
+content_margin_top = 14.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+texture = ExtResource("box_off")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="focus"]
+texture = ExtResource("box_focus")
+texture_margin_left = 56.0
+texture_margin_top = 56.0
+texture_margin_right = 56.0
+texture_margin_bottom = 56.0
+expand_margin_left = 24.0
+expand_margin_top = 24.0
+expand_margin_right = 24.0
+expand_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="panel"]
+content_margin_left = 48.0
+content_margin_top = 44.0
+content_margin_right = 48.0
+content_margin_bottom = 44.0
+texture = ExtResource("box_panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="words"]
+content_margin_left = 32.0
+content_margin_top = 22.0
+content_margin_right = 32.0
+content_margin_bottom = 22.0
+texture = ExtResource("box_panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
 
 [resource]
-default_font_size = 40
-Button/colors/font_color = Color(1, 1, 1, 1)
-Button/colors/font_disabled_color = Color(0.5, 0.52, 0.6, 1)
-Button/colors/font_focus_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_color = Color(1, 1, 1, 1)
-Button/colors/font_pressed_color = Color(1, 0.94, 0.7, 1)
-Button/font_sizes/font_size = 44
-Button/styles/disabled = SubResource("disabled")
+default_font = SubResource("text")
+default_font_size = 44
+Button/colors/font_color = Color(1, 0.94, 0.8, 1)
+Button/colors/font_disabled_color = Color(0.7, 0.66, 0.62, 1)
+Button/colors/font_focus_color = Color(0.2, 0.11, 0.07, 1)
+Button/colors/font_hover_color = Color(1, 0.94, 0.8, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.88, 0.6, 1)
+Button/colors/font_pressed_color = Color(1, 0.88, 0.6, 1)
+Button/font_sizes/font_size = 36
+Button/fonts/font = SubResource("carved")
+Button/styles/disabled = SubResource("off")
 Button/styles/focus = SubResource("focus")
 Button/styles/hover = SubResource("normal")
-Button/styles/hover_pressed = SubResource("pressed")
+Button/styles/hover_pressed = SubResource("chosen")
 Button/styles/normal = SubResource("normal")
-Button/styles/pressed = SubResource("pressed")
+Button/styles/pressed = SubResource("chosen")
+Heading/base_type = &"Label"
+Heading/colors/font_color = Color(1, 0.88, 0.6, 1)
+Heading/colors/font_outline_color = Color(0.14, 0.08, 0.13, 1)
+Heading/constants/outline_size = 12
+Heading/font_sizes/font_size = 64
+Heading/fonts/font = SubResource("carved")
+CardTitle/base_type = &"Label"
+CardTitle/colors/font_color = Color(1, 0.94, 0.8, 1)
+CardTitle/constants/line_spacing = -4
+CardTitle/font_sizes/font_size = 36
+CardTitle/fonts/font = SubResource("carved")
+CardText/base_type = &"Label"
+CardText/colors/font_color = Color(0.93, 0.88, 0.8, 1)
+CardText/constants/line_spacing = -4
+CardText/font_sizes/font_size = 40
+PanelContainer/styles/panel = SubResource("panel")
 Label/colors/font_color = Color(1, 1, 1, 1)
+WordsPanel/base_type = &"PanelContainer"
+WordsPanel/styles/panel = SubResource("words")

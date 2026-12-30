@@ -261,7 +261,8 @@ func _game_complete(t: TestRunner) -> void:
 	t.truthy(bool(summary.get("game_complete")), "...as the game-complete card")
 	var texts: PackedStringArray = PackedStringArray()
 	_collect_text(summary, texts)
-	t.truthy(texts.has(_text("c4-8-card-end")), "it shows the end card line")
+	for part in _text("c4-8-card-end").split(". "):
+		t.truthy(texts.has(part), "it shows the end card line: " + part)
 	var joined: String = "\n".join(texts)
 	t.falsy(joined.contains("Sheep saved"), "...and not a chapter stats line")
 	var ok: Button = _first_button(summary)

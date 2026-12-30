@@ -1,5 +1,6 @@
 extends Control
-## "Who is playing?": one button per player (name and how far they are), Add and Remove.
+## "Who is playing?": one card per player (David as he is in their chapter, their name and how far they are),
+## Add and Remove.
 ## Removing asks who, then asks again. Players live on this device only (SaveData).
 
 signal player_chosen(index: int)
@@ -8,9 +9,12 @@ signal add_requested
 enum Step { CHOOSE, REMOVE, CONFIRM }
 
 const COLUMNS: int = 3
-const HEADING_SIZE: int = 56
-const PLAYER_SIZE: Vector2 = Vector2(560, 176)
-const ACTION_SIZE: Vector2 = Vector2(480, 112)
+const PLAYER_SIZE: Vector2 = Vector2(560, 168)
+const ACTION_SIZE: Vector2 = Vector2(480, 100)
+## Fits the longest name on one line.
+const CONFIRM_SIZE: int = 54
+const PICTURE_WIDTH: float = 176.0
+const PROGRESS_SIZE: int = 32
 
 var _step: Step = Step.CHOOSE
 var _removing: int = -1
@@ -18,15 +22,8 @@ var _box: VBoxContainer = null
 
 
 func _ready() -> void:
-	add_child(MenuBackdrop.new(0.55))
 	Audio.play_music(Audio.MUSIC_MAIN)
-	var safe: SafeArea = SafeArea.new()
-	add_child(safe)
-	var center: CenterContainer = CenterContainer.new()
-	safe.add_child(center)
-	_box = VBoxContainer.new()
-	_box.add_theme_constant_override("separation", 48)
-	center.add_child(_box)
+	_box = MenuScreen.build(self, 32)
 	_show_step(Step.CHOOSE)
 
 
@@ -51,7 +48,7 @@ func _show_step(step: Step) -> void:
 
 func _build_players() -> void:
 	var removing: bool = _step == Step.REMOVE
-	_heading(UiText.text("players", "removeHeading" if removing else "heading"))
+	MenuScreen.heading(_box, UiText.text("players", "removeHeading" if removing else "heading"))
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = clampi(SaveData.players.size(), 1, COLUMNS)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -61,17 +58,17 @@ func _build_players() -> void:
 	var focus: Button = null
 	for i in SaveData.players.size():
 		var p: SaveModel = SaveData.players[i]
-		var b: Button = _button(grid, "%s\n%s" % [p.player_name, _progress(p)], PLAYER_SIZE)
+		var b: Button = _player_card(grid, p)
 		b.pressed.connect(_on_player.bind(i))
 		if focus == null or i == SaveData.active:
 			focus = b
-	var row: HBoxContainer = _row()
+	var row: HBoxContainer = MenuScreen.row(_box)
 	if removing:
-		_button(row, UiText.text("players", "cancel"), ACTION_SIZE).pressed.connect(_show_step.bind(Step.CHOOSE))
+		MenuScreen.button(row, UiText.text("players", "cancel"), ACTION_SIZE).pressed.connect(_show_step.bind(Step.CHOOSE))
 	else:
 		if SaveData.players.size() < SaveData.PLAYERS_MAX:
-			_button(row, UiText.text("players", "add"), ACTION_SIZE).pressed.connect(add_requested.emit)
-		_button(row, UiText.text("players", "remove"), ACTION_SIZE).pressed.connect(_show_step.bind(Step.REMOVE))
+			MenuScreen.button(row, UiText.text("players", "add"), ACTION_SIZE).pressed.connect(add_requested.emit)
+		MenuScreen.button(row, UiText.text("players", "remove"), ACTION_SIZE).pressed.connect(_show_step.bind(Step.REMOVE))
 	UiFocus.stop_at_grid_ends(grid)
 	UiFocus.stop_at_ends(row.get_children())
 	if focus != null:
@@ -79,11 +76,11 @@ func _build_players() -> void:
 
 
 func _build_confirm() -> void:
-	_heading(UiText.text("players", "removeConfirm").replace("{name}", SaveData.players[_removing].player_name))
-	var row: HBoxContainer = _row()
-	var keep: Button = _button(row, UiText.text("players", "removeNo"), ACTION_SIZE)
+	MenuScreen.heading(_box, UiText.text("players", "removeConfirm").replace("{name}", SaveData.players[_removing].player_name), CONFIRM_SIZE)
+	var row: HBoxContainer = MenuScreen.row(_box)
+	var keep: Button = MenuScreen.button(row, UiText.text("players", "removeNo"), ACTION_SIZE)
 	keep.pressed.connect(_show_step.bind(Step.CHOOSE))
-	_button(row, UiText.text("players", "removeYes"), ACTION_SIZE).pressed.connect(_remove)
+	MenuScreen.button(row, UiText.text("players", "removeYes"), ACTION_SIZE).pressed.connect(_remove)
 	UiFocus.stop_at_ends(row.get_children())
 	keep.grab_focus()
 
@@ -112,26 +109,24 @@ func _progress(p: SaveModel) -> String:
 	return UiText.text("players", "chapter").replace("{number}", str(n)).replace("{title}", title)
 
 
-func _heading(text: String) -> void:
-	var l: Label = Label.new()
-	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", HEADING_SIZE)
-	_box.add_child(l)
-
-
-func _row() -> HBoxContainer:
+func _player_card(parent: Control, p: SaveModel) -> Button:
+	var b: Button = MenuScreen.button(parent, "", PLAYER_SIZE)
 	var row: HBoxContainer = HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 24)
-	_box.add_child(row)
-	return row
-
-
-func _button(parent: Control, text: String, min_size: Vector2) -> Button:
-	var b: Button = Button.new()
-	b.text = text
-	b.custom_minimum_size = min_size
-	UiFocus.bind(b)
-	parent.add_child(b)
+	row.add_theme_constant_override("separation", 16)
+	MenuScreen.fill_card(b, row, 16)
+	row.add_child(MenuScreen.chapter_picture(p.current_chapter(), PICTURE_WIDTH))
+	var words: VBoxContainer = VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_theme_constant_override("separation", 0)
+	row.add_child(words)
+	var player: Label = MenuScreen.label(words, p.player_name, &"CardTitle")
+	player.clip_text = true
+	player.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var progress: Label = MenuScreen.label(words, _progress(p), &"CardText")
+	progress.add_theme_font_size_override("font_size", PROGRESS_SIZE)
+	progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for l in words.get_children():
+		(l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	return b

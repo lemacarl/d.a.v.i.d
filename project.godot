@@ -33,6 +33,10 @@ window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/vsync/vsync_mode=1
 
+[gui]
+
+common/show_focus_state_on_pointer_event=2
+
 [physics]
 
 common/physics_ticks_per_second=60

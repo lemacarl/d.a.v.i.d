@@ -10,6 +10,7 @@ var _tween: Tween
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = load(SafeArea.THEME_PATH) as Theme
 	var glow: ColorRect = ColorRect.new()
 	glow.color = Color(1.0, 0.86, 0.45, 0.55)
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -36,6 +36,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(CLEAR_COLOR)
+	_message.theme = load(SafeArea.THEME_PATH) as Theme
 	RunState.stage_changed.connect(_on_stage_changed)
 	RunState.blessing_offered.connect(_on_blessing_offered)
 	RunState.run_failed.connect(_on_run_failed)

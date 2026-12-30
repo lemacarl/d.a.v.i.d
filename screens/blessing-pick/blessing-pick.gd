@@ -3,29 +3,18 @@ extends Control
 
 signal blessing_chosen(id: StringName)
 
+const HEADING_SIZE: int = 54
+
 ## Set by the caller before adding to the tree: Array of card dictionaries.
 var options: Array = []
 
 
 func _ready() -> void:
-	add_child(MenuBackdrop.new(0.6))
-	var safe: SafeArea = SafeArea.new()
-	add_child(safe)
-	var center: CenterContainer = CenterContainer.new()
-	safe.add_child(center)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 48)
-	center.add_child(box)
+	var box: VBoxContainer = MenuScreen.build(self, 40)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	var line: Dictionary = LineBook.pick(&"stage-cleared", rng)
-	var prompt: Label = Label.new()
-	prompt.text = str(line.get("text", ""))
-	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(prompt)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 32)
-	box.add_child(row)
+	MenuScreen.heading(box, str(line.get("text", "")), HEADING_SIZE)
+	var row: HBoxContainer = MenuScreen.row(box, 32)
 	var first: BlessingCard = null
 	for c in options:
 		var card: BlessingCard = BlessingCard.new()

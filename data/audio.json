@@ -331,6 +331,20 @@
       ],
       "bus": "Sfx",
       "loop": false
+    },
+    "menu-move": {
+      "paths": [
+        "res://audio/effects/menu-move.wav"
+      ],
+      "bus": "Sfx",
+      "loop": false
+    },
+    "menu-ok": {
+      "paths": [
+        "res://audio/effects/menu-ok.wav"
+      ],
+      "bus": "Sfx",
+      "loop": false
     }
   }
 }

@@ -29,6 +29,7 @@ func _init() -> void:
 
 func _label(r: Rect2, size: int) -> Label:
 	var l: Label = Label.new()
+	l.theme = load(SafeArea.THEME_PATH) as Theme
 	l.position = r.position
 	l.size = r.size
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

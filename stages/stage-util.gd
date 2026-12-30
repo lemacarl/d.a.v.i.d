@@ -124,6 +124,7 @@ static func make_ok_badge(parent: Node) -> Node2D:
 	make_disc(badge, Vector2.ZERO, 46.0, Color(1.0, 0.9, 0.5))
 	make_disc(badge, Vector2.ZERO, 39.0, Color(0.13, 0.13, 0.18))
 	var label: Label = Label.new()
+	label.theme = load(SafeArea.THEME_PATH) as Theme
 	label.text = "OK"
 	label.size = Vector2(92, 60)
 	label.position = Vector2(-46, -30)
