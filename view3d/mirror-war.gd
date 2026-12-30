@@ -385,11 +385,12 @@ class Giant extends Mirror3D:
 		r = lerpf(r, 1.1, down)
 		Props3D.arms(node, Vector2(r, -0.1), Vector2(r * 0.9, -0.15))
 		# The spear: upright at his side, lifted over his head, or driven into the ground before him.
-		var rest: Transform3D = Transform3D(Basis.from_euler(Vector3(0.12, 0, 0)), Vector3(0.27, 0.72, 0.16) * h)
-		var high: Transform3D = Transform3D(Basis.from_euler(Vector3(-0.75, 0, 0)), Vector3(0.1, 1.02, 0.3) * h)
-		var stuck: Transform3D = Transform3D(Basis.from_euler(Vector3(-0.55, 0, 0)), Vector3(0.1, 0.55, 0.62) * h)
-		var to: Transform3D = rest.interpolate_with(high, up).interpolate_with(stuck, down)
-		_spear.transform = Transform3D(to.basis.scaled(Vector3.ONE * h), to.origin)
+		# It always passes through his right hand.
+		var hand: Vector3 = _body.transform * ((_body.get_node("ArmR") as Node3D).transform * (Props3D.HAND * h))
+		var lean: float = lerpf(lerpf(0.0, -0.75, up), -0.55, down)
+		var turn: Basis = Basis.from_euler(Vector3(lean, 0, 0))
+		var slide: float = lerpf(lerpf(0.41, 0.1, up), 0.09, down)
+		_spear.transform = Transform3D(turn.scaled(Vector3.ONE * h), hand + turn.y * slide * h)
 		if g.state == ActorGiant.State.HURT:
 			_body.rotation.x = -0.35 * sin(g.t * PI)
 		if g.state == ActorGiant.State.FALL:

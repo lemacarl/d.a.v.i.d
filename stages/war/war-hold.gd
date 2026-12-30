@@ -23,7 +23,7 @@ func prepare() -> void:
 	bar = ActorMeter.new()
 	bar.width = 190.0
 	bar.color = ActorBanner.BLUE.lightened(0.25)
-	bar.position = war.banner.position + Vector2(40, -235)
+	bar.position = war.banner.position + Vector2(40, -300)
 	war.world.add_child(bar)
 	if cfg.has("jar"):
 		_jar = ActorProp.new(&"jar", at("jar"))

@@ -32,7 +32,8 @@ static func show(view: View3D, place: String) -> void:
 			_wood(view, Rect2(1660, 420, 260, 560), 12)
 			_stones(view, Color(0.5, 0.45, 0.38), 1010.0)
 		"chase-1":
-			_open(view, &"dawn", Color(0.5, 0.5, 0.32), Color(0.42, 0.5, 0.26))
+			_open(view, &"dawn", Color(0.72, 0.74, 0.5), Color(0.5, 0.6, 0.32))
+			_evening(view)
 			_wood(view, Rect2(-60, 60, 1500, 90), 13)
 			_stones(view, Color(0.58, 0.54, 0.45), 1010.0)
 		"chase-2":
@@ -47,21 +48,23 @@ static func show(view: View3D, place: String) -> void:
 			_cliffs(view, Color(0.68, 0.55, 0.42), 70.0)
 		"salt":
 			_open(view, &"day", Color(0.86, 0.83, 0.76), Color(0.7, 0.66, 0.5), 14)
-			_ledge(view, Color(0.8, 0.68, 0.54))
+			_ledge(view, Color(0.62, 0.5, 0.4))
 			_stones(view, Color(0.86, 0.8, 0.7), 1010.0)
 		"ammon":
 			_open(view, &"day", Color(0.56, 0.53, 0.36), Color(0.44, 0.5, 0.27))
 			_cliffs(view, Color(0.6, 0.54, 0.44), 70.0)
 			_side_gate(view, Color(0.66, 0.56, 0.46))
 		"jordan":
-			_open(view, &"dawn", Color(0.46, 0.52, 0.32), Color(0.36, 0.52, 0.26))
+			_open(view, &"dawn", Color(0.62, 0.72, 0.46), Color(0.42, 0.6, 0.3))
+			_evening(view)
 			_river(view, 520.0, 1330.0)
 		"helam":
 			_open(view, &"day", Color(0.62, 0.55, 0.36), Color(0.5, 0.52, 0.28), 70)
 			_cliffs(view, Color(0.58, 0.52, 0.44), 70.0)
 		"gob":
-			_open(view, &"dusk", Color(0.55, 0.47, 0.34), Color(0.46, 0.44, 0.26))
-			_cliffs(view, Color(0.55, 0.46, 0.42), 80.0)
+			_open(view, &"dusk", Color(0.74, 0.7, 0.54), Color(0.55, 0.54, 0.32))
+			_evening(view)
+			_cliffs(view, Color(0.62, 0.55, 0.5), 80.0)
 
 
 static func put(view: View3D, item: Node3D, at: Vector2, yaw: float = 0.0) -> Node3D:
@@ -94,6 +97,15 @@ static func _cliffs(view: View3D, c: Color, top: float = 95.0, bottom: float = 9
 static func _camp(view: View3D, c: Color) -> void:
 	for q in [[Vector2(1840, 260), -0.25], [Vector2(1905, 500), 0.05], [Vector2(1865, 760), 0.2]]:
 		put(view, Kit3D.tent(1.75 * man(view), c), q[0], float(q[1]) - PI * 0.4)
+
+
+## Low warm light that still shows every colour: these are long battles, not a passing mood.
+static func _evening(view: View3D) -> void:
+	view.env.ambient_light_color = Color(0.85, 0.76, 0.76)
+	view.env.ambient_light_energy = 0.75
+	view.sun.light_color = Color(1.0, 0.87, 0.7)
+	view.sun.light_energy = 1.1
+	view.sun.rotation.x = deg_to_rad(-38.0)
 
 
 static func _open(view: View3D, mood: StringName, ground: Color, grass: Color, tufts: int = 90) -> void:
@@ -175,15 +187,15 @@ static func tower(h: float, c: Color) -> Node3D:
 ## A city wall down the right edge with its gate in the middle: the gate is 1.6 men high.
 static func _side_gate(view: View3D, c: Color) -> void:
 	var m: float = man(view)
-	for y in [130.0, 270.0, 790.0, 930.0]:
-		put(view, wall_piece(2.0 * m, c), Vector2(1880, y), -PI * 0.5)
-	for y in [372.0, 700.0]:
-		put(view, tower(2.7 * m, c.lightened(0.06)), Vector2(1880, y), -PI * 0.5)
+	for y in [90.0, 210.0, 880.0, 1000.0]:
+		put(view, wall_piece(2.0 * m, c), Vector2(1845, y), -PI * 0.5)
+	for y in [330.0, 760.0]:
+		put(view, tower(2.7 * m, c.lightened(0.06)), Vector2(1845, y), -PI * 0.5)
 	var arch: Node3D = Kit3D.model("war-gate", func(p: Ink3D.Pen) -> void:
 		p.box("c", Vector3(0, 1.85, 0), Vector3(1.9, 0.5, 0.45))
 		p.box("dark", Vector3(0, 0.8, -0.15), Vector3(1.7, 1.6, 0.05)), {"c": c, "dark": Color(0.24, 0.17, 0.12)})
 	arch.scale = Vector3.ONE * m
-	put(view, arch, Vector2(1890, 540), -PI * 0.5)
+	put(view, arch, Vector2(1850, 540), -PI * 0.5)
 
 
 ## The Jordan, running down the screen between `x0` and `x1`, with reeds on its banks.

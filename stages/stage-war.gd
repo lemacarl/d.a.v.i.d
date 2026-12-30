@@ -94,6 +94,12 @@ func setup(stage_def: StageDef, run_model: RunModel, stack: ModifierStack) -> vo
 	for a in allies:
 		a.visible = false
 	var from: int = clampi(run.stage_part if run != null else 0, 0, maxi(parts.size() - 1, 0))
+	# Starting at a later banner: the place and the hero's spot carry over from the parts before.
+	for i in from:
+		if (parts[i] as Dictionary).has("set"):
+			def.params["set"] = parts[i]["set"]
+		if (parts[i] as Dictionary).has("hero"):
+			def.params["costume"] = parts[i]["hero"]
 	_lay_out(from)
 	world.move_child(david, -1)
 

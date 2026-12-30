@@ -34,6 +34,7 @@ var _cost: float = 0.0
 
 func prepare() -> void:
 	groups = cfg.get("groups", []) as Array
+	_look = StringName(str(cfg.get("look", war.def.param_string("look", "philistine"))))
 	clock = float(cfg.get("clockSec", 0.0))
 	if clock > 0.0 and not bool(cfg.get("clockAlways", false)) and not war.timer_enabled():
 		clock = 0.0

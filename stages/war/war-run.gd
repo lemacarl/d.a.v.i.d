@@ -21,7 +21,7 @@ func prepare() -> void:
 	var perch: Array = cfg.get("perch", []) as Array
 	for i in war.share(perch.size()):
 		var p: Vector2 = StageWar.spot(perch[i], Vector2(1600, 540))
-		var s: ActorSoldier = war.send(&"archer", StringName(str(cfg.get("look", "syrian"))), p, p)
+		var s: ActorSoldier = war.send(&"archer", _look, p, p)
 		if s != null:
 			s.timer = 1.0
 			archers.append(s)

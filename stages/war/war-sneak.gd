@@ -27,7 +27,7 @@ func prepare() -> void:
 		if s == null:
 			continue
 		s.start_route(PackedVector2Array([StageWar.spot(way[0], Vector2.ZERO), StageWar.spot(way[1], Vector2.ZERO)]), 0.2 + 0.25 * float(i % 3))
-		s.speed = war.get_modifier(&"enemy-speed", float(cfg.get("speed", 95.0)))
+		s.speed = war.get_modifier(&"enemy-speed", float(cfg.get("speed", 95.0))) * (1.0 + 0.13 * float(i % 3))
 		s.sight_px = float(cfg.get("sightPx", 185.0))
 		lookouts.append(s)
 	for i in 60:

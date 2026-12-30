@@ -120,7 +120,7 @@ func _fight(delta: float) -> void:
 		var walking: bool = s.state == ActorSoldier.State.PATROL or s.state == ActorSoldier.State.BACK
 		var near: bool = s.position.distance_to(david.position) <= _turn_px * (1.6 if s.is_hunting() else 1.0)
 		var engaged: bool = s.is_hunting() or s.notice > 0.0
-		var sees: bool = near and (engaged or (busy < _attackers_max and _can_engage(s)))
+		var sees: bool = near and (s.is_hunting() or _can_engage(s) and (engaged or busy < _attackers_max))
 		if sees and not engaged:
 			busy += 1
 		if walking and not sees and _can_engage(s):
