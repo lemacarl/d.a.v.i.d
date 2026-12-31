@@ -42,7 +42,13 @@ var open_left: float = 0.0
 var parry: float = 0.0
 ## Captain: his men still stand beside him.
 var guarded: bool = false
-## This is the weak place in a wall of shields.
+## The weak place in a wall of shields: a pale ring shows where it is while the shields are shut.
+var marked: bool = false:
+	set(v):
+		if marked != v:
+			marked = v
+			queue_redraw()
+## The weak place stands open now: a blow counts.
 var glow: bool = false:
 	set(v):
 		if glow != v:
@@ -130,6 +136,7 @@ func arm(what: StringName, who: StringName) -> void:
 	parry = 0.0
 	guarded = false
 	glow = false
+	marked = false
 	rang = 0.0
 	timer = 0.0
 	lane_px = 0.0
@@ -304,7 +311,9 @@ func _draw() -> void:
 		return
 	if glow:
 		draw_arc(Vector2(-18, -50), 56.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.25, 0.95), 8.0)
-		draw_circle(Vector2(-18, -50), 56.0, Color(1.0, 0.85, 0.25, 0.3 if open_left <= 0.0 else 0.55))
+		draw_circle(Vector2(-18, -50), 56.0, Color(1.0, 0.85, 0.25, 0.55))
+	elif marked:
+		draw_arc(Vector2(-18, -50), 50.0, 0.0, TAU, 32, Color(0.95, 0.95, 1.0, 0.6), 4.0)
 	elif open_left > 0.0 and lane_px >= 0.0:
 		# Now he can be hit. (The men of the shield wall have lane_px -1: only the glowing one gives way.)
 		draw_arc(Vector2(0, 6), 44.0, 0.0, TAU, 32, Color(0.5, 1.0, 0.5, 0.9), 6.0)

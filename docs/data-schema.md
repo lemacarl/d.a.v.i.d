@@ -152,7 +152,7 @@ A war stage is played part by part. Each part begins at David's banner; `RunMode
 | Kind | What it is | Own keys |
 |---|---|---|
 | `fight` | groups of enemies one after another | `groups` [{men {spear, shield, archer, captain}, from, look, prompt, event}], `nextAt`, `captainAt`, `captainHits`, `rallies`, `rally`, `goalAt`, `clockSec`, `clockAlways`, `chariots`, `breath`, `spentSec`, `looms`, `runners` |
-| `wall` | a shield wall that opens where one man glows | see `war-wall.gd` |
+| `wall` | a shield wall; one man (pale ring) glows gold for `openSec` after each strike, and only then a hit counts | see `war-wall.gd` |
 | `sneak` | past lookouts from bush to bush | see `war-sneak.gd` |
 | `run` | through arrows or a river to `goalAt` | `perch`, `perched`, `water`, `push`, `wade`, and the keys of `fight` |
 | `hold` | keep them from the banner for `sec` | `total`, `atOnce`, `everySec`, `pull`, `jar` |

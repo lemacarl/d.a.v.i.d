@@ -464,9 +464,9 @@ David: LORD, will you give them into my hand? (2 Sam 5:19)
 Gold light: Go up. I will surely give them into your hand. (2 Sam 5:19)
 Part 1, the valley. Eight Philistines come from the tents in pairs. Three of David's men fight beside him.
 UI: The Philistines are coming! Press OK to use your spear.
-Part 2, the wall. Six shield men stand shoulder to shoulder and march left. They stop, strike together, and lower their shields for a moment. One shield glows: that is the weak place. Each good hit sends one man running and the wall closes up, a little faster. Three hits break it. If the wall reaches David's banner, he loses a heart and the wall starts again.
+Part 2, the wall. Six shield men stand shoulder to shoulder and march left. They stop, strike together, and lower their shields for a moment. A pale ring shows the weak place, and it glows gold for the two seconds in which a hit counts. Each good hit sends one man running and the wall closes up, a little faster. Three hits break it. If the wall reaches David's banner, he loses a heart and the wall starts again, but the men who ran stay away.
 Abishai: Their shields are like a wall!
-UI: Wait until they strike. Then hit the glowing shield with OK!
+UI: Stay out of the red! When a shield glows gold, hit it with OK!
 David: Again! The wall is cracking!
 Part 3, the breakthrough. The wall bursts. David's men pour through the gap like water. Six more Philistines and a captain make a last stand at the tents.
 UI: The wall is broken! Drive the captain away from the tents.

@@ -101,7 +101,52 @@ func _wall(t: TestRunner) -> void:
 	t.eq(standing.size(), 6, "six shield men make the wall")
 	for e in standing:
 		t.falsy(s.job.takes_hit(e, s.david.position) and not e.glow, "only the glowing shield gives way")
+	var wall: WarWall = s.job as WarWall
+	var shown: Dictionary = {}
+	for i in 600:
+		s.david.position = Vector2(300, 860)
+		s.tick(W.DT)
+		var gold: int = standing.filter(func(x: ActorSoldier) -> bool: return x.glow).size()
+		shown[wall.phase] = true
+		t.eq(gold, 1 if wall.phase == WarWall.Step.OPEN else 0, "a shield glows only while a blow counts")
+		if shown.size() == 3 and wall.phase == WarWall.Step.OPEN:
+			break
+	t.eq(shown.size(), 3, "they march, lift their spears and open")
+	t.truthy(wall.left > 1.7, "the opening leaves time to walk in")
+	# Beside a neighbour the spear still finds the open man.
+	var open: ActorSoldier = wall.men[wall.weak]
+	s.david.position = Vector2(wall.x - 100.0, open.position.y + (70.0 if open.position.y < 540.0 else -70.0))
+	t.eq(s.spear_target(), open, "the spear aims at the open man")
+	s.on_action_tap()
+	t.eq([wall.breaks, wall.men.size()], [1, 5], "one blow sends him running")
+	wall.x = s.banner.position.x + 60.0
+	s.david.position = Vector2(200, 860)
+	s.tick(W.DT)
+	t.eq([wall.breaks, wall.men.size()], [1, 5], "at the banner the wall starts again without him")
+	t.truthy(wall.x > 1000.0, "...from the tents")
 	s.free()
+	_wall_by_eye(t)
+
+
+## One who sees everything 0.7 s late and steps well back from the red breaks the wall in one life.
+func _wall_by_eye(t: TestRunner) -> void:
+	for seed_value in 6:
+		var pair: Array = W.make("4-5-perazim", M.NORMAL, "", seed_value + 1, 1)
+		var s: StageWar = pair[0]
+		var wall: WarWall = s.job as WarWall
+		var seen: Array = []
+		for i in 3600:
+			if s.job != wall or wall.men.is_empty():
+				break
+			seen.append([wall.phase, wall.x, wall.men[wall.weak].position.y])
+			var o: Array = seen[maxi(0, seen.size() - 1 - int(0.7 / W.DT))]
+			var to: Vector2 = Vector2(float(o[1]) - (100.0 if o[0] == WarWall.Step.OPEN else 290.0), float(o[2])) - s.david.position
+			s.input_dir = Vector2(0, signf(to.y)) if absf(to.y) > 14.0 else (Vector2(signf(to.x), 0) if absf(to.x) > 14.0 else Vector2.ZERO)
+			if o[0] == WarWall.Step.OPEN and s.spear_target() != null:
+				s.on_action_tap()
+			s.tick(W.DT)
+		t.truthy(wall.breaks >= 3 and int(pair[1]["falls"]) == 0, "slow hands break the wall (seed %d: %d hits taken)" % [seed_value + 1, pair[1]["hits"]])
+		s.free()
 
 
 func _banner_and_lines(t: TestRunner) -> void:

@@ -271,7 +271,7 @@
             "speed": 60,
             "faster": 1.25,
             "marchSec": 3.4,
-            "openSec": 1.1,
+            "openSec": 2.0,
             "breaks": 3,
             "story": ["crack"],
             "start": [700, 560]
